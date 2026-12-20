@@ -6,7 +6,7 @@ DeepStudent is an open-source, local-first AI learning workbench. The [English h
 
 ## 产品与使用边界
 
-- **版本**。v0.20.27 已发布。部分截图来自较早版本，标为开发预览的步骤记录于正式发布前。公开安装包和发布日期以[下载页](https://deepstudent.cn/download)及 [GitHub Releases](https://github.com/helixnow/deep-student/releases) 为准。
+- **版本**。v0.20.27 已发布。部分截图和标为开发预览的说明取自该版本发布前的构建。公开安装包和发布日期以[下载页](https://deepstudent.cn/download)及 [GitHub Releases](https://github.com/helixnow/deep-student/releases) 为准。
 - **存储**。客户端默认在本机保存资料、笔记、聊天记录与索引。使用自托管 WebUI 时，资料和模型凭据保存在运行服务的电脑或服务器上。
 - **联网**。在线模型会收到完成任务所需的内容。即使对话使用本机模型，嵌入和语音识别也可能连接其他服务。启用语音识别时，短音频可能自动转写。远程转写会把音频发送给服务商，可能产生费用。使用网页、B 站、搜索和 MCP 工具等功能时也会访问相关服务。桌面端默认在启动时检查更新，云同步和错误报告需自行开启。
 - **窗口共享**。macOS 14 及以上或 Windows 桌面版支持共享指定窗口。助手查看时，所选模型会收到窗口截图和控件信息。编辑和键鼠控制需另行授权。共享浏览器标签页与共享电脑窗口是不同的操作。详见[模型与窗口权限](https://deepstudent.cn/user-guide/models)。

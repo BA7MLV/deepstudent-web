@@ -5,7 +5,7 @@ editLink: false
 
 # DeepStudent User Guide (English)
 
-> Learn how to read a paper, build a deck and review it on your computer or phone. **v0.20.27** is available. This guide compares it with v0.20.26. Some screenshots show earlier builds. Steps marked **development preview** were recorded before release. See [what’s new in 0.20.27](/en/user-guide/changes-0-20-27).
+> Learn how to read a paper, build a deck and review it on your computer or phone. **v0.20.27** is available. This guide compares it with v0.20.26. Screenshots and steps marked **development preview** were recorded before the release. See [what’s new in 0.20.27](/en/user-guide/changes-0-20-27).
 >
 > For the complete 21-chapter reference in Simplified Chinese, see the [Chinese User Guide](/user-guide/).
 

@@ -22,18 +22,23 @@ const size = computed(() => shotSize(props.name))
 
 <template>
   <span class="fs">
-    <img
-      v-for="dark in [false, true]"
-      :key="`${locale}-${dark}`"
-      :class="['fs__img', dark ? 'fs__img--dark' : 'fs__img--light']"
-      :src="featureShot(name, dark, locale)"
-      :srcset="`${featureShot(name, dark, locale)} 2x`"
-      :alt="alt"
-      :width="size.width"
-      :height="size.height"
-      loading="lazy"
-      decoding="async"
-    />
+    <picture v-for="dark in [false, true]" :key="`${locale}-${dark}`">
+      <source
+        v-if="name === 'workbench'"
+        media="(max-width: 767px)"
+        :srcset="featureShot('workbench-small', dark, locale)"
+      />
+      <img
+        :class="['fs__img', dark ? 'fs__img--dark' : 'fs__img--light']"
+        :src="featureShot(name, dark, locale)"
+        :srcset="`${featureShot(name, dark, locale)} 2x`"
+        :alt="alt"
+        :width="size.width"
+        :height="size.height"
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
   </span>
 </template>
 

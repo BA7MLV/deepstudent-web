@@ -9,7 +9,7 @@ editLink: false
 >
 > 在线版：https://deepstudent.cn/user-guide/ · **English User Guide**：[docs/user-guide/en/](https://github.com/helixnow/deep-student/blob/main/docs/user-guide/en/README.md) · [下载正式版](https://deepstudent.cn/download)
 >
-> **版本说明**　**v0.20.27** 已发布。本指南对照 v0.20.26 介绍操作变化。部分截图来自较早版本，标为「开发预览」的步骤记录于 0.20.27 正式发布前。查看 [0.20.27 更新说明](/user-guide/changes-0-20-27)。
+> **版本说明**　**v0.20.27** 已发布。本指南对照 v0.20.26 介绍操作变化。标为「开发预览」的步骤和截图取自 0.20.27 发布前的构建。查看 [0.20.27 更新说明](/user-guide/changes-0-20-27)。
 
 ## 新用户从这里开始
 

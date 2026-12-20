@@ -72,6 +72,15 @@ test('screenshots match their declared frame size in both themes', () => {
 /** 目录里只放首页用得到的截图：换掉的场景、旧的字符画网格（*.json）不该留着跟着部署 */
 test('features directory holds only screenshots in use', () => {
   const used = new Set([...new Set(allShots(messages['zh-CN']))].flatMap((art) => [`${art}-light.webp`, `${art}-dark.webp`]))
+  for (const theme of ['light', 'dark']) {
+    const narrow = `workbench-small-${theme}.webp`
+    used.add(narrow)
+    for (const prefix of ['', 'en/']) {
+      const image = readFileSync(new URL(prefix + narrow, FEATURES))
+      assert.deepEqual(webpSize(image), { width: 960, height: 600 })
+      assert.ok(image.length < readFileSync(new URL(`${prefix}workbench-${theme}.webp`, FEATURES)).length)
+    }
+  }
   const orphans = readdirSync(FEATURES).filter((file) => file !== 'en' && !used.has(file))
   assert.deepEqual(orphans, [], `features/ 里有没人用的文件：${orphans.join('、')}`)
   const enOrphans = readdirSync(new URL('en/', FEATURES)).filter((file) => !used.has(file))

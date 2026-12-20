@@ -18,7 +18,7 @@ const publishedAt = formatDate(release?.publishedAt)
 # 下载
 
 选择适合设备的 DeepStudent 安装包。默认走国内镜像，也可以从 GitHub Releases 下载，两边是同一个文件。
-DeepStudent 免费开源。可连接自己选择的模型，模型服务商可能另外收费。部分截图来自较早版本，界面以安装的版本为准。以下安装包对应已发布的正式版。
+DeepStudent 免费开源。可连接自己选择的模型，模型服务商可能另外收费。部分截图取自 v0.20.27 开发预览版。以下安装包对应已发布的正式版。
 
 <p class="dl-version">
   当前正式版 <strong>{{ release.version }}</strong><template v-if="publishedAt"> · 发布于 <strong>{{ publishedAt }}</strong></template>

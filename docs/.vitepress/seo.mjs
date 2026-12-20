@@ -7,7 +7,7 @@ export const TITLE_TEMPLATE = ':title｜DeepStudent'
 
 const REPOSITORY_URL = 'https://github.com/helixnow/deep-student'
 /** 由 scripts/gen-share-images.mjs 生成；换图必须换文件名，各平台按 URL 缓存分享图 */
-const OG_IMAGE = `${SITE_ORIGIN}/img/og-2026-10-agent.png`
+const shareImage = (locale) => `${SITE_ORIGIN}/img/og-2026-12-study${locale === 'en-US' ? '-en' : ''}.png`
 const SCHEMA_ID = 'deepstudent-schema'
 const DEFAULT_DESCRIPTION = {
   'zh-CN':
@@ -162,7 +162,7 @@ function createGraph(pageData, { pageUrl, pageTitle, description, locale, isLand
       headline: pageData.title || SITE_NAME,
       description,
       url: pageUrl,
-      image: OG_IMAGE,
+      image: shareImage(locale),
       inLanguage: locale,
       mainEntityOfPage: { '@id': pageId },
       about: { '@id': applicationId },
@@ -221,14 +221,14 @@ export function applyPageSeo(pageData) {
     ['meta', { property: 'og:title', content: pageTitle }],
     ['meta', { property: 'og:description', content: description }],
     ['meta', { property: 'og:url', content: pageUrl }],
-    ['meta', { property: 'og:image', content: OG_IMAGE }],
+    ['meta', { property: 'og:image', content: shareImage(locale) }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
     ['meta', { property: 'og:image:alt', content: SITE_NAME }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:title', content: pageTitle }],
     ['meta', { name: 'twitter:description', content: description }],
-    ['meta', { name: 'twitter:image', content: OG_IMAGE }],
+    ['meta', { name: 'twitter:image', content: shareImage(locale) }],
     ['meta', { name: 'twitter:image:alt', content: SITE_NAME }],
     ['script', { type: 'application/ld+json', id: SCHEMA_ID }, serializeJsonLd(createGraph(
       pageData, { pageUrl, pageTitle, description, locale, isLanding }

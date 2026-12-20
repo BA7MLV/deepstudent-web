@@ -1,11 +1,11 @@
 {
-  "version": "0.20.12",
+  "version": "0.20.27",
   "lang": "en",
-  "generatedAt": "2026-11-28T03:15:50.875Z",
+  "generatedAt": "2026-12-20T06:59:40.689Z",
   "chapters": {
     "workbench": {
       "title": "Study Desktop",
-      "caption": "Multi-window workspace: AI chat and generated flashcards alongside FSRS-6 daily review, calendar, and AI study briefing.",
+      "caption": "Review cards generated in chat alongside the daily review queue, calendar and AI study briefing.",
       "desktop": {
         "light": "workbench-desktop-light.webp",
         "dark": "workbench-desktop-dark.webp"
@@ -13,7 +13,7 @@
     },
     "chat": {
       "title": "AI Chat & Sessions",
-      "caption": "Grounded study chat over Machine Learning Systems Ch. 3 with clickable PDF page citations and generated study artifacts.",
+      "caption": "Ask about Chapter 3 of Machine Learning Systems and follow the page references in the answer.",
       "desktop": {
         "light": "chat-desktop-light.webp",
         "dark": "chat-desktop-dark.webp"
@@ -25,7 +25,7 @@
     },
     "research-memory": {
       "title": "Deep Research & Long-Term Memory",
-      "caption": "Web deep research with source attribution and transparent long-term study memory management.",
+      "caption": "Follow a research session on spaced repetition from search steps to sources and paper citations.",
       "desktop": {
         "light": "research-memory-desktop-light.webp",
         "dark": "research-memory-desktop-dark.webp"
@@ -36,8 +36,8 @@
       }
     },
     "learning-hub": {
-      "title": "Files & Library",
-      "caption": "Unified library for PDFs, notes, subject folders, and automatic knowledge-base indexing status.",
+      "title": "Library",
+      "caption": "Organize textbooks, handouts and notes in folders and check their indexing status.",
       "desktop": {
         "light": "learning-hub-desktop-light.webp",
         "dark": "learning-hub-desktop-dark.webp"
@@ -49,7 +49,7 @@
     },
     "reading-translation": {
       "title": "Document Reading & Translation",
-      "caption": "Side-by-side paper reading, highlights, and paragraph-aligned bilingual translation.",
+      "caption": "Read the highlighted passages in a PDF textbook chapter.",
       "desktop": {
         "light": "reading-translation-desktop-light.webp",
         "dark": "reading-translation-desktop-dark.webp"
@@ -61,7 +61,7 @@
     },
     "media": {
       "title": "Media & Lectures",
-      "caption": "Lecture playback with synced timestamped transcripts, companion Q&A, and illustrated handouts.",
+      "caption": "Browse course recordings and check transcript availability and playback progress.",
       "desktop": {
         "light": "media-desktop-light.webp",
         "dark": "media-desktop-dark.webp"
@@ -73,7 +73,7 @@
     },
     "paper-search": {
       "title": "Academic Paper Search",
-      "caption": "Multi-source academic search across arXiv and OpenAlex with one-click library ingestion.",
+      "caption": "Browse search results with paper abstracts, citations and sources.",
       "desktop": {
         "light": "paper-search-desktop-light.webp",
         "dark": "paper-search-desktop-dark.webp"
@@ -85,7 +85,7 @@
     },
     "notes": {
       "title": "Notes",
-      "caption": "Linked Markdown notes with math formulas, backlinks, outline navigation, and reversible AI edits.",
+      "caption": "Connect notes about eigenvalues and eigenvectors using formulas and backlinks.",
       "desktop": {
         "light": "notes-desktop-light.webp",
         "dark": "notes-desktop-dark.webp"
@@ -97,7 +97,7 @@
     },
     "mindmap": {
       "title": "Mind Map",
-      "caption": "Structured concept map with canvas/outline views and masked recall testing.",
+      "caption": "Explore the relationships between eigenvalues, eigenvectors and their applications.",
       "desktop": {
         "light": "mindmap-desktop-light.webp",
         "dark": "mindmap-desktop-dark.webp"
@@ -109,7 +109,7 @@
     },
     "essay": {
       "title": "Essay Review",
-      "caption": "Rubric-based essay scoring with inline sentence marks, dimension breakdown, and polishing.",
+      "caption": "Read inline feedback and scoring details for an IELTS essay.",
       "desktop": {
         "light": "essay-desktop-light.webp",
         "dark": "essay-desktop-dark.webp"
@@ -121,7 +121,7 @@
     },
     "productivity": {
       "title": "Todo, Pomodoro & Command Palette",
-      "caption": "Study planning and focus workflow with prioritized todos, Pomodoro timer, and activity stats.",
+      "caption": "Prioritize study tasks and track progress on your to-do list.",
       "desktop": {
         "light": "productivity-desktop-light.webp",
         "dark": "productivity-desktop-dark.webp"
@@ -133,7 +133,7 @@
     },
     "question-bank": {
       "title": "Exam Sets & Practice",
-      "caption": "Structured question bank with mastery stats, type filters, and cross-set mistake review.",
+      "caption": "Browse a calculus question set by question type and mastery level.",
       "desktop": {
         "light": "question-bank-desktop-light.webp",
         "dark": "question-bank-desktop-dark.webp"
@@ -145,7 +145,7 @@
     },
     "anki": {
       "title": "Anki Card Maker & Templates",
-      "caption": "Card creation, live template preview, deck organization, and .apkg export.",
+      "caption": "Track the progress and results of Anki card generation tasks.",
       "desktop": {
         "light": "anki-desktop-light.webp",
         "dark": "anki-desktop-dark.webp"
@@ -157,7 +157,7 @@
     },
     "flashcards": {
       "title": "FSRS-6 Flashcard Review",
-      "caption": "Daily FSRS-6 spaced-repetition dashboard with progress ring and due queue breakdown.",
+      "caption": "Check today’s review progress and preview the next flashcards in the queue.",
       "desktop": {
         "light": "flashcards-desktop-light.webp",
         "dark": "flashcards-desktop-dark.webp"
@@ -169,7 +169,7 @@
     },
     "models": {
       "title": "Model Providers & Assignment",
-      "caption": "15 preset model providers, local Ollama support, and per-capability slot assignment.",
+      "caption": "Choose a provider and manage API keys and available models.",
       "desktop": {
         "light": "models-desktop-light.webp",
         "dark": "models-desktop-dark.webp"
@@ -181,7 +181,7 @@
     },
     "skills-mcp": {
       "title": "Skills & MCP Extensions",
-      "caption": "Built-in on-demand skills and external MCP server integration management.",
+      "caption": "Browse built-in skills by group and check which ones are enabled.",
       "desktop": {
         "light": "skills-mcp-desktop-light.webp",
         "dark": "skills-mcp-desktop-dark.webp"
@@ -193,7 +193,7 @@
     },
     "data-sync": {
       "title": "Data Governance & Cloud Sync",
-      "caption": "Local backups, encrypted archive policies, and cross-device cloud synchronization.",
+      "caption": "Review automatic backup settings and browse local backup history.",
       "desktop": {
         "light": "data-sync-desktop-light.webp",
         "dark": "data-sync-desktop-dark.webp"
@@ -205,7 +205,7 @@
     },
     "plugin-workshop": {
       "title": "AI Plugin Workshop & Manager",
-      "caption": "Natural-language AI Plugin Workshop, installed community plugins, built-in capabilities, and channels.",
+      "caption": "Describe a plugin idea and review installed plugins and their status.",
       "desktop": {
         "light": "plugin-workshop-desktop-light.webp",
         "dark": "plugin-workshop-desktop-dark.webp"
@@ -213,7 +213,7 @@
     },
     "mobile": {
       "title": "Mobile Guide",
-      "caption": "One-handed 390px mobile chat and study card experience tailored for touch devices.",
+      "caption": "Review flashcards created from missed calculus questions in a mobile chat.",
       "mobile": {
         "light": "mobile-mobile-light.webp",
         "dark": "mobile-mobile-dark.webp"
@@ -221,7 +221,7 @@
     },
     "webui-pwa": {
       "title": "Self-Hosted WebUI & PWA",
-      "caption": "Self-hosted browser workbench: full Study Desktop on desktop browsers and adaptive mobile shell on phones.",
+      "caption": "Open the study desktop in a browser or expand the navigation drawer on a phone.",
       "desktop": {
         "light": "webui-pwa-desktop-light.webp",
         "dark": "webui-pwa-desktop-dark.webp"
