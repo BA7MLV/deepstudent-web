@@ -2,9 +2,9 @@
   "source": {
     "repo": "helixnow/deep-student",
     "path": "docs/user-guide/en",
-    "commit": "f5db15509c122a5f1ab1223f5750092c7098321e",
+    "commit": "6f38b67a4ef6a5a6132b09eb839bd92afb2d3729",
     "dirty": true,
-    "syncedAt": "2026-12-06T03:37:18.437Z"
+    "syncedAt": "2026-12-20T07:44:46.078Z"
   },
   "pages": [
     {
@@ -41,6 +41,11 @@
       "file": "06-sync-backup-mobile-webui.md",
       "path": "/en/user-guide/sync-backup-mobile-webui",
       "title": "06 · Backups, Sync, Mobile & WebUI/PWA"
+    },
+    {
+      "file": "changes-0.20.27.md",
+      "path": "/en/user-guide/changes-0-20-27",
+      "title": "0.20.27 development preview"
     }
   ],
   "groups": [
@@ -70,6 +75,15 @@
         {
           "text": "06 · Backups, Sync, Mobile & WebUI/PWA",
           "link": "/en/user-guide/sync-backup-mobile-webui"
+        }
+      ]
+    },
+    {
+      "text": "Release notes",
+      "items": [
+        {
+          "text": "0.20.27 development preview",
+          "link": "/en/user-guide/changes-0-20-27"
         }
       ]
     }

@@ -2,7 +2,7 @@
 layout: home
 title: DeepStudent - 开源、本地优先的 AI 学习工作台
 titleTemplate: false
-description: DeepStudent 是开源、本地优先的 AI 学习工作台：学习 Agent 可直接操作笔记、思维导图、题目集、闪卡与待办，资料问答带出处，数据默认保存在本地。
+description: DeepStudent 是开源、本地优先的 AI 学习工作台。阅读教材、浏览网页或看网课时，让学习 Agent 根据资料解答问题、整理笔记、出题和制卡，在应用内复习。
 markdownStyles: false
 footer: false
 ---

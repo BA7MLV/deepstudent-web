@@ -1,0 +1,1 @@
+import{a as t}from"./vendor-react-BQh05DPd.js";import{NotificationContainer as e}from"./NotificationContainer-SZNNY52E.js";function r(r){return n=>t.createElement(t.Fragment,null,t.createElement(r,n),t.createElement(e))}export{r as withNotifications};

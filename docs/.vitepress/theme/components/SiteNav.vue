@@ -28,8 +28,7 @@ const isEnglish = computed(() => lang.value === 'en-US' || (route.path || '').st
  * （品牌标始终不给底）—— 做法与取舍见 <style>。
  *
  * 语言开关只在存在互译版本的页面出现（两处引用都带 `v-if="isTranslatedPage"`）：
- * 目前落地页（`/` ↔ `/en/`）、快速上手（`/start` ↔ `/en/start`）与用户指南总览（`/user-guide/` ↔ `/en/user-guide/`）有中英文互译，
- * 其余文档页仍为中文，避免给一个「切了语言但正在读的页没了」的开关。
+ * 首页、快速上手、指南总览与更新说明有对应的翻译页。其余章节的两种语言目录不同。
  *
  * 导航数据、工具栏是两个变体，改一边不会牵动另一边。
  * 文档搜索的 ⌘K / Ctrl+K 由 VitePress 全局注册，落地页没有搜索图标也不影响文档页。
@@ -40,7 +39,10 @@ const isEnglish = computed(() => lang.value === 'en-US' || (route.path || '').st
  */
 const isLanding = computed(() => frontmatter.value?.layout === 'home')
 
-const TRANSLATED_ROUTES = new Set(['/', '/en/', '/start', '/en/start', '/user-guide/', '/en/user-guide/'])
+const TRANSLATED_ROUTES = new Set([
+  '/', '/en/', '/start', '/en/start', '/user-guide/', '/en/user-guide/',
+  '/user-guide/changes-0-20-27', '/en/user-guide/changes-0-20-27'
+])
 
 const normalizeTranslatedPath = (p) => {
   const clean = (p || '/').replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')
@@ -269,7 +271,7 @@ onUnmounted(() => {
           </template>
 
           <!--
-            语言开关只在有互译版本的页面出现（`/` ↔ `/en/`、`/start` ↔ `/en/start`、`/user-guide/` ↔ `/en/user-guide/`），
+            语言开关只在有互译版本的页面出现，
             其余仍只有中文的文档页隐藏该控件，避免切语言后跳离当前阅读页。
           -->
           <LanguageSwitch v-if="isTranslatedPage" bare />
@@ -698,6 +700,16 @@ onUnmounted(() => {
 }
 
 /* PC：展开主导航与下载按钮，收起汉堡 */
+/* 窄屏滚过交互区时，给品牌和菜单共同的底色，避免图形或讲义文字透出来。 */
+@media (max-width: 859px) {
+  .SNav.is-scrolled:not(.SNav--doc) .SNav__bar {
+    background: var(--sn-bar-bg);
+    box-shadow: 0 1px 0 var(--vp-c-divider);
+  }
+
+  .SNav.is-scrolled:not(.SNav--doc) .SNav__actions { box-shadow: none; }
+}
+
 @media (min-width: 860px) {
   /* 胶囊里空间有限，图形标足够认品牌，PC 端不再出字标 */
   .SNav__name {

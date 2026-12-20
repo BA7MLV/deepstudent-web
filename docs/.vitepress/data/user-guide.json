@@ -2,9 +2,9 @@
   "source": {
     "repo": "helixnow/deep-student",
     "path": "docs/user-guide",
-    "commit": "f5db15509c122a5f1ab1223f5750092c7098321e",
+    "commit": "6f38b67a4ef6a5a6132b09eb839bd92afb2d3729",
     "dirty": true,
-    "syncedAt": "2026-12-06T03:37:18.436Z"
+    "syncedAt": "2026-12-20T07:44:46.077Z"
   },
   "pages": [
     {
@@ -35,7 +35,7 @@
     {
       "file": "04-学习资源中心.md",
       "path": "/user-guide/learning-hub",
-      "title": "资源库"
+      "title": "资料库"
     },
     {
       "file": "05-文档阅读与翻译.md",
@@ -116,6 +116,11 @@
       "file": "21-WebUI与PWA自托管.md",
       "path": "/user-guide/webui-pwa",
       "title": "WebUI 与 PWA 自托管"
+    },
+    {
+      "file": "changes-0.20.27.md",
+      "path": "/user-guide/changes-0-20-27",
+      "title": "0.20.27 开发预览"
     }
   ],
   "groups": [
@@ -136,7 +141,7 @@
       "text": "资料与阅读",
       "items": [
         {
-          "text": "资源库",
+          "text": "资料库",
           "link": "/user-guide/learning-hub"
         },
         {
@@ -222,6 +227,15 @@
         {
           "text": "WebUI 与 PWA 自托管",
           "link": "/user-guide/webui-pwa"
+        }
+      ]
+    },
+    {
+      "text": "更新说明",
+      "items": [
+        {
+          "text": "0.20.27 开发预览",
+          "link": "/user-guide/changes-0-20-27"
         }
       ]
     }

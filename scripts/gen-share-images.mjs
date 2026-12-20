@@ -1,10 +1,10 @@
 /**
- * 分享图与「什么是 DeepStudent」主图：都从首页演示的海报截图（demo-poster.webp）出。
+ * 中英文分享图与中文示例图都从对应语言的首页演示海报生成。
  *
- * 为什么留脚本：两张图都该跟着真界面走。演示镜像一重拍海报（见 AppShell.vue 顶部注释），
+ * 演示镜像一重拍海报（见 AppShell.vue 顶部注释），
  * 或者首屏标题 / 副标改了，照着跑一遍即可，不用回忆当初的排版和尺寸。
  *
- *   docs/public/img/og-2026-10-agent.png                 1200×630 分享卡（og:image / twitter:image）
+ *   docs/public/img/og-2026-12-study[-en].png            1200×630 中英文分享卡（og:image / twitter:image）
  *   docs/public/img/example/软件主页图-<宽>.webp    带窗壳的界面图，640 / 960 / 1280 / 1600 四档
  *
  * 取值的理由：
@@ -20,17 +20,18 @@
  *   CHROME=/path/to/chrome CWEBP=/path/to/cwebp node scripts/gen-share-images.mjs
  */
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import zh from '../docs/.vitepress/theme/i18n/messages/zh-CN.js'
+import en from '../docs/.vitepress/theme/i18n/messages/en-US.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PUBLIC = join(ROOT, 'docs/public')
-const POSTER = join(PUBLIC, 'demo-poster.webp')
-const OG_OUT = join(PUBLIC, 'img/og-2026-10-agent.png')
+const POSTER = (suffix) => join(PUBLIC, `demo-poster${suffix}.webp`)
+const OG_OUT = (suffix) => join(PUBLIC, `img/og-2026-12-study${suffix}.png`)
 const MAIN_OUT = (width) => join(PUBLIC, `img/example/软件主页图-${width}.webp`)
 const MAIN_WIDTHS = [640, 960, 1280, 1600]
 
@@ -73,7 +74,7 @@ const mainHtml = (posterUrl) => `<!doctype html><meta charset="utf-8">
 </style>
 ${windowShell(posterUrl, SCREEN.w)}`
 
-const ogHtml = (posterUrl, logoSvg) => `<!doctype html><meta charset="utf-8">
+const ogHtml = (posterUrl, logoSvg, lang, hero) => `<!doctype html><html lang="${lang}"><meta charset="utf-8">
 <style>
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
   body {
@@ -91,16 +92,16 @@ const ogHtml = (posterUrl, logoSvg) => `<!doctype html><meta charset="utf-8">
   h1 { margin: 0; font-size: 44px; line-height: 1.2; white-space: nowrap; font-weight: 600; letter-spacing: -0.02em; }
   p { margin: 0; font-size: 24px; line-height: 1.6; color: #55555a; }
   .foot { margin-top: 10px; font-size: 18px; color: #86868b; }
-  .shot { position: absolute; left: 640px; top: 96px; }
+  .shot { position: absolute; right: 42px; top: 50%; transform: translateY(-50%); }
   ${windowStyles}
 </style>
 <div class="copy">
   <div class="brand">${logoSvg}DeepStudent</div>
-  <h1>${escape(zh.home.hero.title).replace('\n', '<br>')}</h1>
-  <p>${zh.home.hero.lede.map(escape).join('<br>')}</p>
+  <h1>${escape(hero.title).replace('\n', '<br>')}</h1>
+  <p>${hero.lede.map(escape).join('<br>')}</p>
   <div class="foot">deepstudent.cn · macOS / Windows / Linux / Android</div>
 </div>
-<div class="shot">${windowShell(posterUrl, 760)}</div>`
+<div class="shot">${windowShell(posterUrl, 532)}</div>`
 
 const shoot = (html, out, { width, height, scale = 1, transparent = false }) => {
   const args = [
@@ -113,15 +114,23 @@ const shoot = (html, out, { width, height, scale = 1, transparent = false }) => 
 }
 
 const work = await mkdtemp(join(tmpdir(), 'ds-share-'))
-try {
-  const posterUrl = pathToFileURL(POSTER).href
-  const logoSvg = (await readFile(join(PUBLIC, 'logo-black.svg'), 'utf8')).replace(/<\?xml[^>]*>/, '')
+const logoSvg = (await readFile(join(PUBLIC, 'logo-black.svg'), 'utf8')).replace(/<\?xml[^>]*>/, '')
+const args = process.argv.slice(2)
+const lang = args.includes('--lang')
+  ? args[args.indexOf('--lang') + 1]
+  : args.find((arg) => arg.startsWith('--lang='))?.slice(7) ?? 'all'
+if (!['zh', 'en', 'all'].includes(lang)) throw new Error('请使用 --lang zh、en 或 all')
+for (const [locale, words] of Object.entries({ zh, en })) {
+  if (lang !== 'all' && lang !== locale) continue
+  const suffix = locale === 'en' ? '-en' : ''
+  const posterUrl = pathToFileURL(POSTER(suffix)).href
+  const ogPage = join(work, `og${suffix}.html`)
+  await writeFile(ogPage, ogHtml(posterUrl, logoSvg, locale, words.home.hero))
+  shoot(ogPage, OG_OUT(suffix), { width: 1200, height: 630 })
+  console.log(`[share] ${OG_OUT(suffix)}`)
 
-  const ogPage = join(work, 'og.html')
-  await writeFile(ogPage, ogHtml(posterUrl, logoSvg))
-  shoot(ogPage, OG_OUT, { width: 1200, height: 630 })
-  console.log(`[share] ${OG_OUT}`)
-
+  // 保留中文示例图原有的四档公开地址。
+  if (locale !== 'zh') continue
   const mainPage = join(work, 'main.html')
   const mainPng = join(work, 'main@2x.png')
   await writeFile(mainPage, mainHtml(posterUrl))
@@ -136,6 +145,5 @@ try {
       mainPng, '-o', MAIN_OUT(width)])
     console.log(`[share] ${MAIN_OUT(width)}`)
   }
-} finally {
-  await rm(work, { recursive: true, force: true })
 }
+console.log(`[share] 原图保留在 ${work}`)

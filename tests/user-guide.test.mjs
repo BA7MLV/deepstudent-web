@@ -41,7 +41,12 @@ test('every synced guide page in the sidebar data exists', () => {
   for (const group of guide.groups) {
     for (const item of group.items) assert.ok(pageExists(item.link), `侧栏「${item.text}」→ ${item.link} 不存在`)
   }
-  assert.equal(guideEn.pages.length, 7, '英文用户指南应包含总览 + 6 章')
+  assert.equal(guideEn.pages.length, 8, '英文用户指南应包含总览、6 章和更新说明')
+  for (const prefix of ['', 'en/']) {
+    const notes = readFileSync(new URL(prefix + 'user-guide/changes-0-20-27.md', DOCS), 'utf8')
+    assert.match(notes, /0\.20\.27 (开发预览|development preview)/)
+    assert.doesNotMatch(notes, /<GuideDemo/)
+  }
   for (const { path, file } of guideEn.pages) assert.ok(pageExists(path), `EN ${file} → ${path} 没有写出来`)
   for (const group of guideEn.groups) {
     for (const item of group.items) assert.ok(pageExists(item.link), `英文侧栏「${item.text}」→ ${item.link} 不存在`)
@@ -193,4 +198,14 @@ test('English chapter 06 emits next: false and /user-guide/ pair is synced acros
   assert.match(langSwitch, /'\/user-guide\/':\s*\{\s*root:\s*'\/user-guide\/',\s*en:\s*'\/en\/user-guide\/'\s*\}/)
   assert.match(langSwitch, /'\/en\/user-guide\/':\s*\{\s*root:\s*'\/user-guide\/',\s*en:\s*'\/en\/user-guide\/'\s*\}/)
   assert.match(auditScript, /\['user-guide\/index\.html',\s*'en\/user-guide\/index\.html'\]/)
+})
+
+test('English chapter screenshots follow theme and device, standalone illustrations keep their alt text', () => {
+  const chapter = EN_CHAPTERS.find(({ slug }) => slug === 'quickstart')
+  const rendered = transformEn(chapter, [
+    '# Welcome', '', '![Desktop](../images/en/workbench-desktop-light.webp)', '',
+    '![Welcome](../images/en/start-welcome-setup.webp)'
+  ].join('\n'))
+  assert.match(rendered, /<GuideDemo id="workbench" \/>/)
+  assert.ok(rendered.includes('![Welcome](/img/user-guide/en/start-welcome-setup.webp)'))
 })

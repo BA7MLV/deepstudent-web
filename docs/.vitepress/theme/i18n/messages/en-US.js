@@ -12,6 +12,13 @@
  * block to about two lines so it can be skimmed.
  */
 export default {
+  guideShot: {
+    desktop: 'Desktop',
+    mobile: 'Mobile',
+    switch: '{title} · Choose a device',
+    alt: '{title} · {device} view',
+    zoom: 'Select the image to enlarge it.'
+  },
   nav: {
     landing: {
       docs: 'User Guide',
@@ -82,8 +89,8 @@ export default {
 
   appShell: {
     title: 'DeepStudent live demo',
-    previewTitle: 'DeepStudent interface preview',
-    previewDescription: 'The study agent reads your materials in chat and produces mind maps, practice questions and Anki cards directly.',
+    previewTitle: 'DeepStudent v0.20.27 interactive demo',
+    previewDescription: 'Try sample sessions with preset replies. Switch conversations in the sidebar or start a review below the generated cards.',
     /** Alt text for the real-UI screenshot in the shell; it is the same interface the demo shows */
     posterAlt:
       'The DeepStudent app: navigation and conversations on the left, and on the right the chat “Calculus Mistakes → Anki Cards”, where the agent has generated 5 cards.',
@@ -108,7 +115,7 @@ export default {
     hero: {
       title: 'Just focus on learning.\nLeave the rest to me.',
       /* 第二行前面靠这个尾随空格和第一行断开；移动端 <br> 生效时它会被折叠掉 */
-      lede: ['An open-source, local-first AI learning workbench. ', 'Its study agent works directly in every app on your Study Desktop.'],
+      lede: ['An open-source, local-first AI learning workbench. ', 'Your study agent turns course materials into notes, practice questions and flashcards.'],
       download: 'Download',
       downloadMac: 'Download for macOS',
       downloadWin: 'Download for Windows',
@@ -127,7 +134,7 @@ export default {
         'android-arm64': 'Android · ARM64'
       },
       quickStart: 'Quick start',
-      note: 'Free & open source (AGPL-3.0) · No sign-up · 1-minute API setup or import from CC Switch / Claude Code / Codex · Data stays local'
+      note: 'Free and open source · No sign-up · Import your model settings · Local storage by default'
     },
 
     /**
@@ -135,13 +142,12 @@ export default {
      * art maps to docs/public/features/<art>-light|dark.webp, a 1440 × 900 full-screen shot
      */
     desktop: {
-      title: 'One Study Desktop, apps side by side.',
-      lede: 'The desktop app opens straight into the Study Desktop: launch apps from the Dock, arrange windows freely or switch study-flow presets in one click; the status bar tracks today’s rhythm and AI desktop control (with an emergency kill switch), and Study Spaces restore their own window layouts.',
+      title: 'Study with your apps side by side.',
+      lede: 'Open a textbook, notes and chat from the Dock. Choose Split Read, Read & Note or Practice for a split view, or arrange windows yourself in Freeform.',
       more: 'About the Study Desktop (Chinese)',
       link: '/user-guide/workbench',
       art: 'workbench',
       alt: 'Screenshot of the Study Desktop: a chat window with freshly generated Anki cards, today’s flashcard review in the middle, agenda and AI study briefing widgets on the right, and the Dock below',
-      /** On wide screens with a mouse the screenshot becomes a live, clickable desktop (DesktopDemo.vue) */
       live: {
         title: 'Live Study Desktop demo',
         narrow: 'Widen your browser window to at least 1024 pixels to try this desktop live, or tap the picture to see it full size.',
@@ -157,24 +163,24 @@ export default {
     },
 
     agent: {
-      title: 'A study agent that works in every app.',
-      lede: 'One sentence is enough: it opens the right app and produces the notes, mind maps, questions, cards and review plan. Longer tasks it can carry through on its own.',
+      title: 'A study agent for your own material.',
+      lede: 'Try “Write five practice questions from this chapter and hide the answers.” After you answer, ask the agent to explain your mistakes and make flashcards.',
       items: [
         {
-          title: 'It does the work',
-          desc: 'Notes, mind maps, exam sets, flashcards, todos, essays and translation all have agent tools, so results land directly in each app; it also renders interactive explanations and sandbox demos right in chat.'
+          title: 'Start with a source',
+          desc: 'Select a chart in the built-in browser or attach pages from a PDF. Save the explanation as a note and turn it into a mind map.'
         },
         {
-          title: 'Long tasks, handed off',
-          desc: 'Research, organizing and question writing keep moving: goal mode continues across turns, sub-agents and Super sessions (experimental) work in parallel, and scheduled automations run on time.'
+          title: 'Work in stages',
+          desc: 'Use goal mode to research a topic, outline it and draft questions over several turns. Experimental subagents can compare sources in parallel.'
         },
         {
-          title: 'Every step under control',
-          desc: 'Actions are approved by execution tier and risk level before running; supports a Study Desktop emergency kill switch, diff review for note edits and per-turn conversation rollback.'
+          title: 'Choose what to share',
+          desc: 'On supported desktops, select a window before the agent can inspect it. Editing and mouse or keyboard input require separate permission. Take over or stop sharing at any time.'
         },
         {
-          title: 'Knows you, extensible, works with local CLIs',
-          desc: 'Memory v2 separates standing rules from your learner profile with per-reply citations; 59 skills, 15 providers, MCP, desktop Claude Code / Codex / OpenCode CLI mesh, .dspack Study Packs and Plugin Workshop.'
+          title: 'Reuse your preferences',
+          desc: 'Set preferences by subject and see which memories shaped a reply. On desktop, connect MCP tools or use local coding tools like Claude Code, Codex and OpenCode.'
         }
       ]
     },
@@ -188,13 +194,13 @@ export default {
       steps: [
         {
           label: 'Think it through',
-          statement: 'Have it work through your own materials.',
+          statement: 'Trace an answer back to your notes.',
           art: 'flow-think',
-          alt: 'Screenshot of an answer: a short heading, a paragraph citing two entries from your learning profile, and an “AI generated” tag at the end',
+          alt: 'An answer titled “Applying This to Your Routine” cites two memories from your learning profile, Mem1 and Mem2.',
           items: [
             {
-              title: 'Sources back to the original',
-              desc: 'PDF page backlinks and audio/video timestamps jump straight back to the source so you can verify every claim.'
+              title: 'Go back to the source',
+              desc: 'Follow a page reference in a PDF or a timestamp in a recording to check the explanation.'
             },
             {
               title: 'Interactive explanations',
@@ -202,7 +208,7 @@ export default {
             },
             {
               title: 'Study Spaces and memory',
-              desc: 'Isolate materials and long-term memory by subject space, and choose from five reasoning levels for tough derivations.'
+              desc: 'Organize course materials in Study Spaces, inspect the memories cited in a reply and correct outdated entries.'
             }
           ]
         },
@@ -210,11 +216,11 @@ export default {
           label: 'Make it stick',
           statement: 'Turn understanding into scheduled review.',
           art: 'flow-review',
-          alt: "Screenshot of today's flashcard review: a 90% progress ring, 2 due, 12 new, 4 learning, and a Start review button",
+          alt: 'The review dashboard shows progress, new cards and cards in learning, with a button to begin reviewing.',
           items: [
             {
               title: 'FSRS-6 flashcard review',
-              desc: 'Due cards queue automatically into today’s progress ring and adjust intervals to how well you remember — no Anki required.'
+              desc: 'Review the cards due today and rate your recall. FSRS schedules the next review without requiring Anki.'
             },
             {
               title: 'Mistake book and daily sprint',
@@ -231,7 +237,7 @@ export default {
 
     features: {
       title: 'From reading to remembering, in one window.',
-      lede: 'Chat, mind maps, practice, card making, review and reading all happen in one app, and the mind maps, questions and cards the agent creates are saved straight into the right app.',
+      lede: 'Ask about a passage in a textbook, organize the answer in a mind map and test yourself with questions or flashcards.',
       tabsLabel: 'Feature scenes',
       more: 'Learn more (Chinese)',
       prev: 'Previous scene',
@@ -242,7 +248,7 @@ export default {
           tab: 'Material chat',
           title: 'Learning from your own material',
           lead: 'Answers grounded in your own materials.',
-          desc: 'Images, voice and files in; answers cite page numbers with document-first reading, render interactive visuals and generative cards, and support deep reasoning.',
+          desc: 'Select a passage or attach an image or file. Follow page references back to the source, or ask for a visual explanation.',
           link: '/user-guide/chat',
           art: 'chat',
           alt: 'Screenshot of the chat view: an answer citing textbook pages 45, 47 and 52'
@@ -251,7 +257,7 @@ export default {
           tab: 'Mind maps',
           title: 'Mind maps',
           lead: 'Organize knowledge into structure.',
-          desc: 'Generate a full knowledge structure from one sentence and edit it as you chat; recitation mode hides the key points so you can test yourself.',
+          desc: 'Switch between outline and canvas, map causes with a fishbone diagram and mix layouts by branch. Hide key ideas to test yourself and make cards from missed nodes.',
           link: '/user-guide/mindmap',
           art: 'mindmap',
           alt: 'Screenshot of a mind map: “Data-parallel training” branching into optimization, the basic paradigm and the cost of synchronization'
@@ -260,7 +266,7 @@ export default {
           tab: 'Practice',
           title: 'Exam sets and practice',
           lead: 'Turn textbooks and exam papers into exam sets you can drill.',
-          desc: 'Questions are generated per topic with answers and explanations, and the ones you tick go into an exam set; practice is graded automatically and mastery is tracked per topic.',
+          desc: 'Generate questions from a topic or source. When you get a draft, choose what to save. Review explanations and track progress by topic.',
           link: '/user-guide/question-bank',
           art: 'quiz',
           alt: 'Screenshot of AI-generated questions: two tagged multiple-choice drafts with options and answers'
@@ -269,10 +275,10 @@ export default {
           tab: 'Anki cards',
           title: 'Anki card generation',
           lead: 'Turn understanding into cards.',
-          desc: 'One request makes cards in bulk; flip to check and edit them, then add them to your card library or sync to Anki in one click.',
+          desc: 'Make and edit cards in chat. Review in the app or export an APKG file. To sync with Anki on desktop, enable AnkiConnect in Settings → App experience → General and test the connection.',
           link: '/user-guide/anki',
           art: 'anki',
-          alt: 'Screenshot of card generation: a Q&A card with page dots, above “5 cards generated” and the route, generate and done steps'
+          alt: 'A vertical list of calculus flashcards in chat. Each card flips in place to reveal its answer.'
         },
         {
           tab: 'Flashcard review',
@@ -287,7 +293,7 @@ export default {
           tab: 'Reading',
           title: 'Reading and translation',
           lead: 'Read the original, translate as you go.',
-          desc: 'Open PDF, Word and EPUB files; select text to explain, translate, save as a note or make a card; turn a passage into a sentence-by-sentence bilingual table.',
+          desc: 'Highlight text in a PDF, Word document or EPUB. Ask for an explanation, save a note or compare the translation with the original.',
           link: '/user-guide/reading-translation',
           art: 'reading',
           alt: 'Screenshot of bilingual reading: an English source table aligned sentence by sentence with its Chinese translation'
@@ -308,31 +314,31 @@ export default {
           desc: 'Swipe in from the left edge: the top of the drawer holds the current page, the bottom launches apps; the system Back button steps back one level at a time.'
         },
         {
-          title: 'Full-featured, easy to share',
-          desc: 'Chat, Files, Media, Todo, Skills and Flashcards all work, with Android system “Share to DeepStudent” import and direct file export.'
+          title: 'Share from other apps',
+          desc: 'Share handouts to DeepStudent and save them in your Library. Watch lectures, practice and review flashcards on your phone.'
         },
         {
           title: 'Cross-device sync & iOS access',
-          desc: 'Sync with the desktop app via WebDAV cloud sync (experimental), QR-code pairing or encrypted backups; iPhone and iPad can connect via self-hosted WebUI & PWA.'
+          desc: 'Android supports experimental WebDAV sync. Scan a QR code or paste the pairing code, then enter the six-digit PIN. On iPhone or iPad, use the self-hosted WebUI.'
         }
       ]
     },
 
     /** Media (standalone app, guide chapter 19), backed by real light and dark UI posters */
     media: {
-      title: 'Lectures and talks,\nstudied with you.',
-      lede: 'Import local audio and video, or paste a Bilibili link, to get timestamped subtitles. Questions, handouts and practice all draw on them and lead back to the exact moment.',
+      title: 'Find the exact moment\nin a lecture.',
+      lede: 'Transcribe a recording or import available Bilibili subtitles. Ask questions, make handouts and jump back to the explanation by clicking a timestamp.',
       more: 'Learn about Media',
       link: '/en/user-guide/pdf-notes-media-study-loop',
       posterAlt: 'Screenshot of Media: course-grouped online lectures and local recordings with subtitle status, watch progress and linked flashcards and questions',
       items: [
         {
           title: 'Transcribed subtitles',
-          desc: 'A speech recognition model turns local audio and video into timestamped subtitles you can search; click any line to jump there. Existing subtitle files can be imported instead.'
+          desc: 'Import subtitles or transcribe recordings. With speech recognition enabled, short audio clips may transcribe automatically. Remote transcription sends audio to the provider and may incur charges.'
         },
         {
           title: 'Paste a Bilibili link',
-          desc: 'A Bilibili link brings in its subtitles without downloading the video, and the video plays right in the app. Signing in to Bilibili by QR code is optional and gives fuller AI subtitles.'
+          desc: 'Paste a link to play the video and import available subtitles. Some tracks require sign-in. If there are no subtitles, you can transcribe a local recording instead.'
         },
         {
           title: 'Answers cite the moment',
@@ -340,15 +346,15 @@ export default {
         },
         {
           title: 'Handouts and whole courses',
-          desc: 'Check understanding with in-lesson checkpoints, turn subtitles and key frames into lesson ledgers and illustrated handouts, and import multi-part series as grouped courses.'
+          desc: 'Group related lectures into a course. Test your understanding at checkpoints and turn captions and key frames into illustrated handouts.'
         }
       ]
     },
 
     /** Extensions and self-hosting: AI Plugin Workshop and WebUI / PWA */
     extend: {
-      title: 'Need a custom study tool?\nBuild one in a sentence.',
-      lede: 'With the built-in AI Plugin Workshop and self-hosted WebUI, you can hot-load extensions tailored to your subjects and keep studying from any browser or phone home screen.',
+      title: 'Need a custom study tool?\nTry the Plugin Workshop.',
+      lede: 'Describe a tool, try the plugin your agent drafts and decide whether to install it. To keep studying on other devices, host the WebUI on your computer.',
       more: 'Learn about AI Plugin Workshop',
       link: '/en/user-guide/plugins-v2-and-safe-mode',
       secondaryMore: 'Learn about WebUI & PWA',
@@ -360,11 +366,11 @@ export default {
         },
         {
           title: 'Clear permissions and safe mode',
-          desc: 'Every extension asks you to review permissions before enabling; repeated UI errors trigger automatic isolation, and safe mode restores a clean state in one click.'
+          desc: 'Check the source and permissions, and back up important files before installing. Safe mode pauses user plugins. Changes they have already made to your data remain.'
         },
         {
           title: 'Self-hosted WebUI & PWA',
-          desc: 'Run the server on any computer or host with Node.js 24+, and access your full study library from any browser or phone home-screen PWA.'
+          desc: 'Host the WebUI with Node.js 24+. Only the host computer can connect by default. To install the PWA on a phone, set up HTTPS and use a supported browser.'
         }
       ]
     },
@@ -378,22 +384,22 @@ export default {
       title: 'An app for every step, from collecting to reviewing.',
       lede: 'Open any of these study apps on its own or side by side on the Study Desktop. Each links to its guide (in Chinese).',
       items: [
-        { icon: 'files', name: 'Files', desc: 'Keep textbooks, notes, exam sets, documents, audio and video in one place, indexed for AI search.', link: '/user-guide/learning-hub' },
-        { icon: 'media', name: 'Media', desc: 'Transcribe lectures and recordings into timestamped subtitles or import them from a Bilibili link; ask as you watch and make illustrated handouts.', link: '/user-guide/media' },
-        { icon: 'textbook', name: 'Textbook', desc: 'Read PDF, Word and EPUB in a two-page view, highlight and annotate, and ask AI about the pages you tick.', link: '/user-guide/reading-translation' },
-        { icon: 'translation', name: 'Translation', desc: 'Full-text translation with side-by-side paragraphs, 7 domain presets, and quick translation of any selection.', link: '/user-guide/reading-translation' },
+        { icon: 'files', name: 'Library', desc: 'Organize textbooks, notes and recordings in folders and search indexed files.', link: '/user-guide/learning-hub' },
+        { icon: 'media', name: 'Media', desc: 'Transcribe recordings, import available Bilibili subtitles and jump to cited timestamps.', link: '/user-guide/media' },
+        { icon: 'textbook', name: 'Reading & Translation', desc: 'Open PDFs, Word documents and EPUBs. Translate selections, annotate or ask about a page.', link: '/user-guide/reading-translation' },
+        { icon: 'browser', name: 'Browser', desc: 'Enable the browser in All Apps. Take notes beside a web page or select a chart to ask about it.', link: '/user-guide/workbench' },
         { icon: 'chat', name: 'Chat', desc: 'Ask follow-up questions about your materials and get cited answers; group, search and export chats.', link: '/user-guide/chat' },
-        { icon: 'notes', name: 'Notes', desc: 'Markdown notes with backlinks, tags and math; edit with AI and turn them into cards or mind maps.', link: '/user-guide/notes' },
-        { icon: 'mindmap', name: 'Mind Map', desc: 'Generate a mind map from one sentence, refine it as an outline or canvas, and quiz yourself in recite mode.', link: '/user-guide/mindmap' },
+        { icon: 'notes', name: 'Notes', desc: 'Connect notes with backlinks and a graph. Select text and press ⌘ / Ctrl + J to edit with AI.', link: '/user-guide/notes' },
+        { icon: 'mindmap', name: 'Mind Map', desc: 'Switch between outline and canvas, combine branch layouts or hide topics for recall practice.', link: '/user-guide/mindmap' },
         { icon: 'exam', name: 'Exam Sets', desc: 'Turn textbooks, exams and mistakes into exam sets with AI entry, nine practice modes and auto grading.', link: '/user-guide/question-bank' },
         { icon: 'essay', name: 'Essay Review', desc: 'Scores across several criteria, inline marks, sentence-by-sentence polishing and model essays.', link: '/user-guide/essay' },
-        { icon: 'taskDashboard', name: 'Anki Cards', desc: 'Turn PDFs, images and notes into cards with one request; export APKG or sync to Anki.', link: '/user-guide/anki' },
+        { icon: 'taskDashboard', name: 'Anki Cards', desc: 'Make cards from PDFs, images and notes. Export an APKG file or use AnkiConnect on desktop to sync with Anki.', link: '/user-guide/anki' },
         { icon: 'flashcards', name: 'Flashcards', desc: 'Review, card making and templates in one place, with built-in FSRS-6 spaced repetition so you can review daily without installing Anki.', link: '/user-guide/flashcards' },
-        { icon: 'pluginWorkshop', name: 'Plugin Workshop', desc: 'Import zero-code .dspack Study Packs or generate and hot-load .dstuplugin extensions in plain language, with rollback and export.', link: '/user-guide/plugin-workshop' },
-        { icon: 'todo', name: 'Todo', desc: 'Add tasks in plain words; quadrants, subtasks, reminders and scheduled automations.', link: '/user-guide/productivity' },
+        { icon: 'pluginWorkshop', name: 'Plugin Workshop', desc: 'Import .dspack study packs or describe a tool to create, test and export a .dstuplugin extension.', link: '/user-guide/plugin-workshop' },
+        { icon: 'todo', name: 'Todo', desc: 'Create tasks, set reminders and group work by urgency and importance.', link: '/user-guide/productivity' },
         { icon: 'pomodoro', name: 'Pomodoro', desc: 'Strict mode, ambient sounds, a floating mini timer, and charts of your focus time and trends.', link: '/user-guide/productivity' },
-        { icon: 'skills', name: 'Skills', desc: 'Manage 59 built-in and custom skills, connect MCP tools, and collaborate with local coding CLIs on Desktop.', link: '/user-guide/skills-mcp' },
-        { icon: 'settings', name: 'Settings', desc: 'Connect 15 providers or local models with one-click setup, or import configs from CC Switch, Magpie, OpenCode, Claude Code and Codex.', link: '/user-guide/models' }
+        { icon: 'skills', name: 'Skills', desc: 'Use 59 built-in skills on desktop, add your own or connect MCP tools.', link: '/user-guide/skills-mcp' },
+        { icon: 'settings', name: 'Settings', desc: 'Choose a provider or local model, import settings and manage backups and sync.', link: '/user-guide/models' }
       ],
       more: 'Also (Chinese guides):',
       extras: [
@@ -410,15 +416,15 @@ export default {
 
     privacy: {
       title: 'Data is stored on your machine by default.',
-      lede: 'Study materials are stored locally by default; AI, search and sync access services according to your configuration.',
+      lede: 'Choose a model, decide what to share and turn on cloud sync only if you need it.',
       items: [
         {
           title: 'Local storage',
-          desc: 'No sign-up required. Materials, notes and chat history are stored on your machine by default. Use Settings → Data Governance & Sync to back them up or move them to another device.'
+          desc: 'No DeepStudent account is required. The app keeps files and chats on your device. With the self-hosted WebUI, the server stores your files and model credentials.'
         },
         {
           title: 'When data leaves your machine',
-          desc: 'Model calls, external search and MCP send relevant requests to the corresponding services. Cloud sync (with AES-256-GCM end-to-end encryption) and Sentry error reporting (off by default) only send data if you turn them on.'
+          desc: 'The selected model receives the content needed to answer. If you let the agent inspect a window, it also receives screenshots and control details. Hide sensitive information first.'
         },
         {
           title: 'Open source, verifiable',
@@ -445,34 +451,34 @@ export default {
       items: [
         {
           q: 'Is DeepStudent free? How do I set up AI models?',
-          a: 'The software is free and open source (AGPL-3.0-or-later) with no sign-up required. Paste an API key in the welcome dialog for 1-minute auto-setup across 15 providers, one-click import from CC Switch / Magpie / OpenCode / Claude Code / Codex, or connect a local Ollama model with no key needed.'
+          a: 'DeepStudent is free and open source. Choose from 15 preset providers, add an API key where required or import existing settings. Codex uses account sign-in. Ollama runs local models. Provider fees may apply.'
         },
         {
           q: 'Does my data get uploaded to the cloud?',
-          a: 'Local-first does not mean every feature is offline: your files stay on your device by default, and network requests only happen for your configured model, external search, MCP, update checks, or opt-in encrypted sync and error reporting (off by default).'
+          a: 'You can run chat locally. Check your embedding, speech recognition and online tool settings separately. Online services receive the content they need. Cloud sync and error reporting are opt-in. Desktop update checks run at startup by default. Change this in Settings → About.'
         },
         {
           q: 'Where is my data stored?',
-          a: 'macOS: ~/Library/Application Support/com.deepstudent.app/, Windows: %APPDATA%\\com.deepstudent.app\\, Linux: ~/.local/share/com.deepstudent.app/. Export a backup from Settings → Data Governance & Sync; a verified safety snapshot is also created automatically before any restore.'
+          a: 'macOS: ~/Library/Application Support/com.deepstudent.app/, Windows: %APPDATA%\\com.deepstudent.app\\, Linux: ~/.local/share/com.deepstudent.app/. Use Settings → Data Governance & Sync to export a backup and check what can be restored.'
         },
         {
           q: 'Which platforms are supported?',
-          a: 'Installers are available for macOS (Apple Silicon / Intel), Windows, Linux and Android. You can also self-host WebUI & PWA to study from any browser or phone home screen. iOS can be built from source with Xcode.'
+          a: 'Installers are available for macOS (Apple Silicon / Intel), Windows, Linux and Android. On iPhone or iPad, use the self-hosted WebUI in a browser or install the PWA. Building the native iOS app requires Xcode.'
         },
         {
           q: 'Will upgrading from 0.11.x to 0.20.x lose my data?',
-          a: 'No. The new release mounts your existing SQLite and LanceDB data in place, migrates settings automatically and keeps installed plugins. Exporting a backup from Settings → Data Governance & Sync before a major upgrade is still recommended.'
+          a: 'Version 0.20.x reuses the existing data folder and migrates settings. Save a full, password-protected backup on another device first. Check your materials, notes and cards after upgrading before retiring old copies.'
         },
         {
           q: 'macOS says the app is damaged and cannot be opened. What now?',
-          a: 'This is macOS Gatekeeper quarantining an unnotarized or ad-hoc signed build. Run sudo xattr -r -d com.apple.quarantine "/Applications/Deep Student.app" in Terminal and reopen the app — keep the quotes for the space in the app name, and adjust the path if installed elsewhere.'
+          a: 'Check the download source and your Mac’s chip type. Download the matching DMG again from this site or GitHub Releases. If it still fails, send support your macOS version, the installer name and a screenshot of the warning.'
         }
       ]
     },
 
     cta: {
       title: 'Ready to focus on learning?',
-      lede: 'Free, open source, no sign-up required — your study data stays on your device by default.'
+      lede: 'Free and open source. No sign-up required. Your materials stay on your device by default.'
     }
   }
 }

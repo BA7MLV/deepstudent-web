@@ -1,0 +1,1 @@
+import{hD as a,rq as s,s2 as e,sM as n,p3 as t,nO as o}from"./chat-core-BVhSNd9O.js";async function r(r,c){let i=await a();return i&&s.has(i)?(t(i,[r]),o(i,c),!0):(e("warning",n("selectionRef.noSession",{defaultValue:"没有可用的会话"},"chatV2")),!1)}export{r as sendImageToChat};

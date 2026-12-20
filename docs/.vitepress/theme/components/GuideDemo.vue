@@ -1,20 +1,12 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useData, useRoute } from 'vitepress'
 import { useI18n } from '../i18n/index.js'
-import shotsData from '../../data/guide-shots.json'
+import { guideShotSizes } from '../utils/feature-shot.js'
+import zhShots from '../../data/guide-shots.json'
+import enShots from '../../data/guide-shots-en.json'
 
-/**
- * 用户指南每章顶部的静态多端实景预览（由 sync-user-guide.mjs 插在章首引言之后）。
- *
- * 相比过去的实时演示 iframe，静态实景图零脚本开销、首屏秒开，且自带丰富示例学习数据：
- *   · 同时提供桌面版 / 移动版时，右上角提供轻量切换胶囊；
- *   · 自动跟随站点浅色 / 深色主题切换对应 2× Retina WebP 截图；
- *   · 点击图片可直接触发全屏缩放（medium-zoom）查看细节。
- *
- * 图片与清单由主仓库 `npm run docs:screenshots` 生成，并经 `scripts/sync-user-guide.mjs`
- * 同步至 `docs/public/img/user-guide/` 与 `docs/.vitepress/data/guide-shots.json`。
- */
+// Each guide can show one or more device and theme variants from the screenshot manifests.
 const props = defineProps({
   /** 章节 slug；不给就取当前页网址的最后一段 */
   id: { type: String, default: '' }
@@ -22,11 +14,11 @@ const props = defineProps({
 
 const route = useRoute()
 const { isDark, page } = useData()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const isEn = computed(() => locale.value === 'en-US')
 
 const chapterId = computed(() => props.id || route.path.replace(/\.html$/, '').replace(/\/$/, '').split('/').pop())
-const entry = computed(() => shotsData?.chapters?.[chapterId.value] || null)
+const entry = computed(() => (isEn.value ? enShots : zhShots).chapters[chapterId.value])
 
 const hasDesktop = computed(() => Boolean(entry.value?.desktop?.light || entry.value?.desktop?.dark))
 const hasMobile = computed(() => Boolean(entry.value?.mobile?.light || entry.value?.mobile?.dark))
@@ -51,27 +43,23 @@ const activeMode = computed(() => {
 })
 
 const isPhone = computed(() => activeMode.value === 'mobile')
-const theme = computed(() => (isDark.value ? 'dark' : 'light'))
-const title = computed(() => page.value?.title || entry.value?.title || '')
+const mounted = ref(false)
+onMounted(() => { mounted.value = true })
+const size = computed(() => guideShotSizes[activeMode.value])
+const title = computed(() => entry.value?.title || page.value?.title || '')
 
-const imageSrc = computed(() => {
+const imageSrc = (theme) => {
   const bucket = entry.value?.[activeMode.value]
   if (!bucket) return ''
-  const file = bucket[theme.value] || bucket.light || bucket.dark || ''
+  const file = bucket[theme] || bucket.light || bucket.dark || ''
   if (!file) return ''
   return isEn.value ? `/img/user-guide/en/${file}` : `/img/user-guide/${file}`
-})
+}
 
-const imageAlt = computed(() => {
-  const formLabel = isPhone.value ? '移动端' : '桌面端'
-  return `${title.value}（${formLabel}界面示例）`
-})
-
-const caption = computed(() => {
-  const base = entry.value?.caption || `「${title.value}」的真实界面示例。`
-  if (hasBoth.value) return `${base} 支持右上角切换桌面版 / 移动版，点击图片可放大查看。`
-  return `${base} 点击图片可放大查看。`
-})
+const imageAlt = computed(() => t('guideShot.alt', {
+  title: title.value,
+  device: t(isPhone.value ? 'guideShot.mobile' : 'guideShot.desktop')
+}))
 
 const switchMode = async (next) => {
   if (mode.value === next) return
@@ -84,9 +72,9 @@ const switchMode = async (next) => {
 </script>
 
 <template>
-  <figure v-if="entry && imageSrc" class="gd" :class="{ 'gd--phone': isPhone }">
+  <figure v-if="hasDesktop || hasMobile" class="gd" :class="{ 'gd--phone': isPhone }">
     <div v-if="hasBoth" class="gd__bar">
-      <div class="gd__tabs" role="tablist" :aria-label="`${title} 界面形态切换`">
+      <div class="gd__tabs" role="tablist" :aria-label="t('guideShot.switch', { title })">
         <button
           type="button"
           role="tab"
@@ -99,7 +87,7 @@ const switchMode = async (next) => {
             <rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
             <path d="M8 20h8M12 16v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
           </svg>
-          桌面版
+          {{ t('guideShot.desktop') }}
         </button>
         <button
           type="button"
@@ -113,23 +101,31 @@ const switchMode = async (next) => {
             <rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
             <circle cx="12" cy="18.2" r="0.9" fill="currentColor" />
           </svg>
-          移动版
+          {{ t('guideShot.mobile') }}
         </button>
       </div>
     </div>
 
-    <div class="gd__frame">
+    <!-- SSR 时浏览器还不知道用户是否覆盖了系统主题。有脚本时只用 VitePress 选定的地址；
+         禁用脚本时由 picture 直接按系统偏好取图。 -->
+    <picture class="gd__frame">
+      <source media="(scripting: none) and (prefers-color-scheme: dark)" :srcset="imageSrc('dark')" />
+      <source media="(scripting: none)" :srcset="imageSrc('light')" />
       <img
-        :key="imageSrc"
         class="gd__img"
-        :src="imageSrc"
+        :src="mounted ? imageSrc(isDark ? 'dark' : 'light') : undefined"
+        :width="size.width"
+        :height="size.height"
+        :style="{ aspectRatio: `${size.width} / ${size.height}` }"
         :alt="imageAlt"
         loading="lazy"
         decoding="async"
       />
-    </div>
+    </picture>
 
-    <figcaption class="gd__caption">{{ caption }}</figcaption>
+    <figcaption class="gd__caption">
+      {{ entry.caption }} <span class="gd__hint">{{ t('guideShot.zoom') }}</span>
+    </figcaption>
   </figure>
 </template>
 
@@ -190,6 +186,7 @@ const switchMode = async (next) => {
 }
 
 .gd__frame {
+  display: block;
   overflow: hidden;
   border: 1px solid var(--vp-c-divider);
   border-radius: 12px;
@@ -220,5 +217,10 @@ const switchMode = async (next) => {
   font-size: 13px;
   line-height: 1.6;
   text-align: center;
+}
+
+@media (scripting: none) {
+  .gd__bar, .gd__hint { display: none; }
+  .gd__img { cursor: default; }
 }
 </style>

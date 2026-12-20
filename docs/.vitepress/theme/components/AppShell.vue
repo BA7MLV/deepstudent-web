@@ -190,6 +190,7 @@ const armTimeout = () => {
 /** trigger：auto（滚到附近自动开）/ pointer / focus / button，只用于打点 */
 const startDemo = (trigger = 'button') => {
   if (!canEmbed.value || (started.value && !timedOut.value)) return
+  if (trigger === 'button') windowEl.value?.scrollIntoView({ block: 'center', behavior: 'instant' })
   cancelAutomaticStart()
   stopObserving()
   readyFrameWindow = null
@@ -319,7 +320,7 @@ onMounted(() => {
   stopObserving = observeNearViewport(windowEl.value, (near) => {
     nearViewport = near
     maybeStartDemo()
-  }, 240)
+  }, 0)
   cancelAutomaticStart = afterPageLoad(() => {
     pageReady = true
     maybeStartDemo()

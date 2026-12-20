@@ -15,9 +15,10 @@
  *   node scripts/gen-demo-posters.mjs --lang zh      # 仅中文 4 张
  *   node scripts/gen-demo-posters.mjs --lang en      # 仅英文 4 张
  */
+/* global getComputedStyle -- page.evaluate 在浏览器中运行 */
 import { execFileSync } from 'node:child_process'
 import { createReadStream } from 'node:fs'
-import { mkdtemp, rm, stat } from 'node:fs/promises'
+import { mkdtemp, stat } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, extname, join, normalize, resolve } from 'node:path'
@@ -71,13 +72,11 @@ async function serve(root) {
   return { origin: `http://127.0.0.1:${server.address().port}`, close: () => server.close() }
 }
 
-async function waitUntilDemoSettled(page, lang) {
-  const anchorText = lang === 'en' ? '5 cards' : '共 5 张卡片'
-  await page.waitForFunction(
-    (needle) => document.body.innerText.includes(needle),
-    anchorText,
-    { timeout: 90_000, polling: 300 }
-  )
+async function waitUntilDemoSettled(page) {
+  // 新版预览先列出四张卡。第五张生成后才会出现「展开其余」按钮。
+  const block = page.locator('.chat-v2-anki-cards-block')
+  await block.locator('.card-3d-flat-more button').waitFor({ timeout: 90_000 })
+  await block.locator('[data-testid="chatanki-single-action-bar"]').waitFor()
   let last = ''
   let stableSince = Date.now()
   const deadline = Date.now() + 60_000
@@ -90,6 +89,7 @@ async function waitUntilDemoSettled(page, lang) {
     if (Date.now() - stableSince > 2200) return
     await page.waitForTimeout(300)
   }
+  throw new Error('等待制卡演示完成超时')
 }
 
 async function encodeWithinBudget(pngPath, outPath, maxKb) {
@@ -121,12 +121,20 @@ async function main() {
 
   const tmp = await mkdtemp(join(tmpdir(), 'demo-posters-'))
   const server = await serve(PUBLIC)
-  const browser = await chromium.launch({ executablePath: CHROME })
+  const browsers = new Map()
 
   try {
     for (const lang of langs) {
       const specs = posterSpecsForLang(lang)
       for (const spec of specs) {
+        // Chrome 独立渲染的沙箱卡面需要与外层视口使用相同的设备缩放。
+        if (!browsers.has(spec.dpr)) {
+          browsers.set(spec.dpr, await chromium.launch({
+            executablePath: CHROME,
+            args: [`--force-device-scale-factor=${spec.dpr}`]
+          }))
+        }
+        const browser = browsers.get(spec.dpr)
         const context = await browser.newContext({
           viewport: { width: spec.width, height: spec.height },
           deviceScaleFactor: spec.dpr,
@@ -139,7 +147,22 @@ async function main() {
           const query = new URLSearchParams({ theme: spec.theme, scene: POSTER_SCENE })
           if (lang === 'en') query.set('lang', 'en')
           await page.goto(`${server.origin}/demo/index.html?${query}`, { waitUntil: 'load', timeout: 60_000 })
-          await waitUntilDemoSettled(page, lang)
+          await waitUntilDemoSettled(page)
+          // 预览改为纵向列表。定位到第一张卡，避免窄屏只露出末尾的回复文字。
+          await page.evaluate(() => {
+            const block = document.querySelector('.chat-v2-anki-cards-block')
+            block.scrollIntoView({ block: 'start', behavior: 'instant' })
+            let viewport = block.parentElement
+            while (viewport && !/(auto|scroll)/.test(getComputedStyle(viewport).overflowY)) {
+              viewport = viewport.parentElement
+            }
+            if (!viewport) return
+            const bottom = viewport.getBoundingClientRect().bottom
+            for (const item of viewport.querySelectorAll('.stream-block, .card-3d-flat-shell')) {
+              const rect = item.getBoundingClientRect()
+              if (rect.top < bottom && rect.bottom > bottom) item.style.visibility = 'hidden'
+            }
+          })
           await page.addStyleTag({
             content:
               'button[aria-label="回到底部"],button[aria-label="Scroll to bottom"]{visibility:hidden!important}'
@@ -157,9 +180,9 @@ async function main() {
       }
     }
   } finally {
-    await browser.close()
+    for (const browser of browsers.values()) await browser.close()
     server.close()
-    await rm(tmp, { recursive: true, force: true })
+    console.log(`[poster] 原图保留在 ${tmp}`)
   }
 }
 

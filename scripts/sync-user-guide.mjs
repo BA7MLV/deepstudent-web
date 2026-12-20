@@ -12,7 +12,7 @@
  *     页尾改放一行出处，指回主仓库的源文件
  *   · 去掉章末给维护者看的 HTML 注释（调研基线之类）
  *   · 侧栏分组和来源提交写进 docs/.vitepress/data/user-guide.json，config.js 读它拼侧栏
- *   · docs/user-guide/ 整个目录归这个脚本管：每次清空重写，删掉的章节不会残留
+ *   · docs/user-guide/ 整个目录归这个脚本管：同步时将上一版移入系统临时目录后重建
  *
  * 用法：
  *   node scripts/sync-user-guide.mjs --from ~/code/deep-student   # 从本地主仓库
@@ -20,9 +20,10 @@
  * 同步后跑 npm test：tests/user-guide.test.mjs 会检查站内链接都有落点、旧网址都有重定向。
  */
 import { execFileSync } from 'node:child_process'
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { moveAside } from './lib/move-aside.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DOCS = join(ROOT, 'docs')
@@ -52,7 +53,7 @@ export const CHAPTERS = [
   { file: '18-学习桌面.md', slug: 'workbench', title: '学习桌面' },
   { file: '02-AI对话与会话管理.md', slug: 'chat', title: 'AI 对话与会话管理', group: '对话与调研' },
   { file: '03-深度调研与智能记忆.md', slug: 'research-memory', title: '深度调研与智能记忆', group: '对话与调研' },
-  { file: '04-学习资源中心.md', slug: 'learning-hub', title: '资源库', group: '资料与阅读' },
+  { file: '04-学习资源中心.md', slug: 'learning-hub', title: '资料库', group: '资料与阅读' },
   { file: '05-文档阅读与翻译.md', slug: 'reading-translation', title: '文档阅读与翻译', group: '资料与阅读' },
   { file: '19-音视频.md', slug: 'media', title: '音视频', group: '资料与阅读' },
   { file: '06-论文搜索.md', slug: 'paper-search', title: '论文搜索', group: '资料与阅读' },
@@ -68,7 +69,8 @@ export const CHAPTERS = [
   { file: '16-数据管理与云同步.md', slug: 'data-sync', title: '数据管理与云同步', group: '配置与数据' },
   { file: '20-AI插件工坊与插件管理.md', slug: 'plugin-workshop', title: 'AI 插件工坊与插件管理', group: '配置与数据' },
   { file: '17-移动端指南.md', slug: 'mobile', title: '移动端指南', group: '多端与自托管' },
-  { file: '21-WebUI与PWA自托管.md', slug: 'webui-pwa', title: 'WebUI 与 PWA 自托管', group: '多端与自托管' }
+  { file: '21-WebUI与PWA自托管.md', slug: 'webui-pwa', title: 'WebUI 与 PWA 自托管', group: '多端与自托管' },
+  { file: 'changes-0.20.27.md', slug: 'changes-0-20-27', title: '0.20.27 开发预览', group: '更新说明', demo: false }
 ].map((chapter) => chapter.slug
   ? { ...chapter, path: `/user-guide/${chapter.slug}`, out: `user-guide/${chapter.slug}.md` }
   : chapter)
@@ -81,7 +83,8 @@ export const EN_CHAPTERS = [
   { file: '03-pdf-notes-media-study-loop.md', slug: 'pdf-notes-media-study-loop', title: '03 · PDF, Notes, Lectures & Translation', group: 'English User Guide' },
   { file: '04-flashcards-exams-fsrs.md', slug: 'flashcards-exams-fsrs', title: '04 · Flashcards, FSRS-6 & Question Sets', group: 'English User Guide' },
   { file: '05-plugins-v2-and-safe-mode.md', slug: 'plugins-v2-and-safe-mode', title: '05 · Plugins v2, Study Packs & Safe Mode', group: 'English User Guide' },
-  { file: '06-sync-backup-mobile-webui.md', slug: 'sync-backup-mobile-webui', title: '06 · Backups, Sync, Mobile & WebUI/PWA', group: 'English User Guide', next: false }
+  { file: '06-sync-backup-mobile-webui.md', slug: 'sync-backup-mobile-webui', title: '06 · Backups, Sync, Mobile & WebUI/PWA', group: 'English User Guide', next: false },
+  { file: 'changes-0.20.27.md', slug: 'changes-0-20-27', title: '0.20.27 development preview', group: 'Release notes', next: false }
 ].map((chapter) => chapter.slug
   ? { ...chapter, path: `/en/user-guide/${chapter.slug}`, out: `en/user-guide/${chapter.slug}.md` }
   : chapter)
@@ -126,7 +129,7 @@ async function readLocal(dir) {
   } catch {
     // 英文目录尚未创建时跳过
   }
-  const commit = execFileSync('git', ['-C', root, 'log', '-1', '--format=%H', '--', SOURCE_DIR], { encoding: 'utf-8' }).trim()
+  const commit = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf-8' }).trim()
   const dirty = execFileSync('git', ['-C', root, 'status', '--porcelain', '--', SOURCE_DIR], { encoding: 'utf-8' }).trim()
   return { files, enFiles, images, enImages, shotsManifest, enShotsManifest, commit, dirty: Boolean(dirty) }
 }
@@ -393,6 +396,9 @@ export function transform(chapter, source, slugMaps = new Map()) {
       `<code v-pre>${code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code>`
     )
   ).trimEnd()
+  if (chapter.file === 'changes-0.20.27.md') {
+    body = body.replace(/^# .*$/m, '# DeepStudent 0.20.27 开发预览\n\n以下变化记录于开发预览期间。[下载 v0.20.27 正式版](/download)。')
+  }
   // 章首引言之后放这一章的功能演示（GuideDemo 按网址找演示，显式关闭 demo 的章节不插入）
   if (chapter.slug && chapter.demo !== false) body = insertDemo(body)
   const description = describe(body).replaceAll('"', '\\"')
@@ -419,6 +425,10 @@ export function transformEn(chapter, source, slugMaps = new Map()) {
   body = rewriteOutsideCodeFences(body, (chunk) => chunk
     // ](../images/en/xxx.webp) or ](./images/en/xxx.webp) → ](/img/user-guide/en/xxx.webp)
     .replace(/\]\((?:\.\.\/|\.\/)?images\/en\/([^)\s]+)\)/g, '](/img/user-guide/en/$1)')
+    // English chapters combine apps. Match the existing chapter shots by filename.
+    .replace(/^!\[[^\]\n]*\]\(\/img\/user-guide\/en\/([a-z0-9-]+)-(?:desktop|mobile)-light\.webp\)$/gm,
+      (image, id) => CHAPTERS.some((item) => item.slug === id && item.demo !== false)
+        ? `<GuideDemo id="${id}" />` : image)
     // Fallback for any shared non-en image under images/
     .replace(/\]\((?:\.\.\/|\.\/)?images\/([^)\s]+)\)/g, '](/img/user-guide/$1)')
     // Rewrite relative .md links: sibling English chapters → /en/user-guide/...;
@@ -450,7 +460,9 @@ export function transformEn(chapter, source, slugMaps = new Map()) {
     '',
     '---',
     '',
-    `> This page is synced from [\`${SOURCE_EN_DIR}/${chapter.file}\`](${blobUrl(chapter.file, SOURCE_EN_DIR)}) in the main repository. ` +
+    (chapter.file === 'changes-0.20.27.md'
+      ? `> This page is synced from the [DeepStudent user guide](https://github.com/${REPO}/tree/main/${SOURCE_DIR}). See the [original release notes in Chinese](${blobUrl(chapter.file)}) in the main repository. `
+      : `> This page is synced from [\`${SOURCE_EN_DIR}/${chapter.file}\`](${blobUrl(chapter.file, SOURCE_EN_DIR)}) in the main repository. `) +
       `If something does not match the app, please report it on [GitHub Issues](https://github.com/${REPO}/issues).`,
     ''
   ].join('\n')
@@ -480,19 +492,19 @@ async function main() {
     slugMaps.set(chapter.path, buildHeadingSlugIndex(enFiles.get(chapter.file)))
   }
 
-  await rm(GUIDE_DIR, { recursive: true, force: true })
+  await moveAside(GUIDE_DIR)
   await mkdir(GUIDE_DIR, { recursive: true })
   for (const chapter of CHAPTERS) {
     await writeFile(join(DOCS, chapter.out), transform(chapter, files.get(chapter.file), slugMaps))
   }
 
-  await rm(GUIDE_EN_DIR, { recursive: true, force: true })
+  await moveAside(GUIDE_EN_DIR)
   await mkdir(GUIDE_EN_DIR, { recursive: true })
   for (const chapter of EN_CHAPTERS) {
     await writeFile(join(DOCS, chapter.out), transformEn(chapter, enFiles.get(chapter.file), slugMaps))
   }
 
-  await rm(GUIDE_IMG_DIR, { recursive: true, force: true })
+  if (images.size && enImages.size) await moveAside(GUIDE_IMG_DIR)
   if (images.size > 0) {
     await mkdir(GUIDE_IMG_DIR, { recursive: true })
     for (const [name, buf] of images) {

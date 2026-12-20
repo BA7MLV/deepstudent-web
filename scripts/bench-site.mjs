@@ -9,7 +9,6 @@ import { createServer } from 'node:http'
 import { gzipSync } from 'node:zlib'
 import { candidateFiles } from './audit-site.mjs'
 
-const FALLBACK_PLAYWRIGHT = '/Users/ba7mlv/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs'
 const NETWORK = { offline: false, latency: 150, downloadThroughput: 1_600_000 / 8, uploadThroughput: 750_000 / 8, connectionType: 'cellular4g' }
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.xml': 'application/xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.wasm': 'application/wasm', '.mp4': 'video/mp4' }
 const DEVICES = {
@@ -121,7 +120,7 @@ export function installTelemetry() {
   function tick() {
     const now = performance.now()
     const title = document.querySelector('.lp-hero__title')
-    const primary = document.querySelector('.lp-hero__actions a.home-btn-primary')
+    const primary = document.querySelector('.lp-hero__actions .home-btn-primary a.home-download__link')
     const secondary = document.querySelector('.lp-hero__actions a.lp-hero__more')
     const navigation = document.querySelector('.SNav__brand')
     if (data.titleVisibleAt === null && visible(title) && title.textContent.trim()) data.titleVisibleAt = now
@@ -147,14 +146,14 @@ export function installTelemetry() {
         textLength: text.length, controlCount: controls.length,
         hasActiveControl: Boolean(activeControl),
         alertCount: root?.querySelectorAll('[role="alert"]').length ?? 0,
-        overlays: [...document.querySelectorAll('.sh__preview,.sh__loading:not(.is-done)')].map((overlay) => overlay.className),
+        overlays: [...document.querySelectorAll('.sh__poster')].map((overlay) => overlay.className),
       }
       // A message alone is insufficient: it can precede React's nested lazy view.
       // Require mounted, meaningful application text and an actual hit-testable control.
       const appReady = frame && visible(frame, false) && text.length >= 60 && activeControl &&
         !/^(?:正在加载|加载中|Loading)[.。…\s]*$/i.test(text) &&
         !root.querySelector('[role="alert"]') &&
-        !document.querySelector('.sh__preview,.sh__loading:not(.is-done)')
+        !document.querySelector('.sh__poster')
       stableDemoFrames = appReady ? stableDemoFrames + 1 : 0
       if (data.demoDomActionableAt === null && stableDemoFrames >= 2) {
         data.demoDomActionableAt = now
@@ -168,13 +167,34 @@ export function installTelemetry() {
   window.__siteBenchRaf = requestAnimationFrame(tick)
 }
 
+export function resourceMetrics(requests, telemetry, origin, frameTelemetry = []) {
+  const local = requests.filter(({ url }) => new URL(url).origin === origin)
+  const entries = [telemetry, ...frameTelemetry].flatMap((frame) => frame.resources || []).filter(({ name }) => new URL(name).origin === origin)
+  const clientRequests = local.filter(({ url }) => /^\/demo(?:\/|$)/.test(new URL(url).pathname))
+  const isScript = ({ url, type }) => type === 'script' || /\.m?js$/i.test(new URL(url).pathname)
+  const scriptRequests = local.filter(isScript)
+  const scriptUrls = new Set(scriptRequests.map(({ url }) => url))
+  const scripts = entries.filter(({ name }) => scriptUrls.has(name))
+  const bytes = (list, key) => list.reduce((sum, entry) => sum + entry[key], 0)
+  return {
+    requestedCount: local.length, completedTimingCount: entries.length,
+    scripts: scriptRequests.length, scriptEncodedBodyBytes: bytes(scripts, 'encodedBodySize'),
+    scriptTransferBytes: bytes(scripts, 'transferSize'),
+    clientRequestCount: clientRequests.length, clientRequests: clientRequests.map(({ url }) => url),
+    stylesheets: local.filter(({ type }) => type === 'stylesheet').length,
+    encodedBodyBytes: bytes(entries, 'encodedBodySize'), transferBytes: bytes(entries, 'transferSize'),
+    topDocumentBeforeHomepageUsableCount: telemetry.resources.filter(({ name, startTime }) => new URL(name).origin === origin && startTime <= telemetry.homepageUsableAt).length,
+  }
+}
+
 async function loadPlaywright(explicitPath) {
   const require = createRequire(import.meta.url)
   let path = explicitPath
   if (!path) {
-    try { path = require.resolve('playwright') } catch { path = FALLBACK_PLAYWRIGHT }
+    try { path = require.resolve('playwright') } catch { path = require.resolve('playwright-core') }
   }
-  return { package: await import(pathToFileURL(resolve(path)).href), path }
+  const loaded = await import(pathToFileURL(resolve(path)).href)
+  return { package: loaded.default ?? loaded, path }
 }
 
 async function oneRun(browser, server, options, device, variant, round) {
@@ -231,7 +251,7 @@ async function oneRun(browser, server, options, device, variant, round) {
           return element === hit || element.contains(hit)
         }
         return {
-          primary: actionable('.lp-hero__actions a.home-btn-primary'),
+          primary: actionable('.lp-hero__actions .home-btn-primary a.home-download__link'),
           secondary: actionable('.lp-hero__actions a.lp-hero__more'),
         }
       })
@@ -247,17 +267,13 @@ async function oneRun(browser, server, options, device, variant, round) {
     // natural loading separately, then perform the same explicit demo intent in A/B.
     const interactionAt = await page.evaluate(() => performance.now())
     await page.locator('.lp-hero__demo').scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {})
-    const startButton = page.locator('.sh__preview-actions button').first()
-    // The preview can be replaced by the iframe between the actionability
-    // check and the click. Force the explicit user intent through that benign
-    // transition; the readiness milestone below still requires real iframe
-    // content and a hit-testable control.
+    const startButton = page.locator('.sh__caption-actions button').first()
     const startVisible = await startButton.isVisible().catch(() => false)
-    if (startVisible) await startButton.click({ force: true, timeout: 5000 }).catch(() => {})
+    if (startVisible) await startButton.click({ timeout: 5000 })
     const demoInteraction = await page.evaluate(() => ({
       iframeCount: document.querySelectorAll('iframe.sh__frame').length,
-      preview: Boolean(document.querySelector('.sh__preview')),
-      loading: Boolean(document.querySelector('.sh__loading:not(.is-done)')),
+      preview: Boolean(document.querySelector('.sh__poster')),
+      loading: Boolean(document.querySelector('iframe.sh__frame') && document.querySelector('.sh__poster')),
     }))
     const demoReady = await page.waitForFunction(() => window.__siteBench?.demoDomActionableAt != null, null, { timeout: options.timeout }).then(() => true).catch(() => false)
     let demoTrial = { passed: false, note: 'The actual application did not become ready before the timeout.' }
@@ -293,7 +309,6 @@ async function oneRun(browser, server, options, device, variant, round) {
         frameTelemetry.push(await frame.evaluate(() => ({ url: window.location.href, ...window.__siteBench, resources: performance.getEntriesByType('resource').map((entry) => ({ name: entry.name, initiatorType: entry.initiatorType, startTime: entry.startTime, duration: entry.duration, transferSize: entry.transferSize, encodedBodySize: entry.encodedBodySize })) })))
       } catch (error) { errors.push(`frame telemetry: ${error.message}`) }
     }
-    const allResources = [telemetry, ...frameTelemetry].flatMap((frame) => frame.resources || [])
     const mainLongTasksBeforeUsable = telemetry.longTasks.filter((task) => task.startTime <= telemetry.homepageUsableAt)
     result = {
       variant, device, round, startedAt, status: usable && ctaTrial.passed && demoReady && demoTrial.passed ? 'passed' : 'incomplete',
@@ -310,7 +325,7 @@ async function oneRun(browser, server, options, device, variant, round) {
       demoInteraction: { startVisible, ...demoInteraction },
       cls: telemetry.cls,
       longTasks: { mainCount: telemetry.longTasks.length, mainTotalMs: telemetry.longTasks.reduce((sum, task) => sum + task.duration, 0), mainBeforeUsableCount: mainLongTasksBeforeUsable.length, mainBeforeUsableBlockingMs: mainLongTasksBeforeUsable.reduce((sum, task) => sum + Math.max(0, task.duration - 50), 0), iframeCount: frameTelemetry.reduce((sum, frame) => sum + (frame.longTasks?.length || 0), 0) },
-      resources: { requestedCount: requests.length, completedTimingCount: allResources.length, scripts: requests.filter((request) => request.type === 'script').length, stylesheets: requests.filter((request) => request.type === 'stylesheet').length, encodedBodyBytes: allResources.reduce((sum, entry) => sum + entry.encodedBodySize, 0), transferBytes: allResources.reduce((sum, entry) => sum + entry.transferSize, 0), topDocumentBeforeHomepageUsableCount: passive.resources.filter((entry) => entry.startTime <= passive.homepageUsableAt).length },
+      resources: resourceMetrics(requests, telemetry, server.origin, frameTelemetry),
       navigationErrors, errors, externalRequests, requests, responses, telemetry, frameTelemetry,
     }
   } catch (error) {
@@ -322,19 +337,24 @@ async function oneRun(browser, server, options, device, variant, round) {
   return result
 }
 
-function summarize(runs, devices) {
-  const metrics = ['titleVisibleMs', 'ctaActionableMs', 'homepageUsableMs', 'lcpMs', 'lcpBeforeDemoIntentMs', 'demoDomActionableMs', 'demoAfterIntentMs']
+function summarize(runs, devices, variants) {
+  const metrics = ['titleVisibleMs', 'ctaActionableMs', 'homepageUsableMs', 'lcpMs', 'lcpBeforeDemoIntentMs', 'demoIntentMs', 'demoDomActionableMs', 'demoAfterIntentMs']
   const groups = {}
   for (const device of devices) {
     groups[device] = {}
-    for (const variant of ['baseline', 'optimized']) {
+    for (const variant of variants) {
       const entries = runs.filter((run) => run.device === device && run.variant === variant)
-      groups[device][variant] = { attempts: entries.length, passed: entries.filter((run) => run.status === 'passed').length }
+      groups[device][variant] = {
+        attempts: entries.length, passed: entries.filter((run) => run.status === 'passed').length,
+        scriptEncodedBodyBytesP75: percentile(entries.map((run) => run.resources?.scriptEncodedBodyBytes), 0.75),
+        clientRequestCount: entries.reduce((total, run) => total + (run.resources?.clientRequestCount || 0), 0),
+      }
       for (const metric of metrics) {
         const values = entries.map((run) => run[metric]).filter(Number.isFinite)
         groups[device][variant][metric] = { validSamples: values.length, p50: percentile(values, 0.5), p75: percentile(values, 0.75), p95: percentile(values, 0.95) }
       }
     }
+    if (!groups[device].baseline) continue
     const before = groups[device].baseline.homepageUsableMs.p75
     const after = groups[device].optimized.homepageUsableMs.p75
     groups[device].homepageP75ImprovementPercent = before && after ? Math.round((1 - after / before) * 1000) / 10 : null
@@ -346,11 +366,11 @@ async function main() {
   const args = process.argv.slice(2)
   const get = (name, fallback) => args.includes(name) ? args[args.indexOf(name) + 1] : fallback
   if (args.includes('--help')) {
-    console.log('Usage: node scripts/bench-site.mjs --baseline /path/to/baseline [--optimized docs/.vitepress/dist] [--runs 10] [--devices desktop,mobile] [--third-party block|live] [--timeout 90000] [--settle 2000] [--playwright /path/to/index.mjs] [--executable-path /path/to/chromium] [--output perf/bench/benchmark.json]')
+    console.log('Usage: node scripts/bench-site.mjs [--baseline /path/to/baseline] [--optimized docs/.vitepress/dist] [--runs 10] [--devices desktop,mobile] [--third-party block|live] [--timeout 90000] [--settle 2000] [--playwright /path/to/index.mjs] [--executable-path /path/to/chromium] [--output perf/bench/benchmark.json]')
     return
   }
   const options = { baseline: get('--baseline'), optimized: get('--optimized', 'docs/.vitepress/dist'), runs: Number(get('--runs', 10)), devices: get('--devices', 'desktop,mobile').split(','), thirdParty: get('--third-party', 'block'), timeout: Number(get('--timeout', 90000)), settle: Number(get('--settle', 2000)), playwright: get('--playwright'), executablePath: get('--executable-path') }
-  if (!options.baseline) throw new Error('--baseline is required; capture the unmodified production build before optimizing.')
+  const variants = options.baseline ? ['baseline', 'optimized'] : ['optimized']
   if (!Number.isInteger(options.runs) || options.runs < 1) throw new Error('--runs must be a positive integer.')
   if (options.devices.some((device) => !DEVICES[device])) throw new Error('--devices accepts desktop,mobile.')
   if (!['block', 'live'].includes(options.thirdParty)) throw new Error('--third-party accepts block or live.')
@@ -363,8 +383,9 @@ async function main() {
       order: 'For each device, A/B on even rounds, B/A on odd rounds; runs means samples per variant per device.',
       thirdParty: options.thirdParty === 'block' ? 'All requests outside the local production server are aborted deterministically, for both variants. This isolates first-party cost and does not measure real Google Fonts, analytics or remote API latency/success.' : 'Live third-party responses; external timing is uncontrolled and can add variance or fail offline.',
       usable: 'Actual title, primary and secondary CTA and brand navigation visible, not occluded, stable for 2 frames; both CTA links must pass non-mutating visibility, enabled-state and hit-test checks.',
-      demo: 'After the homepage milestone, scroll the actual demo into view and click the start button when present. The mounted iframe must expose meaningful app text and a hit-testable enabled control, the loading overlay must be gone, and the control must pass non-mutating DOM actionability checks. Placeholder content and ready messages alone never count.',
-      lcp: 'Top-document LCP captured before explicit demo intent and again at end; iframe readiness is reported separately because browser LCP does not represent iframe usability.',
+      demo: 'Scroll to the embedded client, then click start if offered. Check the real app after its poster has gone. Require readable content and a visible, enabled, hit-testable control in the frame.',
+      resources: 'First-party requests and completed resource timings across the homepage and its frames. Client traffic counts /demo/ requests, including cancellations, but excludes the poster.',
+      lcp: 'Top-document LCP captured before clicking the launcher and again after the observation window.',
       percentiles: 'Linear interpolation over finite samples; missing samples are never treated as zero. Valid counts and failed runs must accompany comparisons.',
       goal: 'Mobile homepage usable p75 at least 50% lower; only judge with 10 successful runs per variant, and examine real demo readiness separately.',
     }, runs: [],
@@ -372,28 +393,28 @@ async function main() {
   const save = async () => { await mkdir(dirname(output), { recursive: true }); await writeFile(output, `${JSON.stringify(report, null, 2)}\n`) }
   let baseline, optimized, browser
   try {
-    baseline = await startStaticServer(options.baseline)
+    if (options.baseline) baseline = await startStaticServer(options.baseline)
     optimized = await startStaticServer(options.optimized)
     const imported = await loadPlaywright(options.playwright)
     report.playwright = imported.path
     browser = await imported.package.chromium.launch({ headless: true, ...(options.executablePath ? { executablePath: options.executablePath } : {}) })
     report.browserVersion = browser.version()
-    report.servers = { baseline: baseline.origin, optimized: optimized.origin }
+    report.servers = { baseline: baseline?.origin, optimized: optimized.origin }
     for (const device of options.devices) {
       for (let round = 0; round < options.runs; round += 1) {
-        const order = round % 2 ? ['optimized', 'baseline'] : ['baseline', 'optimized']
+        const order = round % 2 ? [...variants].reverse() : variants
         for (const variant of order) {
           const result = await oneRun(browser, variant === 'baseline' ? baseline : optimized, options, device, variant, round + 1)
           report.runs.push(result)
-          report.summary = summarize(report.runs, options.devices)
+          report.summary = summarize(report.runs, options.devices, variants)
           await save()
-          console.log(JSON.stringify({ device, variant, round: round + 1, status: result.status, homepageUsableMs: result.homepageUsableMs, demoDomActionableMs: result.demoDomActionableMs, error: result.error }))
+          console.log(JSON.stringify({ device, variant, round: round + 1, status: result.status, homepageUsableMs: result.homepageUsableMs, demoAfterIntentMs: result.demoAfterIntentMs, demoDomActionableMs: result.demoDomActionableMs, scriptBytes: result.resources?.scriptEncodedBodyBytes, clientRequests: result.resources?.clientRequestCount, error: result.error || (!result.demoTrial?.passed ? result.demoTrial?.note : undefined) }))
         }
       }
     }
     report.status = report.runs.every((run) => run.status === 'passed') ? 'completed' : 'incomplete'
     const mobile = report.summary.mobile
-    report.mobileGoal = {
+    if (options.baseline) report.mobileGoal = {
       eligible: options.runs >= 10 && mobile?.baseline.passed === options.runs && mobile?.optimized.passed === options.runs,
       homepageP75ImprovementPercent: mobile?.homepageP75ImprovementPercent ?? null,
       reached: options.runs >= 10 && mobile?.baseline.passed === options.runs && mobile?.optimized.passed === options.runs && mobile.homepageP75ImprovementPercent >= 50,

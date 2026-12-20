@@ -18,10 +18,10 @@ const publishedAt = formatDate(release?.publishedAt)
 # 下载
 
 选择适合设备的 DeepStudent 安装包。默认走国内镜像，也可以从 GitHub Releases 下载，两边是同一个文件。
-软件免费开源；安装后打开欢迎弹窗即可一键配置自己的 AI 模型服务，模型调用费用由所选服务商决定。
+DeepStudent 免费开源。可连接自己选择的模型，模型服务商可能另外收费。部分截图来自较早版本，界面以安装的版本为准。以下安装包对应已发布的正式版。
 
 <p class="dl-version">
-  当前版本 <strong>{{ release.version }}</strong><template v-if="publishedAt"> · 发布于 <strong>{{ publishedAt }}</strong></template>
+  当前正式版 <strong>{{ release.version }}</strong><template v-if="publishedAt"> · 发布于 <strong>{{ publishedAt }}</strong></template>
 </p>
 
 <DownloadPick />
@@ -40,11 +40,7 @@ const publishedAt = formatDate(release?.publishedAt)
 
 1. 下载 `.dmg` 文件
 2. 双击打开，把 DeepStudent 拖进「应用程序」文件夹
-3. 如打开时遇到 macOS 提示「已损坏，无法打开」或「无法验证开发者」（常见于临时签名构建或自构建包），在「终端」里执行下面这行，输入开机密码后重新打开：
-
-<CopyLine command='sudo xattr -r -d com.apple.quarantine "/Applications/Deep Student.app"' />
-
-应用名中间有空格，路径两边的引号不能省。如果你没装在 `/Applications/Deep Student.app`，把引号里的路径换成真实路径。
+3. 首次打开时若提示「已损坏」或「无法验证开发者」，请先核实来源和芯片型号，重新下载匹配的安装包。若仍无法验证，暂停安装并联系[支持团队](support.md)。
 
 ### Windows
 
@@ -66,21 +62,35 @@ const publishedAt = formatDate(release?.publishedAt)
 
 > 说明：v0.20 起不再提供 `.rpm` 安装包；如需旧版 `0.11.x` 的 `.rpm` 包，仍可在 [GitHub Releases](https://github.com/helixnow/deep-student/releases) 获取。
 
-### 安装之后（约 1 分钟开始使用）
+### Android
 
-1. 打开应用后，在欢迎弹窗的「**一键 API Key 自动配置**」里粘贴一把模型密钥即可自动配好（完整配置与免费/本机方案见[快速上手](./start.md)）
-2. 把一份 PDF 教材或笔记拖进**资源库**
-3. 在**对话**里引用这份资料，试着问一个问题或让它生成一张思维导图
+下载 ARM64 版 APK，在设备上打开文件，核对应用名称和来源，按系统提示安装。更新时可以在应用中检查新版本，再打开链接下载新版 APK。
+
+### 安装之后
+
+1. 阅读并同意首次启动协议。按引导配置模型，也可稍后到 **设置 → 模型服务** 添加密钥、使用账号授权或接入本地模型。详见[快速上手](./start.md)。
+2. 把一份 PDF 教材或笔记导入**资料库**。
+3. 在**对话**里引用这份资料，试着问一个问题或生成思维导图。
 
 ## 进阶方式：自托管 WebUI & PWA / 跨版本升级
 
-- **WebUI & PWA（自托管，可选）**：桌面与手机用户直接装上面的安装包即可；如果你想在自己的电脑、NAS 或服务器上部署，再用任意浏览器或手机主屏幕以 PWA 方式访问，只需 **Node.js 24+** 并运行：
+### 自托管 WebUI 与 PWA
 
-<CopyLine command="npm run web" />
+在装有 Node.js 24+ 的电脑或服务器上获取[主项目源码](https://github.com/helixnow/deep-student)，在项目根目录用 npm 安装依赖。
 
-  生产构建、访问令牌、反向代理与 PWA 安装步骤见 [WebUI 与 PWA 自托管指南](/user-guide/webui-pwa)。
+<CopyLine command="npm ci --legacy-peer-deps" />
 
-- **从 `0.11.x` 升级至 `v0.20.x`**：`v0.20.x` 现为正式主线版本（Electron / Cordis 架构）。从旧版 `0.11.x` 升级时，原有 SQLite 与 LanceDB 数据目录会原地挂载并自动迁移配置；恢复备份前系统也会自动创建安全快照，跨大版本升级前仍建议先导出一次备份。
+生产部署先构建网页，再启动服务。每次更新源码后请重新构建，并重启服务。
+
+<CopyLine command="npm run build:web && npm run web:prod" />
+
+本地开发使用 `npm run web`。服务默认仅在本机可访问。终端输出的启动链接含可重复使用的访问令牌，请勿分享链接、终端截图或含令牌的日志。
+
+如需跨设备访问，请按[自托管指南](/user-guide/webui-pwa)配置访问地址、身份验证和反向代理。安装 PWA 需要支持该功能的浏览器，并使用 HTTPS 或本机 `localhost`。
+
+### 从 0.11.x 升级到 0.20.x
+
+新版会使用原来的数据目录并迁移设置。升级前建议先导出带密码的完整备份，另存到其他设备。详见[备份与恢复](/user-guide/data-sync)。
 
 ## 系统要求
 
@@ -89,7 +99,7 @@ const publishedAt = formatDate(release?.publishedAt)
   <li class="dl-notes__item"><strong>Windows</strong> —— Windows 10（64 位）及以上（v0.20 起不再依赖系统 WebView2 Runtime）。</li>
   <li class="dl-notes__item"><strong>Linux</strong> —— 64 位 x86_64 现代发行版（v0.20 起内置 Electron 运行时，不再需要 WebKitGTK 4.1）。</li>
   <li class="dl-notes__item"><strong>Android</strong> —— Android 7.0（API 24）及以上 ARM64 设备。</li>
-  <li class="dl-notes__item"><strong>iPhone / iPad</strong> —— iOS 15 及以上，暂无官方安装包，需通过 Xcode + Capacitor 从源码构建。</li>
+  <li class="dl-notes__item"><strong>iPhone / iPad</strong> —— 可通过浏览器访问自托管 WebUI。原生应用要求 iOS 15 及以上，暂无官方安装包，需用 Xcode 和 Capacitor 从源码构建。</li>
 </ul>
 
 ## 常见问题

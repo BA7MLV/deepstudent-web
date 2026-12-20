@@ -1,0 +1,1 @@
+import{gD as e}from"./ui-boot-Cj9pRLBM.js";let t="notes:find-query",n=new Map;function u(u){let r=u.query.replace(/\uFFFC/g,"").trim();if(!u.noteId||!r)return;let o={...u,query:r};n.set(u.noteId,o),e(t,o)}function r(e){return o(e)?.query??null}function o(e){if(!e)return null;let t=n.get(e)??null;return null!==t&&n.delete(e),t}export{t as N,o as a,r as c,u as p};

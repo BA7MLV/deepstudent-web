@@ -1,0 +1,1 @@
+let e=new Map,t=new Map,n=new Map;function r(e,t,n){return e.set(t,n),()=>{e.get(t)===n&&e.delete(t)}}function a(t,n){return r(e,t,n)}function u(t){return e.get(t)}function g(e,n){return r(t,e,n)}function s(e){return t.get(e)}function c(e,t){return r(n,e,t)}function f(e){return n.get(e)}export{s as a,u as b,g as c,a as d,f as g,c as r};

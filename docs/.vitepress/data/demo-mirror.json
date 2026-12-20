@@ -1,9 +1,9 @@
 {
-  "source": "/Users/heli/der/deep-student/dist-demo",
-  "version": "v0.20.22",
-  "commit": "e184a63d5ed0bdcf06dc5f8b3ed1a8abbab88243",
-  "builtAt": "2026-12-06T03:45:41.075Z",
-  "signature": "6ac93a1b1ecd41649927f58f267cba7a2e51e6d0bd91b739ce567bda4489eeef",
+  "source": "dist-demo",
+  "version": "v0.20.27-preview",
+  "commit": "0f56771bb10c3c62a583fe84c2ce84d0d2b5648f",
+  "builtAt": "2026-12-20T09:14:25.810Z",
+  "signature": "dbb7b4ae99a0627dc194ed309a3222725ecc5d2f5d949617eecdd1fd6d986c9d",
   "apps": [
     {
       "id": "chat",
@@ -19,7 +19,7 @@
     },
     {
       "id": "learning-hub",
-      "title": "资源库",
+      "title": "资料库",
       "height": 640,
       "posters": []
     },
@@ -123,8 +123,8 @@
       "posters": []
     }
   ],
-  "pinned": "v0.20.22 (e184a63d) local build",
-  "syncedAt": "2026-12-06T03:46:53.223Z",
-  "files": 1045,
-  "bytes": 64486107
+  "pinned": "v0.20.27 (0f56771bb) optimized web demo",
+  "syncedAt": "2026-12-20T09:14:26.014Z",
+  "files": 977,
+  "bytes": 66293201
 }

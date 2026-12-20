@@ -1,0 +1,1 @@
+function n(e,r){if(e.id===r)return e;for(let t of e.children){let e=n(t,r);if(e)return e}return null}function e(n,r){for(let t of n.children){if(t.id===r)return n;let f=e(t,r);if(f)return f}return null}function r(e,r,t){let f=n(e,r);return!!f&&!!n(f,t)}export{n as findNodeById,e as findParentNode,r as isDescendantOf};

@@ -1,0 +1,1 @@
+import{v as t}from"./app-main-RbDaZ6G9.js";import{c as i}from"./markdownWindow-DU-NF9Oc.js";let n="notes.editor.initial_line_window";async function a(e=t){try{let t=await e("get_setting",{key:n});return i(t)}catch{return i(void 0)}}async function e(a,o=t){let r=i(a);return await o("save_setting",{key:n,value:String(r)}),r}export{n as M,a as l,e as s};

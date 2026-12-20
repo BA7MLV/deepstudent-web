@@ -18,7 +18,7 @@
 /* global window, document, getComputedStyle, NodeFilter, CSS, DOMMatrix -- 下面带「在页面里跑」的函数经 page.evaluate 在浏览器里执行 */
 import { execFileSync } from 'node:child_process'
 import { createReadStream } from 'node:fs'
-import { mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, stat, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, extname, join, normalize, resolve } from 'node:path'
@@ -31,6 +31,7 @@ const PUBLIC = join(ROOT, 'docs/public')
 const OUT = join(PUBLIC, 'features')
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const CWEBP = process.env.CWEBP || 'cwebp'
+const DPR = 2
 
 /**
  * 每扇窗：在哪个剧本会话里、取景框怎么定位。
@@ -67,9 +68,12 @@ function buildScenes(lang) {
       name: 'anki',
       scene: 'demo-anki-cards',
       viewport: { width: 940, height: 1000 },
-      prepare: (page) => prepareAnki(page, lang),
-      anchor: { selector: '.chat-v2-anki-cards-block' },
-      offset: { x: -12, y: en ? -140 : -60 }
+      ready: { selector: '.chat-v2-anki-cards-block .card-3d-flat-more button' },
+      // 两种语言卡面行高不同，按前三张卡片的合并边界居中，避免第四张只露出一段。
+      prepare: (page) => page.addStyleTag({
+        content: '.chat-v2-anki-cards-block .card-3d-flat-shell:nth-child(n+4){visibility:hidden!important}'
+      }),
+      anchor: { selector: '.chat-v2-anki-cards-block .card-3d-flat-shell:nth-child(-n+3)', union: true, center: true }
     },
     {
       name: 'review',
@@ -99,8 +103,10 @@ function buildScenes(lang) {
       name: 'workbench',
       scene: 'demo-anki-cards',
       query: 'desktop=1',
-      ready: { text: en ? 'Calculus Mistakes → Anki Cards' : '高数错题 → Anki 卡片' },
-      prepare: prepareWorkbench,
+      ready: { selector: '.chat-v2-anki-cards-block .card-3d-flat-more button' },
+      prepare: (page) => page.evaluate(() => {
+        document.querySelector('.chat-v2-anki-cards-block').scrollIntoView({ block: 'start', behavior: 'instant' })
+      }),
       viewport: { width: 1440, height: 900 },
       anchor: { viewport: true }
     },
@@ -168,7 +174,9 @@ function mockFsrs(cards) {
       lastReviewMs: now - 3 * 86400000
     })),
     fsrs_get_stats: () => ({
-      total: 128, due: cards.length, newCount: 12, learning: 3, review: 109, relearning: 1,
+      // 这两张都已有上次复习时间。今日到期数和全库各类卡片数分开提供。
+      total: 128, due: cards.length, dueReview: cards.length, dueNew: 0, dueLearning: 0,
+      newCount: 12, learning: 3, review: 109, relearning: 1,
       suspended: 3, reviewsToday: 18, backlog: 0, backlogReview: 0, backlogNew: 0, learningWaiting: 0
     }),
     fsrs_preview_intervals: () => ({ previews: { 1: preview(10, 0), 2: preview(2880, 2), 3: preview(8640, 6), 4: preview(21600, 15) } }),
@@ -196,30 +204,6 @@ async function prepareMindmap(page, lang) {
   await page.waitForTimeout(1200)
   await page.mouse.move(0, 0)
   await page.addStyleTag({ content: '.mindmap-container button{visibility:hidden!important}' })
-}
-
-async function prepareAnki(page, lang) {
-  await page.evaluate(() => {
-    const cards = [...document.querySelectorAll('.card-3d')]
-    if (cards.length <= 1) return
-    const z = (el) => Number(getComputedStyle(el).zIndex) || 0
-    const front = cards.reduce((top, card) => (z(card) > z(top) ? card : top), cards[0])
-    for (const card of cards) if (card !== front) card.style.visibility = 'hidden'
-  })
-  const collapseName = lang === 'en' ? /Hide details|Collapse/i : '收起详情'
-  const btn = page.getByRole('button', { name: collapseName }).first()
-  if ((await btn.count()) > 0 && (await btn.isVisible())) {
-    await btn.click()
-  }
-}
-
-async function prepareWorkbench(page) {
-  await page.evaluate(() => {
-    const slides = [...document.querySelectorAll('.wb-window .card-3d')]
-    const z = (el) => Number(getComputedStyle(el).zIndex) || 0
-    const front = slides.reduce((top, slide) => (z(slide) > z(top) ? slide : top), slides[0])
-    for (const slide of slides) if (slide !== front) slide.style.visibility = 'hidden'
-  })
 }
 
 async function prepareToday(page, lang) {
@@ -683,7 +667,8 @@ async function main() {
   const checkDir = join(tmpdir(), 'features-check')
   if (check) await mkdir(checkDir, { recursive: true })
   const server = await serve(PUBLIC)
-  const browser = await chromium.launch({ executablePath: CHROME })
+  // 沙箱里的卡面由 Chrome 独立渲染，浏览器缩放要与截图视口一致。
+  const browser = await chromium.launch({ executablePath: CHROME, args: [`--force-device-scale-factor=${DPR}`] })
   try {
     for (const lang of langs) {
       const scenes = buildScenes(lang).filter((s) => !only.size || only.has(s.name))
@@ -699,7 +684,7 @@ async function main() {
         for (const theme of ['light', 'dark']) {
           const context = await browser.newContext({
             viewport: spec.viewport || { width: 1280, height: 1100 },
-            deviceScaleFactor: 2,
+            deviceScaleFactor: DPR,
             locale: lang === 'en' ? 'en-US' : 'zh-CN',
             colorScheme: theme
           })
@@ -762,7 +747,12 @@ async function main() {
         }
         if (check) continue
         for (const [theme, png] of Object.entries(shots)) {
-          execFileSync(CWEBP, ['-quiet', '-q', '80', '-m', '6', png, '-o', join(outDir, `${spec.name}-${theme}.webp`)])
+          const encode = (name, options = []) => execFileSync(CWEBP, [
+            '-quiet', '-q', '80', '-m', '6', ...options, png, '-o', join(outDir, `${name}-${theme}.webp`)
+          ])
+          encode(spec.name)
+          // 手机先显示缩略图，点开查看器时再加载完整桌面。
+          if (spec.name === 'workbench') encode('workbench-small', ['-resize', '960', '0'])
         }
         console.log(`[features] [${lang}] ${spec.name}（${spec.scene}）`)
       }
@@ -770,7 +760,7 @@ async function main() {
   } finally {
     await browser.close()
     server.close()
-    await rm(tmp, { recursive: true, force: true })
+    console.log(`[features] 原图保留在 ${tmp}`)
   }
 }
 

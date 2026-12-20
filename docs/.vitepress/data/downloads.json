@@ -1,45 +1,45 @@
 {
-  "version": "v0.20.22",
-  "publishedAt": "2026-12-05T17:00:56Z",
-  "releaseUrl": "https://github.com/helixnow/deep-student/releases/tag/v0.20.22",
-  "generatedAt": "2026-12-06T05:04:31.940Z",
+  "version": "v0.20.27",
+  "publishedAt": "2026-12-20T08:48:46Z",
+  "releaseUrl": "https://github.com/helixnow/deep-student/releases/tag/v0.20.27",
+  "generatedAt": "2026-12-20T09:14:30.405Z",
   "platforms": {
     "macArm64": {
-      "name": "Deep.Student_0.20.22_aarch64.dmg",
-      "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.22/Deep.Student_0.20.22_aarch64.dmg",
-      "mirrorUrl": "https://download.deepstudent.cn/releases/v0.20.22/Deep.Student_0.20.22_aarch64.dmg",
-      "sizeBytes": 232294627
+      "name": "Deep.Student_0.20.27_aarch64.dmg",
+      "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.27/Deep.Student_0.20.27_aarch64.dmg",
+      "mirrorUrl": "https://download.deepstudent.cn/releases/v0.20.27/Deep.Student_0.20.27_aarch64.dmg",
+      "sizeBytes": 233211244
     },
     "macX64": {
-      "name": "Deep.Student_0.20.22_x86_64.dmg",
-      "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.22/Deep.Student_0.20.22_x86_64.dmg",
-      "mirrorUrl": "https://download.deepstudent.cn/releases/v0.20.22/Deep.Student_0.20.22_x86_64.dmg",
-      "sizeBytes": 246379786
+      "name": "Deep.Student_0.20.27_x86_64.dmg",
+      "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.27/Deep.Student_0.20.27_x86_64.dmg",
+      "mirrorUrl": "https://download.deepstudent.cn/releases/v0.20.27/Deep.Student_0.20.27_x86_64.dmg",
+      "sizeBytes": 247260994
     },
     "windowsX64": {
-      "name": "Deep.Student_0.20.22_x64-setup.exe",
-      "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.22/Deep.Student_0.20.22_x64-setup.exe",
-      "mirrorUrl": "https://download.deepstudent.cn/releases/v0.20.22/Deep.Student_0.20.22_x64-setup.exe",
-      "sizeBytes": 205907394
+      "name": "Deep.Student_0.20.27_x64-setup.exe",
+      "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.27/Deep.Student_0.20.27_x64-setup.exe",
+      "mirrorUrl": "https://download.deepstudent.cn/releases/v0.20.27/Deep.Student_0.20.27_x64-setup.exe",
+      "sizeBytes": 206467151
     },
     "linuxAppImage": {
-      "name": "Deep.Student_0.20.22_x86_64.AppImage",
-      "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.22/Deep.Student_0.20.22_x86_64.AppImage",
-      "mirrorUrl": "https://download.deepstudent.cn/releases/v0.20.22/Deep.Student_0.20.22_x86_64.AppImage",
-      "sizeBytes": 252023935
+      "name": "Deep.Student_0.20.27_x86_64.AppImage",
+      "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.27/Deep.Student_0.20.27_x86_64.AppImage",
+      "mirrorUrl": "https://download.deepstudent.cn/releases/v0.20.27/Deep.Student_0.20.27_x86_64.AppImage",
+      "sizeBytes": 252906148
     },
     "linuxDeb": {
-      "name": "Deep.Student_0.20.22_amd64.deb",
-      "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.22/Deep.Student_0.20.22_amd64.deb",
-      "mirrorUrl": "https://download.deepstudent.cn/releases/v0.20.22/Deep.Student_0.20.22_amd64.deb",
-      "sizeBytes": 193350376
+      "name": "Deep.Student_0.20.27_amd64.deb",
+      "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.27/Deep.Student_0.20.27_amd64.deb",
+      "mirrorUrl": "https://download.deepstudent.cn/releases/v0.20.27/Deep.Student_0.20.27_amd64.deb",
+      "sizeBytes": 194063976
     },
     "linuxRpm": null,
     "androidArm64": {
-      "name": "Deep.Student_0.20.22_arm64.apk",
-      "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.22/Deep.Student_0.20.22_arm64.apk",
-      "mirrorUrl": "https://download.deepstudent.cn/releases/v0.20.22/Deep.Student_0.20.22_arm64.apk",
-      "sizeBytes": 38391523
+      "name": "Deep.Student_0.20.27_arm64.apk",
+      "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.27/Deep.Student_0.20.27_arm64.apk",
+      "mirrorUrl": "https://download.deepstudent.cn/releases/v0.20.27/Deep.Student_0.20.27_arm64.apk",
+      "sizeBytes": 38482465
     }
   }
 }

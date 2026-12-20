@@ -10,6 +10,13 @@
  *   尽量控制在两行以内，让每块内容扫一眼就能读完。
  */
 export default {
+  guideShot: {
+    desktop: '桌面版',
+    mobile: '移动版',
+    switch: '{title} · 切换设备',
+    alt: '{title} · {device}界面',
+    zoom: '点击图片可放大查看。'
+  },
   nav: {
     /** 落地页顶栏：只留两个出口 */
     landing: {
@@ -86,8 +93,8 @@ export default {
 
   appShell: {
     title: 'DeepStudent 实时演示',
-    previewTitle: 'DeepStudent 界面预览',
-    previewDescription: '学习 Agent 在对话中读取资料，直接生成思维导图、练习题与 Anki 卡片。',
+    previewTitle: 'DeepStudent v0.20.27 交互演示',
+    previewDescription: '使用示例资料和预设回复。可在侧栏切换会话，或在生成的卡片下方开始复习。',
     /** 壳内那张真实界面截图的替代文字；截图与实时演示是同一个界面 */
     posterAlt:
       'DeepStudent 应用界面：左侧是导航与对话列表，右侧是对话「高数错题 → Anki 卡片」，Agent 已生成 5 张卡片。',
@@ -111,7 +118,7 @@ export default {
     hero: {
       /** 口号，见主仓库 docs/brand/messaging.md §1；\n 是固定断行（标题 white-space: pre-line） */
       title: '只专注学习本身就够了，\n剩下的都交给我。',
-      lede: ['开源、本地优先的 AI 学习工作台。', '它的学习 Agent，可直接操作学习桌面上的每一个应用。'],
+      lede: ['开源、本地优先的 AI 学习工作台。', '让学习 Agent 把讲义变成笔记、练习和闪卡。'],
       download: '立即下载',
       downloadMac: '下载 macOS 版',
       downloadWin: '下载 Windows 版',
@@ -132,7 +139,7 @@ export default {
         'android-arm64': 'Android · ARM64'
       },
       quickStart: '快速上手',
-      note: '免费开源（AGPL-3.0）· 无需注册 · 一键配好或导入 CC Switch / Claude Code 等配置 · 数据存本机'
+      note: '免费开源 · 无需注册 · 支持导入已有模型配置 · 资料默认存本机'
     },
 
     /**
@@ -141,12 +148,11 @@ export default {
      */
     desktop: {
       title: '一张学习桌面，应用并排摆开。',
-      lede: '桌面端启动后即进入学习桌面：从 Dock 打开各学习应用，窗口可自由摆放或用学习流预设一键分屏；状态栏汇总今日节律与 AI 桌面操控（含紧急断电），切换学习空间自动恢复窗口布局。',
+      lede: '从程序坞打开讲义、笔记和对话。选「对照阅读」「边看边记」或「练习复盘」快速分屏，也可以用「自由窗口」自己排布。',
       more: '了解学习桌面',
       link: '/user-guide/workbench',
       art: 'workbench',
-      alt: '学习桌面截图：左边的对话窗口里是刚生成的 Anki 卡片，中间是闪卡的今日复习，右边是日程和 AI 学习简报小组件，底部是 Dock',
-      /** 宽屏 + 鼠标时那张截图会换成能直接操作的实时桌面（DesktopDemo.vue） */
+      alt: '学习桌面左边显示对话和生成的卡片，中间是今日复习，右边是日程和学习简报，底部是程序坞。',
       live: {
         title: '学习桌面实时演示',
         narrow: '浏览器窗口宽度达到 1024 像素以上时，可直接操作这张学习桌面；也可点击图片查看大图。',
@@ -166,24 +172,24 @@ export default {
      * 版式同「数据默认存在本机」一节：左标题 + 导语，右侧条目栈
      */
     agent: {
-      title: '一个学习 Agent，直接操作每一个应用。',
-      lede: '只需一句话，它即可打开对应的应用，完成笔记、思维导图、题目、卡片与复习计划；更长的任务可交由它独立推进。',
+      title: '让学习 Agent 帮你整理和练习。',
+      lede: '试着说「从这章讲义里出五道题，先别给答案」。做完后，让它解释错因，把易错点整理成闪卡。',
       items: [
         {
-          title: '直接动手',
-          desc: '笔记、思维导图、题目集、闪卡、待办、作文与翻译都有对应的 Agent 工具，结果直接写进应用；也可在对话里直接呈现交互式讲解与沙箱演示。'
+          title: '从原文开始',
+          desc: '在内置浏览器里框选网页上的图表提问，或引用 PDF 中的几页。把回答整理成笔记，再从笔记生成思维导图。'
         },
         {
-          title: '长任务可托付',
-          desc: '调研、整理、出题可交给它连续推进：目标模式跨轮续跑，子代理与 Super 会话（实验性）并行处理，定时自动化按时执行。'
+          title: '分步推进长任务',
+          desc: '用目标模式分几轮查资料、列提纲、出题。需要比较多份来源时，可以试用并行子代理。'
         },
         {
-          title: '每一步可控',
-          desc: '操作按执行档位与风险分级审批，关键步骤先确认再执行；支持学习桌面紧急断电、笔记改动 Diff 审阅与对话回合回退。'
+          title: '你来决定共享范围',
+          desc: '在支持的桌面系统上，选定窗口后再让助手查看。默认只读，编辑和键鼠控制需另外授权，你可以随时接管或停止共享。'
         },
         {
-          title: '懂你，可扩展，协同本地 CLI',
-          desc: 'Memory v2 区分固定规则与学习者画像并标注引用；内置 59 个技能、15 家模型商与 MCP，桌面端可直呼 Claude Code / Codex / OpenCode 等本地 CLI，支持 .dspack 学习包与插件工坊。'
+          title: '沿用你的学习习惯',
+          desc: '为不同学科设置回答偏好，查看回答引用了哪些记忆。桌面端还可以连接 MCP 工具，或调用本机的 Claude Code、Codex 和 OpenCode。'
         }
       ]
     },
@@ -211,7 +217,7 @@ export default {
             },
             {
               title: '学习空间与记忆',
-              desc: '按学科空间隔离资料范围与长期记忆，复杂推导可切换五档思考强度。'
+              desc: '把课程资料分到不同的学习空间，在回答中核对引用的记忆，过时的条目可以修改或移除。'
             }
           ]
         },
@@ -219,7 +225,7 @@ export default {
           label: '记得住',
           statement: '把理解变成按时排好的复习。',
           art: 'flow-review',
-          alt: '闪卡今日复习页截图：今日进度环 90%，待复习 2、新卡 12、学习中 4，下面是开始复习按钮',
+          alt: '今日复习面板显示复习进度、新卡和学习中的卡片，下方可开始复习。',
           items: [
             {
               title: 'FSRS-6 闪卡复习',
@@ -231,7 +237,7 @@ export default {
             },
             {
               title: '导图背诵挖空',
-              desc: '一句话生成的思维导图可一键遮住要点自测，背不出的节点直接转成闪卡。'
+              desc: '在思维导图中遮住要点自测，背不出的节点可直接转成闪卡。'
             }
           ]
         }
@@ -240,7 +246,7 @@ export default {
 
     features: {
       title: '从读到记，装进同一个窗口。',
-      lede: '对话、思维导图、题目练习、制卡复习与文档阅读都在同一个应用里完成，Agent 生成的导图、题目和卡片直接存入对应的应用。',
+      lede: '从教材里选一段话提问，把回答整理成导图，再用练习题或闪卡检查自己是否记住了。',
       tabsLabel: '功能场景',
       more: '了解更多',
       prev: '上一个场景',
@@ -252,7 +258,7 @@ export default {
           tab: '资料对话',
           title: '资料学习与智能对话',
           lead: '回答以你自己的资料为依据。',
-          desc: '支持图片、语音与文件输入，答案标注原文页码并可文档优先阅读；支持交互式可视化与生成式卡片，复杂问题可切换深度推理。',
+          desc: '选中教材段落或附上图片、文件提问。点击回答中的页码回到原文，还可以让助手画图解释。',
           link: '/user-guide/chat',
           art: 'chat',
           alt: '对话界面截图：按教材页码作答，段末标着第 45、47、52 页'
@@ -261,7 +267,7 @@ export default {
           tab: '思维导图',
           title: '思维导图',
           lead: '把知识整理成结构。',
-          desc: '一句话生成完整知识体系，可在对话中继续修改；背诵模式一键遮住要点，用于自测。',
+          desc: '在大纲和画布间切换，用鱼骨图分析原因，按分支调整布局。复习时遮住要点，自测后把薄弱节点做成卡片。',
           link: '/user-guide/mindmap',
           art: 'mindmap',
           alt: '思维导图截图：中心主题「数据并行训练」分出优化方向、基本范式和同步的代价'
@@ -270,7 +276,7 @@ export default {
           tab: '题目练习',
           title: '题目集与练习',
           lead: '把教材、试卷变成可练习的题目集。',
-          desc: '按知识点出题，带答案和解析，勾选后收进题目集；练习自动判分，掌握度按知识点追踪。',
+          desc: '根据主题或资料出题。生成草稿时，可选择要保存的题目。练习后查看评分和解析，按知识点追踪掌握度。',
           link: '/user-guide/question-bank',
           art: 'quiz',
           alt: 'AI 出题结果截图：两道带知识点标签、选项和答案的单选题草稿'
@@ -279,10 +285,10 @@ export default {
           tab: 'Anki 制卡',
           title: 'Anki 智能制卡',
           lead: '把理解变成卡片。',
-          desc: '一句话即可批量制卡；翻面检查并修改后加入卡片库，或一键同步到 Anki。',
+          desc: '在对话中生成、翻看和编辑卡片。可直接复习或导出 APKG。桌面端在「设置 → 应用体验 → 常规」启用 AnkiConnect，测试连接后即可同步到本机 Anki。',
           link: '/user-guide/anki',
           art: 'anki',
-          alt: '制卡界面截图：一张问答卡和翻页圆点，下面是已生成 5 张卡片，以及路由、生成、完成三步的进度'
+          alt: '对话中的高数问答卡片按列表排列，点击卡面可原位翻面。'
         },
         {
           tab: '闪卡复习',
@@ -318,12 +324,12 @@ export default {
           desc: '从屏幕左缘滑出抽屉：上半部分是当前页面的内容，下半部分是应用启动器；系统返回键逐级退回。'
         },
         {
-          title: '功能齐全，随手分享',
-          desc: '对话、资源库、音视频、待办、技能与闪卡均可使用，并支持从其他应用「分享到 DeepStudent」及导出学习文件。'
+          title: '从其他应用导入',
+          desc: '将讲义从其他应用分享到 DeepStudent，存进资料库。也可以在手机上看课、做题或复习闪卡。'
         },
         {
           title: '多端同步与 iOS 访问',
-          desc: '可通过 WebDAV 云同步（实验性）、扫码配对或加密备份与电脑端互通；iPhone / iPad 可经自托管 WebUI 与 PWA 访问。'
+          desc: 'Android 支持实验性 WebDAV 同步。新设备需扫码或粘贴配对码，再输入六位 PIN。iPhone 和 iPad 可访问自托管 WebUI。'
         }
       ]
     },
@@ -331,18 +337,18 @@ export default {
     /** 音视频（独立应用，用户指南第 19 章），配有真实深浅双主题界面海报 */
     media: {
       title: '网课和讲座，\n它陪你一起学。',
-      lede: '导入本地音视频，或粘贴 B 站链接，即可得到带时间戳的字幕；提问、讲义与练习均以字幕为依据，并可跳回对应时刻。',
+      lede: '转写本地录音，或从 B 站导入已有字幕。围绕字幕提问、整理讲义或出题，点时间戳就能回到那段讲解。',
       more: '了解音视频',
       link: '/user-guide/media',
-      posterAlt: '音视频界面截图：按课程分组的 B 站分 P 网课与本地录音列表，标注字幕导入状态、观看进度与联动制卡出题数量',
+      posterAlt: '音视频界面按课程分组展示网课和录音，列出字幕状态和观看进度。',
       items: [
         {
           title: '转写为字幕',
-          desc: '本地音视频经语音识别模型转写为带时间戳的字幕，可搜索，点击任意一句即跳到对应位置；已有字幕文件可直接导入。'
+          desc: '可导入已有字幕，或用语音识别生成带时间戳的字幕。启用识别后，短音频可能自动转写。远程转写会把音频发给服务商，可能产生费用。'
         },
         {
           title: '粘贴 B 站链接',
-          desc: '粘贴 B 站链接即导入字幕，不下载视频，直接在应用内播放；扫码登录 B 站为可选项，登录后可获取的 AI 字幕更全。'
+          desc: '粘贴链接后可在应用内播放并读取可用字幕。部分字幕需要扫码登录。视频没有字幕时，可导入已有的本地音视频进行转写。'
         },
         {
           title: '回答引用到时刻',
@@ -350,15 +356,15 @@ export default {
         },
         {
           title: '讲义与整门课',
-          desc: '支持课中检查点自测，字幕与关键画面可沉淀为单课台账与图文讲义；多 P 合集一次导入，按分组整理整门课。'
+          desc: '导入多集课程后，可按章节分组。用课中问题检查理解，再把字幕和关键画面整理成图文讲义。'
         }
       ]
     },
 
     /** 扩展与自托管：AI 插件工坊与 WebUI / PWA */
     extend: {
-      title: '缺趁手的小工具？\n一句话现场做一个。',
-      lede: '内建 AI 插件工坊与自托管 WebUI，既能按自己的学科习惯热加载扩展，也能在任意浏览器与手机主屏幕继续学习。',
+      title: '缺趁手的小工具？\n试试插件工坊。',
+      lede: '描述你需要的工具，让助手生成插件草稿，试用后再决定是否安装。想换台设备学习，也可以在自己的电脑上部署 WebUI。',
       more: '了解 AI 插件工坊',
       link: '/user-guide/plugin-workshop',
       secondaryMore: '了解 WebUI 与 PWA',
@@ -370,11 +376,11 @@ export default {
         },
         {
           title: '透明权限与安全模式',
-          desc: '所有扩展按权限逐项确认后启用；界面连续报错自动熔断隔离，异常时可通过安全模式一键恢复。'
+          desc: '安装前请检查插件来源和权限，备份重要资料。安全模式可暂停用户插件，已写入的数据改动仍会保留。'
         },
         {
           title: '自托管 WebUI 与 PWA',
-          desc: '在装有 Node.js 24+ 的电脑或服务器上即可启动服务，用任意浏览器或手机主屏幕 PWA 远程访问完整资料库。'
+          desc: '用 Node.js 24+ 部署服务。默认仅本机可访问。要在手机上安装 PWA，请配置 HTTPS 并使用支持安装的浏览器。'
         }
       ]
     },
@@ -388,22 +394,22 @@ export default {
       title: '从收资料到复习，\n每一步都有对应的应用。',
       lede: '以下常用应用可单独打开，也可在学习桌面上并排使用。点击任一应用可查看使用说明。',
       items: [
-        { icon: 'files', name: '资源库', desc: '教材、笔记、题目、文档与音视频统一入库，自动建立 AI 检索索引。', link: '/user-guide/learning-hub' },
-        { icon: 'media', name: '音视频', desc: '网课与录音转写为带时间戳的字幕，或粘贴 B 站链接导入字幕；可边看边问，并生成图文讲义。', link: '/user-guide/media' },
-        { icon: 'textbook', name: '教材阅读', desc: 'PDF、Word、EPUB 双页阅读与高亮批注，可勾选页面直接向 AI 提问。', link: '/user-guide/reading-translation' },
-        { icon: 'translation', name: '翻译', desc: '全文翻译与逐段双语对照，7 种领域预设，选中文字即可翻译。', link: '/user-guide/reading-translation' },
+        { icon: 'files', name: '资料库', desc: '导入教材、笔记和音视频，按文件夹整理，检索已建立索引的资料。', link: '/user-guide/learning-hub' },
+        { icon: 'media', name: '音视频', desc: '转写录音或导入可用的 B 站字幕，边看边问，点击时间戳回听。', link: '/user-guide/media' },
+        { icon: 'textbook', name: '阅读与翻译', desc: '阅读 PDF、Word 和 EPUB，划词翻译、标注，或选中一页提问。', link: '/user-guide/reading-translation' },
+        { icon: 'browser', name: '浏览器', desc: '从「全部应用」启用学习浏览器。边看网页边记笔记，也能框选图表提问。', link: '/user-guide/workbench' },
         { icon: 'chat', name: '对话', desc: '围绕你的资料多轮提问，回答标注出处；支持学习空间、搜索与导出。', link: '/user-guide/chat' },
-        { icon: 'notes', name: '笔记', desc: '支持双链、标签与公式的 Markdown 笔记，可与 AI 协同修改，并可生成卡片与导图。', link: '/user-guide/notes' },
-        { icon: 'mindmap', name: '思维导图', desc: '一句话生成知识体系导图，提供大纲与画布两种视图，背诵模式可用于自测。', link: '/user-guide/mindmap' },
+        { icon: 'notes', name: '笔记', desc: '用双链和图谱串起笔记。选中文字按 ⌘ / Ctrl + J 请 AI 帮忙修改。', link: '/user-guide/notes' },
+        { icon: 'mindmap', name: '思维导图', desc: '在大纲和画布中整理知识，支持鱼骨图、混合布局和挖空自测。', link: '/user-guide/mindmap' },
         { icon: 'exam', name: '题目集', desc: '教材、试卷与错题可转为题目集：AI 录题、九种练习模式、自动判分与解析。', link: '/user-guide/question-bank' },
         { icon: 'essay', name: '作文批改', desc: '高考、雅思、考研等作文多维评分，原文标注、逐句润色、参考范文。', link: '/user-guide/essay' },
-        { icon: 'taskDashboard', name: 'Anki 制卡', desc: '一句话将 PDF、图片与笔记制成卡片，可导出 APKG 或同步到 Anki。', link: '/user-guide/anki' },
+        { icon: 'taskDashboard', name: 'Anki 制卡', desc: '用 PDF、图片和笔记制卡。可导出 APKG，桌面端还可用 AnkiConnect 同步到本机 Anki。', link: '/user-guide/anki' },
         { icon: 'flashcards', name: '闪卡', desc: '复习、制卡与模板集中在一处，内置 FSRS-6 间隔重复，无需安装 Anki 即可每日复习。', link: '/user-guide/flashcards' },
-        { icon: 'pluginWorkshop', name: '插件工坊', desc: '导入零代码 .dspack 学习包，或用自然语言生成并热加载 .dstuplugin 扩展，随时回滚或导出。', link: '/user-guide/plugin-workshop' },
+        { icon: 'pluginWorkshop', name: '插件工坊', desc: '导入 .dspack 学习包，或描述需求，让助手生成可试用、导出的 .dstuplugin 扩展。', link: '/user-guide/plugin-workshop' },
         { icon: 'todo', name: '待办', desc: '一句话添加任务，支持四象限、子任务、提醒与定时自动化。', link: '/user-guide/productivity' },
         { icon: 'pomodoro', name: '番茄钟', desc: '提供严格模式、环境音与置顶小窗，专注时长与趋势以图表呈现。', link: '/user-guide/productivity' },
-        { icon: 'skills', name: '技能管理', desc: '管理 59 个内置技能与自定义技能，经 MCP 接入外部工具，桌面端支持本地编程 CLI 协同。', link: '/user-guide/skills-mcp' },
-        { icon: 'settings', name: '设置', desc: '接入 15 家模型商或本地模型，支持一键配置及从 CC Switch / Magpie / OpenCode / Claude Code / Codex 导入。', link: '/user-guide/models' }
+        { icon: 'skills', name: '技能管理', desc: '桌面端内置 59 个技能，还可添加自定义技能、接入 MCP 工具。', link: '/user-guide/skills-mcp' },
+        { icon: 'settings', name: '设置', desc: '选择模型服务商或本地模型，导入已有配置，管理备份与同步。', link: '/user-guide/models' }
       ],
       more: '还有：',
       extras: [
@@ -420,15 +426,15 @@ export default {
 
     privacy: {
       title: '数据默认存在本机。',
-      lede: '学习资料默认保存在本机；AI、搜索和同步等功能按配置访问相应服务。',
+      lede: '你决定连接哪个模型、共享哪些资料，以及是否开启云同步。',
       items: [
         {
           title: '本机存储',
-          desc: '无需注册账号，资料、笔记和聊天记录默认保存在本机，可通过「设置 → 数据治理与同步」备份和迁移。'
+          desc: '无需注册 DeepStudent 账号。客户端把资料和对话保存在本机。使用自托管 WebUI 时，资料和模型凭据保存在运行服务的电脑上。'
         },
         {
           title: '数据离开本机',
-          desc: '调用模型、外部搜索或 MCP 时，相关请求会发给对应服务；主动开启云同步（支持 AES-256-GCM 端到端加密）或 Sentry 错误报告（默认关闭）后，相应数据才会发送到对应服务。'
+          desc: '提问时，模型服务会收到回答所需的内容。授权助手查看窗口时，截图和控件信息也会发给所选模型。共享前请先隐藏敏感信息。'
         },
         {
           title: '开源可核对',
@@ -455,27 +461,27 @@ export default {
       items: [
         {
           q: 'DeepStudent 收费吗？怎么配 AI 模型？',
-          a: '软件免费开源（AGPL-3.0-or-later），无需注册账号。首次启动粘贴 API Key 即可 1 分钟自动配置 15 家预置模型商，也支持从 CC Switch / Magpie / OpenCode / Claude Code / Codex 一键导入，或免密钥接入 Ollama 等本机模型。'
+          a: 'DeepStudent 免费开源，无需注册。内置 15 家模型服务商，可按提示填写密钥或导入已有配置。Codex 使用账号授权，Ollama 可接入本地模型。第三方服务可能收费。'
         },
         {
           q: '数据会上传到云端吗？',
-          a: '本地优先不等于所有功能都离线：资料默认留在设备本地，只有调用你配置的模型、外部搜索、MCP，或主动开启加密云同步、错误报告（默认关闭）与更新检查时，才会产生对应网络请求。'
+          a: '本机模型可以在设备上处理对话。请另行检查嵌入、语音识别和联网工具的设置。在线服务会收到所需内容。云同步和错误报告需自行开启。桌面端默认启动时检查更新，可在「设置 → 关于」调整。'
         },
         {
           q: '我的数据保存在哪里？',
-          a: 'macOS 在 ~/Library/Application Support/com.deepstudent.app/，Windows 在 %APPDATA%\\com.deepstudent.app\\，Linux 在 ~/.local/share/com.deepstudent.app/。备份建议走「设置 → 数据治理与同步」导出，每次恢复前也会自动生成安全快照。'
+          a: 'macOS 在 ~/Library/Application Support/com.deepstudent.app/，Windows 在 %APPDATA%\\com.deepstudent.app\\，Linux 在 ~/.local/share/com.deepstudent.app/。可从「设置 → 数据治理与同步」导出备份，并核对可恢复范围。'
         },
         {
           q: '支持哪些平台？',
-          a: 'macOS（Apple Silicon / Intel）、Windows、Linux 与 Android 均提供安装包；也支持自托管 WebUI & PWA，直接在任意浏览器或手机主屏幕访问；iOS 需自行使用 Xcode 从源码构建。'
+          a: 'macOS（Apple Silicon / Intel）、Windows、Linux 与 Android 均提供安装包；iPhone、iPad 可以从浏览器访问自托管 WebUI 或安装 PWA。原生 iOS 版需自行用 Xcode 构建。'
         },
         {
           q: '从 0.11.x 升级到 0.20.x 数据会丢吗？',
-          a: '不会。新版本会原地挂载原有的 SQLite 与 LanceDB 数据、自动迁移配置并保留已装插件；不过跨大版本升级前仍建议先在「设置 → 数据治理与同步」导出一份备份。'
+          a: '0.20.x 会沿用已有数据目录并迁移设置。跨版本升级前请导出带密码的完整备份，另存到其他设备。升级后核对资料、笔记和卡片，再处理旧副本。'
         },
         {
           q: 'macOS 提示「已损坏，无法打开」怎么办？',
-          a: '这是 macOS 对未公证或临时签名应用的隔离提示。在终端执行 sudo xattr -r -d com.apple.quarantine "/Applications/Deep Student.app" 后重新打开即可；应用名包含空格，引号不可省略，路径不同请替换为实际路径。'
+          a: '先检查安装包来源和芯片架构，从官网下载页或 GitHub Releases 重新下载对应的 DMG。仍然打不开时，请将系统版本、安装包名称和提示截图发给支持团队。'
         }
       ]
     },

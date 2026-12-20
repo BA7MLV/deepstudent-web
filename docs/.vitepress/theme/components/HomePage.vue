@@ -258,7 +258,7 @@ onUnmounted(() => {
         </div>
 
         <div class="t-stagger-line t-stagger-line--5">
-          <div ref="demoEl" class="lp-hero__demo">
+          <div id="demo" ref="demoEl" class="lp-hero__demo">
             <!-- 壳内自带真实界面截图；实时演示在页面就绪后自动载入。 -->
             <AppShell />
           </div>
@@ -811,6 +811,7 @@ html.dark .lp-media__img--dark {
 }
 
 .lp-hero__demo {
+  scroll-margin-top: var(--vp-nav-height, 64px);
   width: min(100%, 1020px);
   margin-top: 3.5rem;
   margin-inline: auto;

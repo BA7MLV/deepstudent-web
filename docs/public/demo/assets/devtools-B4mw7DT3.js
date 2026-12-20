@@ -1,0 +1,1 @@
+import{v as o}from"./app-main-RbDaZ6G9.js";async function t(){try{return await o("toggle_devtools")}catch(o){return console.warn("[devtools] toggle failed（当前构建未启用 devtools？）:",o),null}}export{t as t};

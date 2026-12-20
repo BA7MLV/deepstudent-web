@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData } from 'vitepress'
 import { useI18n } from '../i18n/index.js'
 import { track } from '../lib/analytics.js'
-import { afterPageLoad, observeNearViewport } from '../lib/deferred-work.js'
+import { observeNearViewport } from '../lib/deferred-work.js'
 import { featureShot } from '../utils/feature-shot.js'
 import FeatureShot from './FeatureShot.vue'
 
@@ -21,7 +21,7 @@ import FeatureShot from './FeatureShot.vue'
  * 只在宽屏 + 鼠标 / 触控板上载入（LIVE_QUERY）：学习桌面是桌面端的界面，触屏上拖窗、点 Dock 都别扭，
  * 那些设备上就是一张截图（scripts/gen-features-live.mjs 的 workbench 场景，16:10 正好铺满舞台）。
  * 宽屏上舞台比 16:10 宽，清晰截图放进去两边会空出来，看着像桌面没铺满：载入中只铺同一张图的模糊放大、
- * 中间一枚状态，演示发 demo-shell-ready（窗口摆好、对话首答落定）后淡出；载入也提前到离视口还有一屏多就开始。
+ * 中间一枚状态，演示发 demo-shell-ready（窗口摆好、对话首答落定）后淡出。
  */
 const MIRROR_SRC = '/demo/index.html'
 const SCENE = 'demo-anki-cards'
@@ -87,6 +87,7 @@ const stageEl = ref(null)
 const frameEl = ref(null)
 const mounted = ref(false)
 const liveCapable = ref(false)
+const posterNear = ref(false)
 const started = ref(false)
 const loading = ref(true)
 const timedOut = ref(false)
@@ -95,6 +96,15 @@ const stageSize = ref({ width: 0, height: 0 })
 
 const canEmbed = computed(() => mounted.value && liveCapable.value && embeddable())
 const showFrame = computed(() => canEmbed.value && started.value)
+
+// CSS 背景不受 img 的 loading="lazy" 控制。只在宽屏舞台即将露出时取模糊底图，
+// 首次进入后保留，避免滚动往返时闪烁。窄屏的 picture 已经铺满舞台。
+watch(() => liveCapable.value && !posterNear.value, (observe, _, onCleanup) => {
+  if (!observe) return
+  onCleanup(observeNearViewport(stageEl.value, (near) => {
+    if (near) posterNear.value = true
+  }, 160))
+})
 
 /**
  * 应用的渲染尺寸：宽取舞台宽夹在 NATIVE_WIDTH 里，高不足 NATIVE_MIN_HEIGHT 时再按高缩，
@@ -159,14 +169,10 @@ const status = computed(() => {
 let readyFrameWindow = null
 let hideTimer = null
 let startedAt = 0
-let nearViewport = false
+const statusEl = ref(null)
 let inViewport = false
-let pageReady = false
 let liveQuery = null
 let resizeObserver = null
-let cancelAutomaticStart = () => {}
-let stopObserving = () => {}
-let stopWatchingView = () => {}
 
 /** 只认本次挂载的 iframe 发来的消息；重载到 DOM 更新之间一律不认 */
 const setFrame = (frame) => {
@@ -188,13 +194,26 @@ const armTimeout = () => {
   }, READY_TIMEOUT_MS)
 }
 
+// 从对话进入闪卡时，浏览器可能把焦点退回外层页面，空格就会翻整页。
+// 仅在鼠标仍在桌面上、没有新焦点时恢复当前窗口。快捷键由客户端处理。
+const keepWindowFocus = ({ target, relatedTarget }) => {
+  if (relatedTarget || !target.matches('.wb-window-focused')) return
+  requestAnimationFrame(() => {
+    if (!document.hasFocus() || document.activeElement !== document.body) return
+    if (!frameEl.value?.matches(':hover') || target.ownerDocument !== frameEl.value.contentDocument) return
+    if (target.isConnected && target.matches('.wb-window-focused')) {
+      target.focus({ preventScroll: true })
+    }
+  })
+}
+
 /**
  * 桌面占了大半屏，滚轮停在上面翻不动页面，访客就卡在这一节了：
  * 应用全局给 html / body / #root 写了 overscroll-behavior: none（防安卓整页回弹），
  * 滚动因此传不出 iframe。这里放开根节点，指针停在壁纸、标题栏这些不滚的地方时照常翻页；
  * 窗口里的滚动区仍然 contain，对话滚到底不会带着整个首页走。
  */
-const tuneFrameScroll = () => {
+const setupFrame = () => {
   try {
     const doc = frameEl.value?.contentDocument
     if (!doc?.head || doc.getElementById('deepstudent-desktop-scroll')) return
@@ -202,6 +221,7 @@ const tuneFrameScroll = () => {
     style.id = 'deepstudent-desktop-scroll'
     style.textContent = 'html, body, #root { overscroll-behavior: auto !important; } .wb-window, .wb-window * { overscroll-behavior: contain; }'
     doc.head.appendChild(style)
+    doc.addEventListener('focusout', keepWindowFocus)
   } catch {
     // 跨域调试地址读不到 contentDocument，保持原样
   }
@@ -219,9 +239,6 @@ const hideLoading = () => {
 /** trigger：auto（滚到附近）/ pointer / focus / button，只用于打点 */
 const startDemo = (trigger = 'button') => {
   if (!canEmbed.value || (started.value && !timedOut.value)) return
-  cancelAutomaticStart()
-  stopObserving()
-  stopWatchingView()
   readyFrameWindow = null
   track('desktop_demo_start', { trigger: started.value ? 'retry' : trigger })
   startedAt = performance.now()
@@ -232,15 +249,20 @@ const startDemo = (trigger = 'button') => {
   armTimeout()
 }
 
-/**
- * 何时开机：同源 iframe 和首页共用一个主线程，开机那一两秒会和首屏演示抢 CPU。
- * 所以平时等首屏演示就绪（它发的 demo-shell-ready，或页面加载后的兜底计时）、且这一节已在一屏多以内再开；
- * 访客已经直接滚到这一节、看着它了，就不等首屏，马上开
- */
+// 首屏演示的按钮被滚动到页面中央时，下方桌面可能露出一小截。
+// 等桌面中央的启动入口进入视口再自动加载，避免两个客户端竞争同一条连接。
 const maybeStartDemo = () => {
-  if (started.value || document.hidden) return
-  if (inViewport || (pageReady && nearViewport)) startDemo('auto')
+  if (!started.value && inViewport && !document.hidden) startDemo('auto')
 }
+
+watch(statusEl, (element, _, onCleanup) => {
+  inViewport = false
+  if (!element || started.value) return
+  onCleanup(observeNearViewport(element, (visible) => {
+    inViewport = visible
+    maybeStartDemo()
+  }, 0))
+})
 
 /** 滚动经过不算想用；鼠标停上来、键盘焦点进来才提前开 */
 const onPointerIntent = (event) => {
@@ -254,20 +276,9 @@ const onFocusIntent = () => {
 const onMessage = (event) => {
   if (!demoOrigin.value || event.origin !== demoOrigin.value) return
   if (event.data?.type !== 'demo-shell-ready') return
-  // 别的 iframe（首屏演示）就绪了：轮到这一节，等主线程空一下再开（首屏这时正开始打字）
-  if (!readyFrameWindow || event.source !== readyFrameWindow) {
-    if (!started.value && !pageReady) {
-      const go = () => {
-        pageReady = true
-        maybeStartDemo()
-      }
-      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(go, { timeout: 1500 })
-      else setTimeout(go, 300)
-    }
-    return
-  }
+  if (!readyFrameWindow || event.source !== readyFrameWindow) return
   hideLoading()
-  tuneFrameScroll()
+  setupFrame()
 }
 
 /** 跨域调试时收不到 ready（演示只发给自己的 origin），用 load 兜底 */
@@ -314,19 +325,6 @@ onMounted(() => {
     resizeObserver = new ResizeObserver(measure)
     resizeObserver.observe(stageEl.value)
   }
-  stopObserving = observeNearViewport(stageEl.value, (near) => {
-    nearViewport = near
-    maybeStartDemo()
-  }, 900)
-  stopWatchingView = observeNearViewport(stageEl.value, (visible) => {
-    inViewport = visible
-    maybeStartDemo()
-  }, 0)
-  // 首屏演示没报就绪（没载成、或者被跳过）时的兜底
-  cancelAutomaticStart = afterPageLoad(() => {
-    pageReady = true
-    maybeStartDemo()
-  }, { delay: 4000 })
 })
 
 onUnmounted(() => {
@@ -337,9 +335,6 @@ onUnmounted(() => {
   window.removeEventListener('message', onMessage)
   document.removeEventListener('visibilitychange', maybeStartDemo)
   resizeObserver?.disconnect()
-  cancelAutomaticStart()
-  stopObserving()
-  stopWatchingView()
   clearHideTimer()
 })
 </script>
@@ -363,13 +358,18 @@ onUnmounted(() => {
 
       <!-- 截图随 HTML 一起到达（alt 给爬虫和读屏）；宽屏上它藏起来，只留铺满舞台的模糊底，演示 ready 后淡出 -->
       <Transition name="dd-poster">
-        <div v-if="!showFrame || loading" class="dd__poster" :style="posterVars">
+        <div
+          v-if="!showFrame || loading"
+          class="dd__poster"
+          :class="{ 'dd__poster--near': posterNear }"
+          :style="posterVars"
+        >
           <FeatureShot class="dd__shot" :name="art" :alt="alt" />
           <!-- 只在截图版（触屏 / 窄窗口）出现：整张图都是这个按钮的点击区 -->
           <button type="button" class="dd__zoom" @click="openViewer">
             <span class="dd__zoom-chip">{{ t('home.desktop.live.zoom') }}</span>
           </button>
-          <p v-if="status" class="dd__status">
+          <p v-if="status" ref="statusEl" class="dd__status">
             <span role="status">{{ status }}</span>
             <button
               v-if="!started || timedOut"
@@ -482,7 +482,6 @@ onUnmounted(() => {
 }
 
 .dd__poster::before {
-  content: '';
   position: absolute;
   inset: -48px;
   background: var(--dd-shot-light) center / cover no-repeat;
@@ -503,8 +502,18 @@ onUnmounted(() => {
 }
 
 @media (min-width: 1024px) and (pointer: fine) {
+  .dd__poster--near::before {
+    content: '';
+  }
+
   .dd__shot {
     display: none;
+  }
+}
+
+@media (scripting: none) {
+  .dd__poster::before {
+    content: '';
   }
 }
 

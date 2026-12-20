@@ -92,6 +92,8 @@ const getGitEditors = (absPath) => {
 
 export default defineConfig({
   appearance: true,
+  // 宽屏侧栏同时可见二十余章，按实际导航加载，避免首访把整栏下载一遍。
+  router: { prefetchLinks: false },
   markdown: {
     config: mermaidMarkdown,
     image: {

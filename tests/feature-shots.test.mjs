@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
 import messages from '../docs/.vitepress/theme/i18n/messages/index.js'
-import { shotSize } from '../docs/.vitepress/theme/utils/feature-shot.js'
+import { guideShotSizes, shotSize } from '../docs/.vitepress/theme/utils/feature-shot.js'
 
 const FEATURES = new URL('../docs/public/features/', import.meta.url)
 
@@ -76,4 +76,20 @@ test('features directory holds only screenshots in use', () => {
   assert.deepEqual(orphans, [], `features/ 里有没人用的文件：${orphans.join('、')}`)
   const enOrphans = readdirSync(new URL('en/', FEATURES)).filter((file) => !used.has(file))
   assert.deepEqual(enOrphans, [], `features/en/ 里有没人用的文件：${enOrphans.join('、')}`)
+})
+
+test('guide screenshots match the reserved desktop and mobile dimensions in both languages', () => {
+  for (const [suffix, prefix] of [['', ''], ['-en', 'en/']]) {
+    const manifest = new URL(`../docs/.vitepress/data/guide-shots${suffix}.json`, import.meta.url)
+    const { chapters } = JSON.parse(readFileSync(manifest, 'utf8'))
+    for (const entry of Object.values(chapters)) {
+      for (const [device, size] of Object.entries(guideShotSizes)) {
+        if (!entry[device]) continue
+        for (const theme of ['light', 'dark']) {
+          const file = new URL(`../docs/public/img/user-guide/${prefix}${entry[device][theme]}`, import.meta.url)
+          assert.deepEqual(webpSize(readFileSync(file)), size, file.pathname)
+        }
+      }
+    }
+  }
 })

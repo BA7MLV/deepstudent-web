@@ -1,0 +1,1 @@
+let e;import{f as r}from"./vendor-react-BQh05DPd.js";let o=new Set,t=e=>(o.add(e),()=>{o.delete(e)}),n=()=>e;function a(r){for(let t of(e=r,o))t();return()=>{if(e===r)for(let r of(e=void 0,o))r()}}function f(){return r.useSyncExternalStore(t,n,n)}export{a as r,f as u};

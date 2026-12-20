@@ -19,7 +19,8 @@ const LANDING_PATHS = new Set(['index.md', 'en/index.md'])
 const TRANSLATED_PAIRS = [
   { zh: 'index.md', en: 'en/index.md' },
   { zh: 'start.md', en: 'en/start.md' },
-  { zh: 'user-guide/index.md', en: 'en/user-guide/index.md' }
+  { zh: 'user-guide/index.md', en: 'en/user-guide/index.md' },
+  { zh: 'user-guide/changes-0-20-27.md', en: 'en/user-guide/changes-0-20-27.md' }
 ]
 const GUIDE_INDEX = 'user-guide/index.md'
 const EN_GUIDE_INDEX = 'en/user-guide/index.md'

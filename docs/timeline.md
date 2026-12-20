@@ -8,25 +8,25 @@ DeepStudent 从 2025 年春天的一个 Python 小实验，成长为今天覆盖
 
 下面这张图是全程总览，正文按每次重构展开。
 
-```mermaid
-timeline
-    2025-03 : Python 原型验证想法
-    2025-05 : 迁移至 Tauri 桌面架构
-    2025-08 : 大规模 UI 重构与知识库向量化 : macOS 端发布
-    2025-11 : Chat V2 对话引擎重写
-    2026-01 : 统一数据层（VFS）与技能系统成型
-    2026-02 : 开源发布（v0.9.2 起） : Android 端加入
-    2026-03 : Linux 支持 : 待办与番茄钟上线
-    2026-04 : study-ui 体验重构启动
-    2026-05 : 重构成果合入主线（v0.9.40）
-    2026-06 : v0.9.42 发布 : 移动端体验打磨进行中
-    2026-08 : 学习桌面随 v0.9.43 发布 : Agent 可直接操作桌面上的应用
-    2026-09 : 目标模式上线（v0.9.54）
-    2026-10 : v0.10 系列 : 音视频应用与 B 站链接导入 : 闪卡页合并与 FSRS-6 : 跨题目集错题本
-    2026-10 末 : v0.10.6 – v0.11.0 : 音视频闭环、持久化试卷、Super 会话与 Rust 25-crate 拆分（Tauri 时代收官）
-    2026-11 : 第六次大重构（v0.20.x） : 切换 Electron 45 / Capacitor 8.6 / WebUI & PWA / Cordis 4 双内核架构 : AI 插件工坊、生成式 UI 与 Sync V5 上线
-    2026-11 末 – 12 月初 : v0.20.10 – v0.20.22 : Memory v2、Plugin v2（.dspack）、本地编程 CLI 协同、Liquid Glass 桌面、P0 安全加固与全应用 UI Craft 打磨
-```
+<ol class="project-timeline" role="list">
+  <li><strong>2025-03</strong><span>Python 原型验证想法</span></li>
+  <li><strong>2025-05</strong><span>迁移至 Tauri 桌面架构</span></li>
+  <li><strong>2025-08</strong><span>大规模 UI 重构与知识库向量化。macOS 端发布</span></li>
+  <li><strong>2025-11</strong><span>Chat V2 对话引擎重写</span></li>
+  <li><strong>2026-01</strong><span>统一数据层（VFS）与技能系统成型</span></li>
+  <li><strong>2026-02</strong><span>开源发布（v0.9.2 起）。Android 端加入</span></li>
+  <li><strong>2026-03</strong><span>Linux 支持。待办与番茄钟上线</span></li>
+  <li><strong>2026-04</strong><span>study-ui 体验重构启动</span></li>
+  <li><strong>2026-05</strong><span>重构成果合入主线（v0.9.40）</span></li>
+  <li><strong>2026-06</strong><span>v0.9.42 发布。移动端体验打磨进行中</span></li>
+  <li><strong>2026-08</strong><span>学习桌面随 v0.9.43 发布。Agent 可直接操作桌面上的应用</span></li>
+  <li><strong>2026-09</strong><span>目标模式上线（v0.9.54）</span></li>
+  <li><strong>2026-10</strong><span>v0.10 系列。音视频应用与 B 站链接导入。闪卡页合并与 FSRS-6。跨题目集错题本</span></li>
+  <li><strong>2026-10 末</strong><span>v0.10.6 – v0.11.0。音视频闭环、持久化试卷、Super 会话与 Rust 25-crate 拆分（Tauri 时代收官）</span></li>
+  <li><strong>2026-11</strong><span>第六次大重构（v0.20.x）。切换 Electron 45 / Capacitor 8.6 / WebUI &amp; PWA / Cordis 4 双内核架构。AI 插件工坊、生成式 UI 与 Sync V5 上线</span></li>
+  <li><strong>2026-11 末 – 12 月初</strong><span>v0.20.10 – v0.20.22。Memory v2、Plugin v2（.dspack）、本地编程 CLI 协同、Liquid Glass 桌面、P0 安全加固与全应用 UI Craft 打磨</span></li>
+  <li><strong>2026-12</strong><span>v0.20.23 – v0.20.26。学习浏览器、笔记与导图、PDF 检索、桌面窗口共享</span></li>
+</ol>
 
 ## 缘起：一个 Python 小实验（2025 年 3 月）
 
@@ -96,7 +96,7 @@ DeepStudent 的起点很朴素：一个 Python demo，用来验证「AI 辅助�
 这次重构奠定了今天学习工作台的视觉与代码骨架：
 
 - **设计语言统一**：全部界面迁移到统一的设计令牌（design tokens）体系，图标从 lucide 全量更换为 Phosphor（仅对话模块就涉及 93 个文件）；
-- **代码结构重塑**：前端按功能域重组为 `features/` 模块（对话、资源库、导图、笔记、练习、待办等 14 个模块），设置、输入栏、模型服务界面全部重写；
+- **代码结构重塑**：前端按功能域重组为 `features/` 模块（对话、资料库、导图、笔记、练习、待办等 14 个模块），设置、输入栏、模型服务界面全部重写；
 - **阶段性合入**：2026 年 5 月 24 日重构成果实验性合入主线，5 月 27 日随 v0.9.40 正式发布；6 月 30 日的 v0.9.41 / v0.9.42 继续修复 Windows 与 Android 构建的稳定性问题；
 - **同步与质量加固**：同步冲突处理语义重构、数据治理端到端加密与真实环境多实例测试体系相继落地。
 
@@ -106,7 +106,7 @@ DeepStudent 的起点很朴素：一个 Python demo，用来验证「AI 辅助�
 
 - **长任务可托付**：v0.9.54（9 月 6 日）加入目标模式，任务可跨轮自动续跑；
 - **v0.10 系列**：v0.10.0（10 月 4 日）统一了各模型服务的思考强度档位；v0.10.1（10 月 5 日）加入音视频学习——网课与录音转写为带时间戳的字幕，回答引用到具体时刻，可整理成图文讲义——并把复习、制卡与模板合并到同一个「闪卡」页；
-- **v0.10.2**（10 月 5 日）：「音视频」成为独立应用，粘贴 B 站链接即可导入字幕，不下载视频，多 P 合集可一次导入；闪卡改用 FSRS-6 排程，可按自己的复习记录优化参数，导出导入 `.apkg` 时保留复习进度；各题目集的错题汇总到一个错题本，可批量重做；PDF 上框选一块区域即可提问；
+- **v0.10.2**（10 月 5 日）：「音视频」成为独立应用，粘贴 B 站链接可导入已有字幕，不下载视频，多 P 合集可一次导入；闪卡改用 FSRS-6 排程，可按自己的复习记录优化参数，导出导入 `.apkg` 时保留复习进度；各题目集的错题汇总到一个错题本，可批量重做；PDF 上框选一块区域即可提问；
 - **v0.10.3**（10 月 6 日）：B 站视频可在应用内直接播放，可选扫码登录 B 站；音视频列表支持多选、全选与按分组整理，一门课的多个分 P 可归到同一分组。
 
 定位也随之确立为「只专注学习本身就够了，剩下的都交给我」：主角是一个可直接操作每个学习应用的学习 Agent，资料是它工作的对象。
@@ -125,11 +125,11 @@ DeepStudent 的起点很朴素：一个 Python demo，用来验证「AI 辅助�
 
 随着学习 Agent、热加载插件与跨端自托管需求不断膨胀，双语言边界（TypeScript 前端 + Rust 后端）和系统 WebView 差异逐渐成为迭代与扩展生态的最大阻力。2026 年 11 月，`v0.20.x` 完成架构代际跨越：
 
-- **退役 Tauri 2 / Rust，全面切换双内核插件架构**：底座统一升级为 **Node.js / Electron 45（桌面端）+ Capacitor 8.6（移动端）+ WebUI & PWA（自托管）+ Cordis 4** 100% TypeScript 双内核插件架构，配合 **Hybrid N-API / WASI-WASM** 原生引擎，桌面端不再受系统 WebView2 或 WebKitGTK 版本束缚；
+- **退役 Tauri 2 / Rust，全面切换双内核插件架构**：底座统一升级为 **Node.js / Electron 45（桌面端）+ Capacitor 8.6（移动端）+ WebUI & PWA（自托管）+ Cordis 4** TypeScript 双内核插件架构，配合 **Hybrid N-API / WASI-WASM** 原生引擎，桌面端不再受系统 WebView2 或 WebKitGTK 版本束缚；
 - **AI 插件工坊（`.dstuplugin`）**：开放前后端一体化的热加载插件系统，用户可在插件工坊内与学习 Agent 协作生成、调试、打包并安装自己的学习扩展；
 - **生成式 UI（`openui-lang` 与交互沙箱）**：学习 Agent 可以在对话内直接输出可交互讲解组件、动态演示与沙箱界面，而不局限于纯文本和静态图表；
 - **学习体验全面升级**：接入 **DeepSeek 官方应用 API**，支持 **PDF 页码跨应用反链**，题目集引入 **FSRS-6 复习计划**、闪卡新增 **FSRS-7 桌面隔离试跑**，云同步升级为 **Sync V5 同步引擎**；
-- **安全加固与原地无损升级**：桌面端启用 **Electron Fuses** 与 **`--safe-mode` 安全模式**（含连续启动失败自动恢复机制），并且实现 **`0.11.x → 0.20.x` 原地无损升级**——直接复用既有 SQLite / LanceDB 数据目录并自动迁移配置与插件。
+- **桌面安全与版本迁移**：桌面端启用 **Electron Fuses** 与 **`--safe-mode` 安全模式**（含连续启动失败自动恢复机制），从 `0.11.x` 升级时沿用 SQLite 和 LanceDB 数据目录并迁移设置。
 
 ## 能力深化与体验精修：v0.20.10 – v0.20.22（2026 年 11 月末 - 12 月初）
 
@@ -139,6 +139,17 @@ DeepStudent 的起点很朴素：一个 Python demo，用来验证「AI 辅助�
 - **本地编程 CLI 原生协同（`v0.20.11`）**：新增 `agent-mesh` 集成，桌面端可在对话内直接调用本机 Claude Code、Codex CLI、OpenCode、Pi Agent、Antigravity CLI 与 DeepSeek Harness（支持 `/swarm`、`/handoff` 与实时引导），并支持从 CC Switch / Magpie / OpenCode / Claude Code / Codex 一键导入配置；
 - **学习桌面与预览体验升级（`v0.20.12`–`v0.20.13`）**：升级自适应 Liquid Glass 学习桌面与统一选区浮层，新增 `.xmind` / `.zip` 只读预览与 20 枚子应用图标精修；
 - **P0 安全加固与 Design Craft 界面打磨（`v0.20.14`–`v0.20.22`）**：强化备份恢复前自动安全快照、云同步冲突治理、Turn-1 工具面冻结提示词缓存、Milkdown LaTeX 保存完整性、WebUI 启动预检，并系统完成全应用桌面与移动端 UI 细节精修。
+
+## 网页、资料与复习：v0.20.23 – v0.20.26（2026 年 12 月）
+
+- [v0.20.23](https://github.com/helixnow/deep-student/releases/tag/v0.20.23) 更新了学习浏览器、笔记和思维导图。可以在网页上框选区域提问，在笔记中直接调用 AI 修改文字，也可以给导图的不同分支选择不同结构。
+- [v0.20.24](https://github.com/helixnow/deep-student/releases/tag/v0.20.24) 增加 Android 闪卡朗读和卡片库的层级牌组筛选，并改进多模态检索与索引进度显示。
+- [v0.20.25](https://github.com/helixnow/deep-student/releases/tag/v0.20.25) 改进 PDF 全文预览展开、增量 OCR 与索引一致性。
+- [v0.20.26](https://github.com/helixnow/deep-student/releases/tag/v0.20.26) 改进笔记、附件、题目图片和闪卡复习。在支持的桌面系统上，可以选择其他应用窗口与助手共享，分别控制查看、编辑和键鼠操作权限。
+
+### v0.20.27 开发预览
+
+官网截图和互动演示使用这一开发版本。教材搜索可以显示命中原句，选段提问、笔记和快速闪卡可保留原文位置。全局搜索和会话历史可以定位到具体消息，Android 也改进了首次启动和窄屏操作。这些改动仍处于预览阶段，已发布的版本见[下载页](download.md)。
 
 ## 展望
 
@@ -156,4 +167,45 @@ DeepStudent 的起点很朴素：一个 Python demo，用来验证「AI 辅助�
 - 里程碑时间以主项目 git 历史与 CHANGELOG 版本日期为准；月份级事件不标注具体日期。
 - 发布级信息请以下载页与发行说明为准。
 
-*最后更新：2026-12-06*
+*最后更新于 2026 年 12 月 20 日*
+
+<style>
+.vp-doc .project-timeline {
+  list-style: none;
+  padding: 0 0 0 6px;
+  margin: 24px 0 32px;
+}
+.vp-doc .project-timeline > li {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  position: relative;
+  margin: 0;
+  padding: 0 0 14px 20px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.project-timeline > li:not(:last-child)::before {
+  position: absolute;
+  content: "";
+  height: 100%;
+  top: .8em;
+  border-left: 1px solid var(--vp-c-divider);
+}
+.project-timeline > li::after {
+  position: absolute;
+  content: "";
+  left: -4px;
+  top: calc(.8em - 4px);
+  width: 9px;
+  height: 9px;
+  background: var(--vp-c-brand-1);
+  border-radius: 50%;
+}
+.project-timeline > li > strong {
+  color: var(--vp-c-brand-1);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 639px) {
+  .vp-doc .project-timeline > li { grid-template-columns: 1fr; }
+}
+</style>

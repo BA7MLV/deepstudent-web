@@ -69,17 +69,17 @@ description: DeepStudent 支持中心：微信与 QQ 技术交流群二维码、
 | 一般支持 | [support@deepstudent.cn](mailto:support@deepstudent.cn) | 使用问题、Bug 反馈、文档纠错、安装与更新疑难 |
 | 合作交流 | [contact@deepstudent.cn](mailto:contact@deepstudent.cn) | 商务合作、内容共建、课程与社区联动 |
 
-邮件里附上版本号、系统环境与截图，通常能让问题一次说清。
+请注明客户端版本、设备系统和问题出现的位置。如果是官网预览，请附上页面链接和浏览器版本。截图前请遮住密钥、访问令牌和私人资料。
 
 ## 支持常见问题
 
 ### 怎样的 bug 报告才管用？
 
-写清版本、环境、确切输出和最小复现步骤。报告越清晰，分类和修复就越快。
+写清从哪个页面开始、点击了什么、原本期待看到什么、实际发生了什么。请注明使用的是桌面版、Android、自托管 WebUI 还是官网演示。
 
 ### 我可以许愿新功能吗？
 
-当然可以！您在 GitHub 上开一个 issue 或者在开发者群，说清你的工作流背景、眼下的临时做法，以及你想要的结果。场景越具体，越有助于我们排优先级。
+可以在 [GitHub Issues](https://github.com/helixnow/deep-student/issues) 或技术交流群里介绍你的使用场景、目前的做法和希望得到的结果。
 
 ### 我在哪里可以跟踪已发布的修复？
 

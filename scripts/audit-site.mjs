@@ -10,7 +10,8 @@ const DEFAULT_SITE = 'https://deepstudent.cn/'
 const TRANSLATED_HTML_PAIRS = [
   ['index.html', 'en/index.html'],
   ['start.html', 'en/start.html'],
-  ['user-guide/index.html', 'en/user-guide/index.html']
+  ['user-guide/index.html', 'en/user-guide/index.html'],
+  ['user-guide/changes-0-20-27.html', 'en/user-guide/changes-0-20-27.html']
 ]
 const TRANSLATED_HTML_FILES = new Set(TRANSLATED_HTML_PAIRS.flat())
 const MERMAID_CHUNK = /(?:mermaid|flowDiagram|flowchart|mindmap|timeline|gantt|sequenceDiagram|classDiagram|stateDiagram|erDiagram|pieDiagram|infoDiagram|journey|quadrant|sankey|xychart|blockDiagram|packet|c4Diagram|architecture|requirementDiagram|kanban|gitGraph|elk)/i

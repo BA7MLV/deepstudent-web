@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData } from 'vitepress'
 import mirror from '../../data/demo-mirror.json'
 import { useI18n } from '../i18n/index.js'
@@ -10,7 +10,7 @@ import { afterPageLoad, observeNearViewport } from '../lib/deferred-work.js'
  *
  * 同一份同源演示镜像（/demo/index.html，主仓库 demo.html）在 390px 宽度下自然落进移动端布局
  * ——顶栏、抽屉、输入栏都是手机版的真实界面。
- * 只在宽屏 + 鼠标 / 触控板上载入（LIVE_QUERY），滚到附近才开始下载；手机和平板上就是一张海报
+ * 只在宽屏 + 鼠标 / 触控板上载入（LIVE_QUERY），展示区可见才开始下载；手机和平板上就是一张海报
  * （发布演示时按同一画面拍的 posters/mobile-*.webp）：在手机里再套一台手机没有意义，还白耗流量。
  * 演示载入后等进入视口再发 demo:activate，访客看着它打字提问、流式回答。
  */
@@ -22,7 +22,8 @@ const { isDark } = useData()
 const { t, locale } = useI18n()
 
 const entry = computed(() => (mirror.apps || []).find((app) => app.id === 'mobile') || null)
-const theme = computed(() => (isDark.value ? 'dark' : 'light'))
+const mounted = ref(false)
+const theme = computed(() => (mounted.value && isDark.value ? 'dark' : 'light'))
 const poster = computed(() => {
   const dir = locale.value === 'en-US' ? '/img/user-guide/en' : '/img/user-guide'
   return `${dir}/mobile-mobile-${theme.value}.webp`
@@ -41,6 +42,17 @@ const visible = ref(false)
 let activated = false
 let cleanups = []
 
+watch([live, frameSrc], (_, previous, onCleanup) => {
+  ready.value = false
+  activated = false
+  if (!live.value) return
+  const timer = window.setTimeout(() => {
+    ready.value = true
+    activate()
+  }, READY_TIMEOUT_MS)
+  onCleanup(() => clearTimeout(timer))
+}, { flush: 'sync' })
+
 const activate = () => {
   if (activated || !ready.value || !visible.value) return
   activated = true
@@ -56,26 +68,19 @@ const onMessage = (event) => {
 }
 
 onMounted(() => {
+  mounted.value = true
   if (!entry.value || !window.matchMedia(LIVE_QUERY).matches) return
   window.addEventListener('message', onMessage)
-  let started = false
-  const stopObserving = observeNearViewport(root.value, (near) => {
-    if (!near || started) return
-    started = true
-    cleanups.push(afterPageLoad(() => {
-      live.value = true
-      const timer = window.setTimeout(() => {
-        ready.value = true
-        activate()
-      }, READY_TIMEOUT_MS)
-      cleanups.push(() => clearTimeout(timer))
-    }))
-  }, 900)
-  const stopVisible = observeNearViewport(root.value, (inView) => {
+  let cancelStart = () => {}
+  const stopObserving = observeNearViewport(root.value, (inView) => {
     visible.value = inView
-    activate()
+    cancelStart()
+    if (live.value) activate()
+    else if (inView) {
+      cancelStart = afterPageLoad(() => { live.value = true })
+    }
   }, 0)
-  cleanups.push(stopObserving, stopVisible, () => window.removeEventListener('message', onMessage))
+  cleanups.push(stopObserving, () => cancelStart(), () => window.removeEventListener('message', onMessage))
 })
 
 onUnmounted(() => {

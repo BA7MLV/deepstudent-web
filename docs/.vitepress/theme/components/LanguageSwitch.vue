@@ -122,6 +122,8 @@ const TRANSLATED_ROUTE_MAP = {
   '/en/start': { root: '/start', en: '/en/start' },
   '/user-guide/': { root: '/user-guide/', en: '/en/user-guide/' },
   '/en/user-guide/': { root: '/user-guide/', en: '/en/user-guide/' },
+  '/user-guide/changes-0-20-27': { root: '/user-guide/changes-0-20-27', en: '/en/user-guide/changes-0-20-27' },
+  '/en/user-guide/changes-0-20-27': { root: '/user-guide/changes-0-20-27', en: '/en/user-guide/changes-0-20-27' },
 }
 
 const normalizeRoutePath = (p) => {

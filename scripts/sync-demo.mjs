@@ -1,12 +1,7 @@
 /**
- * 网页演示的同源镜像同步（首页 hero、学习桌面一节、用户指南每章的功能演示）。
- *
- * 演示是主仓库 deep-student 的构建产物（npm run build:demo）。主仓库每次发正式版，
- * Demo Publish 工作流就用那一版的代码构建演示、逐章烟测，传到 R2：
- *   https://download.deepstudent.cn/demo/<版本>/       整份构建 + manifest.json（文件清单、各章演示目录）
- *   https://download.deepstudent.cn/demo/latest.json   指向最新一版
- * 这里按 manifest 把整份构建抓进 docs/public/demo/（同源：https 页面嵌 http 会被拦、跨域 iframe
- * 吃掉触摸滚动），各章演示目录写进 data/demo-mirror.json 给 GuideDemo 组件读。
+ * 官网首屏与学习桌面共用 public/demo 下的同源演示。章节截图独立同步。
+ * 可用 DEMO_SOURCE 指定本地 dist-demo 目录或远端构建地址。
+ * 未指定来源时先检查本地固定版本，再读取 demo/latest.json。
  *
  * 增量：manifest 的文件清单（路径 + sha256）就是版本指纹，和本地一致就秒级跳过；
  * 变了才全量重抓（临时目录 + 原子替换，任何一个文件抓不到或校验不过都不动现有镜像）。
@@ -21,9 +16,10 @@
  *       # 主仓库发布了同一版后删掉 manifest 的 pinned
  */
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
+import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
+import { dirname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { moveAside } from './lib/move-aside.mjs'
 
 import { isPinnedAgainstSync, pinEntryRefs } from './lib/demo-mirror.mjs'
 
@@ -115,7 +111,7 @@ export function signatureOfManifest(remote) {
 }
 
 async function download(base, remote) {
-  await rm(TMP_DIR, { recursive: true, force: true })
+  await moveAside(TMP_DIR)
   await mkdir(TMP_DIR, { recursive: true })
   let bytes = 0
 
@@ -130,7 +126,7 @@ async function download(base, remote) {
       body = Buffer.from(pinEntryRefs(body.toString('utf-8'), `${originBase}/${file.path}`, MOUNT_PATH, `${originBase}/`), 'utf-8')
     }
     const target = resolve(TMP_DIR, dest)
-    if (!target.startsWith(TMP_DIR)) throw new Error(`镜像路径越界：${file.path}`)
+    if (!target.startsWith(TMP_DIR + sep)) throw new Error(`镜像路径越界：${file.path}`)
     await mkdir(dirname(target), { recursive: true })
     await writeFile(target, body)
     bytes += body.length
@@ -144,7 +140,7 @@ async function download(base, remote) {
 }
 
 async function install(stats, info) {
-  await rm(DEST_DIR, { recursive: true, force: true })
+  await moveAside(DEST_DIR)
   await rename(TMP_DIR, DEST_DIR)
   await mkdir(dirname(MANIFEST_PATH), { recursive: true })
   const manifest = { ...info, syncedAt: new Date().toISOString(), ...stats }
@@ -184,7 +180,7 @@ async function main() {
   log(`开始同步演示 ${remote.version}（${base}）→ docs/public/demo/`)
   const stats = await download(base, remote)
   await install(stats, {
-    source: base,
+    source: isRemoteSource(base) ? base : 'dist-demo',
     version: remote.version,
     commit: remote.commit ?? null,
     builtAt: remote.builtAt ?? null,

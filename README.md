@@ -1,42 +1,38 @@
-# DeepStudent
+# DeepStudent 官网与文档
 
-DeepStudent 是一款基于 **Tauri 2.0** 构建的 **AI 原生、本地优先** 开源学习系统（AGPL-3.0），以「**对话即入口**」的方式，把错题整理、学习资源管理、RAG 知识检索、Anki 制卡、练习与回顾整合为可持续的学习闭环。你可以自由配置多家 LLM/VLM 服务商与外部搜索引擎，让 AI 真正"读得懂、找得到、用得上"你的学习资料。
+这个仓库维护 [deepstudent.cn](https://deepstudent.cn) 的双语首页、互动演示、使用指南和下载页。客户端源码及可下载版本见 [helixnow/deep-student](https://github.com/helixnow/deep-student) 与 [GitHub Releases](https://github.com/helixnow/deep-student/releases)。
 
-## 核心功能概览
-
-- **Chat V2 智能对话**：多会话管理、流式输出、附件预览（图片/PDF/Office）、上下文引用、推理模式（思维链展示）、多模型并行对比、工具调用可视化。
-- **Skills 技能系统（渐进披露）**：内置导师模式/制卡模式/文献综述/调研模式/深度学术；13 组工具能力按需加载（共 65 个工具）；支持自定义技能并可接入 MCP 生态。
-- **VFS 学习资源中心（单一数据源，SSOT）**：笔记/教材/题目集/作文/翻译/导图等 8 类资源统一管理；全局搜索（名称 + 内容）；全文检索 + 向量检索（LanceDB），导入即自动索引。
-- **笔记系统**：Markdown 编辑器、版本历史、标签与收藏、AI 辅助写作。
-- **教材/资料管理**：支持 15+ 文档格式（PDF/Word/Excel/PPT/EPUB/Markdown…）；扫描版 PDF 自动 OCR（DeepSeek OCR / PaddleOCR）；内置阅读器与语义检索。
-- **智能题库**：拍照识题（OCR）、题型识别、标签分类、题答分离、AI 解答；支持顺序/随机/错题优先/限时/模拟考试/每日一练/组卷等 8 种练习模式；SM-2 间隔重复、多维统计、CSV 导入导出。
-- **Anki 智能制卡（CardForge 2.0）**：长文档智能分段、模板系统（含自定义 HTML/CSS/Mustache）、3D 预览、任务暂停/恢复、APKG 导出与 AnkiConnect 一键推送。
-- **作文批改**：流式批改、多维评分与修改建议，支持手写作文 OCR。
-- **翻译工作台**：多语言互译、双语对照、批量翻译、历史记录、质量评估、语气选择、TTS 朗读与自定义提示词。
-- **知识导图**：多种布局、节点编辑与搜索、导出 OPML/Markdown/JSON/图片，样式可定制。
-- **工作区（多 Agent 协作）**：主代理/子代理协作、任务分解与恢复、上下文共享与文档协作，用于复杂学习/调研任务。
-- **本地优先与数据治理**：SQLite + LanceDB 本地存储；无需注册登录；分层备份（P0–P3）；数据导入导出；可选 WebDAV/S3 云同步。
-
-## 生态与可配置能力
-
-- **API 供应商（13+）**：OpenAI、Anthropic（Claude）、Google（Gemini）、SiliconFlow、DeepSeek、Ollama、Qwen、智谱、豆包、Minimax、Moonshot、Grok、Mistral、百度等。
-- **外部搜索引擎（7）**：Google CSE、SerpAPI、Tavily、Brave、SearXNG、智谱 AI、博查 AI。
-- **模型分配系统**：覆盖对话、制卡、嵌入、重排、总结、深度研究、OCR、翻译、回顾分析等 13 个配置点，并支持 SiliconFlow 一键配置。
-
----
-
-本仓库为 DeepStudent 的官网与文档站（`ds-web`），由 VitePress 构建（`docs/` 目录），部署在根路径 `/`。
+DeepStudent 是开源、本地优先的 AI 学习工作台。用户可以在学习桌面上阅读资料、浏览网页、整理笔记、制作闪卡和安排复习。桌面端使用 Electron，移动端使用 Capacitor，并支持自托管 WebUI 与 PWA。
 
 ## 本地开发
 
+在仓库根目录使用 npm 安装依赖，启动 VitePress。
+
 ```bash
-npm i
+npm ci
 npm run dev
 ```
 
-## 构建
+打开终端显示的地址。默认端口为 5174。中文首页在 `/`，英文首页在 `/en/`。
+
+## 维护内容
+
+- 首页由 `docs/index.md` 和 `docs/en/index.md` 引入 `HomePage.vue`。双语文案位于 `docs/.vitepress/theme/i18n/messages/`，修改时保持两种语言的字段和列表顺序一致。
+- 中文 21 章、英文 6 章、双语总览和更新说明由客户端 `docs/user-guide/` 生成。请先在客户端改源文档，再运行 `node scripts/sync-user-guide.mjs --from /path/to/deep-student`，同时同步截图及清单。中文快速上手也由此生成，英文 `docs/en/start.md` 单独维护。
+- 下载、常见问题、产品介绍、项目历程、开发者文档等页面位于 `docs/`。更新时一并核对 `docs/public/llms.txt`。其中的英文指南目录由同步脚本维护。
+- 首页演示复用客户端前端和预设数据。主窗口加载对话界面，学习桌面和手机展示在宽屏上分别加载独立实例。界面就绪前显示同场景截图，演示中不接入访客的模型或个人资料。
+- `docs/public/demo/` 是同源演示镜像，版本见 `docs/.vitepress/data/demo-mirror.json`。更换镜像时先核对来源，再用 `node scripts/sync-demo.mjs` 或 Demo Sync 工作流同步。固定版本的镜像保留到显式更新。
+- 镜像更新后按顺序运行 `node scripts/gen-demo-posters.mjs`、`node scripts/gen-features-live.mjs` 和 `node scripts/gen-share-images.mjs`，检查中英文、明暗主题及移动端截图。更换分享图时一并更新 SEO 中的图片地址。
+- 下载页使用正式发布数据。演示或文档涉及预览版本时，请明确标注，保留正式安装包入口。
+
+## 构建和检查
 
 ```bash
 npm run build
+npm test
 npm run preview
 ```
+
+构建先同步下载数据和演示镜像，再生成静态站点到 `docs/.vitepress/dist/`。当前版本固定时，构建使用本地镜像。按[验证指南](perf/验证指南.md)检查中英文首页的会话切换、复习和触屏操作。
+
+`/demo/index.html` 是原版演示入口，加 `?desktop=1` 打开学习桌面。`/demo/app.html?app=notes` 直接打开笔记示例。附加 `lang=en` 或 `theme=dark` 可切换语言和主题。

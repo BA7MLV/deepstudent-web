@@ -6,7 +6,9 @@ import { computed, effectScope, markRaw, nextTick, ref, watch } from 'vue'
 import { parse } from '@vue/compiler-sfc'
 
 /** Execute the actual setup script with Vue reactivity and controllable browser deliveries. */
-const component = (t, name, exports, { props = {}, demoUrl = '', media = false } = {}) => {
+const component = (t, name, exports, {
+  props = {}, demoUrl = '', media = false, observeNearViewport = () => () => {},
+} = {}) => {
   const filename = new URL(`../docs/.vitepress/theme/components/${name}.vue`, import.meta.url)
   const { descriptor } = parse(readFileSync(filename, 'utf8'))
   const source = descriptor.scriptSetup.content
@@ -57,7 +59,7 @@ const component = (t, name, exports, { props = {}, demoUrl = '', media = false }
       deferred.push(task)
       return () => { task.cancelled = true }
     },
-    observeNearViewport: () => () => {},
+    observeNearViewport,
     requestAnimationFrame: (callback) => { frames.set(++id, callback); return id },
     cancelAnimationFrame: (key) => frames.delete(key),
     setTimeout: (callback, delay) => { timers.set(++id, { callback, delay }); return id },
@@ -320,8 +322,33 @@ test('caption speaks only while the demo is not live, and never swallows a retry
 
 /** 学习桌面那一节：media 是 LIVE_QUERY（宽屏 + 鼠标）的结果 */
 const desktop = (t, options = {}) => component(t, 'DesktopDemo', [
-  'frameSrc', 'setFrame', 'startDemo', 'onMessage', 'loading', 'showFrame', 'status', 'stageSize', 'screenStyle',
+  'posterNear', 'stageEl', 'viewerSrc',
+  'frameSrc', 'setFrame', 'startDemo', 'onMessage', 'loading', 'showFrame', 'status', 'stageSize', 'screenStyle', 'keepWindowFocus',
 ], { media: true, props: { art: 'workbench', alt: '' }, ...options })
+
+test('the desktop backdrop waits for the stage and does not launch the live demo', async (t) => {
+  const stage = markRaw({ clientWidth: 1368, clientHeight: 780 })
+  let intersect
+  let stopped = false
+  const env = desktop(t, {
+    observeNearViewport(element, callback, margin) {
+      assert.equal(element, stage)
+      assert.ok(margin > 0)
+      intersect = callback
+      return () => { stopped = true }
+    }
+  })
+  env.api.stageEl.value = stage
+  env.mount()
+  await nextTick()
+  intersect(false)
+  assert.equal(env.api.posterNear.value, false)
+  intersect(true)
+  await nextTick()
+  assert.equal(env.api.posterNear.value, true)
+  assert.equal(stopped, true)
+  assert.equal(env.api.showFrame.value, false)
+})
 
 test('desktop demo opens the study desktop in the current theme', async (t) => {
   const env = desktop(t)
@@ -352,6 +379,10 @@ test('desktop demo stays a screenshot on touch and narrow screens', (t) => {
   env.afterLoad()
   env.api.startDemo('button')
   assert.equal(env.api.showFrame.value, false)
+  assert.equal(env.api.posterNear.value, false)
+  env.locale.value = 'en-US'
+  env.isDark.value = true
+  assert.equal(env.api.viewerSrc.value, '/features/en/workbench-dark.webp')
   // 截图就是成品，图注不提载入
   assert.equal(env.api.status.value, '')
 })
@@ -378,6 +409,41 @@ test('desktop demo only trusts ready from the frame it is showing', async (t) =>
   env.api.onMessage(ready(dark))
   assert.equal(env.api.loading.value, false)
   assert.equal(env.api.status.value, '')
+})
+
+test('the desktop keeps keyboard focus on window changes without taking it back from the page', (t) => {
+  const env = desktop(t)
+  const live = frame('desktop')
+  live.contentDocument = {}
+  live.matches = (selector) => selector === ':hover'
+  env.api.setFrame(live)
+  env.document.hasFocus = () => true
+  env.document.body = {}
+  env.document.activeElement = env.document.body
+  const target = {
+    isConnected: true,
+    ownerDocument: live.contentDocument,
+    matches: (selector) => selector === '.wb-window-focused',
+    focus: ({ preventScroll }) => {
+      assert.ok(preventScroll)
+      env.document.activeElement = live
+    },
+  }
+  env.api.keepWindowFocus({ target, relatedTarget: null })
+  env.frame()
+  assert.equal(env.document.activeElement, live)
+
+  env.api.keepWindowFocus({ target, relatedTarget: null })
+  const pageLink = {}
+  env.document.activeElement = pageLink
+  env.frame()
+  assert.equal(env.document.activeElement, pageLink)
+
+  env.document.activeElement = env.document.body
+  env.api.keepWindowFocus({ target, relatedTarget: null })
+  env.api.setFrame(null)
+  env.frame()
+  assert.equal(env.document.activeElement, env.document.body)
 })
 
 test('desktop demo renders 1:1 on common stages, shrinks narrow or short ones and enlarges ultrawide ones', (t) => {

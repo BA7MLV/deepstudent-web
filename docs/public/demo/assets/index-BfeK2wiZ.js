@@ -1,0 +1,1 @@
+import{v as n}from"./app-main-RbDaZ6G9.js";async function e(e,i){await n("plugin:opener|open_url",{url:e,with:i})}async function i(e,i){await n("plugin:opener|open_path",{path:e,with:i})}async function p(e){return n("plugin:opener|reveal_item_in_dir",{paths:"string"==typeof e?[e]:e})}export{i as openPath,e as openUrl,p as revealItemInDir};

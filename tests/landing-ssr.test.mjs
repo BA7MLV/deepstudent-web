@@ -147,6 +147,7 @@ for (const [locale, words] of Object.entries(messages)) {
     assert.ok(html.includes(words.appShell.previewTitle))
     assert.ok(html.includes(words.appShell.previewDescription))
     assert.ok(html.includes(words.appShell.waiting))
+    assert.match(html, /id="demo"/)
     // 居中标题若以全角标点收尾，SSR 里就得带上视觉校正的类（爬虫看到的与用户看到的一致）。
     // 只查功能区那个标题：其它区块的标题要么左对齐、要么文案不带标点，判不准就不是漏。
     if (needsOpticalCenter(words.home.features.title)) {

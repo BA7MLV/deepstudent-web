@@ -1,128 +1,90 @@
 ---
 title: Quick Start
-description: Install DeepStudent and get running in 10 minutes — one-click API key setup or local Ollama, import study materials, ask cited questions, and generate mind maps, flashcards or exam sets.
+description: Install DeepStudent, open your first document, ask a question with page citations and turn the answer into a review card.
 ---
 
 # Quick Start
 
-> Go from installation to a complete study workflow — connect a model, import study material, ask cited questions, and generate mind maps, flashcards, or exam sets — in about 10 minutes.
+> Start with one PDF from a course you’re taking. By the end you’ll have a note or flashcard you can check against the original page.
 
-## Step 0: Install & Open
+The [current release](https://github.com/helixnow/deep-student/releases/latest) is **v0.20.27**. Some screenshots show earlier builds. Steps marked **development preview** were documented before release.
 
-Download the installer for your platform from [GitHub Releases](https://github.com/helixnow/deep-student/releases/latest) (or the [Chinese download page](/download) with a China mainland mirror):
+## Install and open DeepStudent
 
-| Platform | Package | Notes |
-|---|---|---|
-| macOS | `.dmg` (Apple Silicon / Intel) | Separate builds for M-series and Intel |
-| Windows | `.exe` installer | x64 desktop installer |
-| Linux | `.AppImage` or `.deb` (x86_64) | Electron-based in v0.20; no WebKitGTK required |
-| Android | `.apk` (ARM64) | Native mobile app with one-handed drawer navigation |
-| Web / iOS / iPadOS | Self-hosted WebUI & PWA | Requires `Node.js 24+`; installable to phone/tablet home screen — see [Backups, Sync, Mobile & WebUI/PWA](/en/user-guide/sync-backup-mobile-webui) |
+Choose your package from [GitHub Releases](https://github.com/helixnow/deep-student/releases/latest) or the [download page with mirror links](/download).
 
-> **macOS says the app is "damaged and can't be opened"?** This is macOS Gatekeeper quarantining an unnotarized or ad-hoc signed build. Clear the quarantine flag in Terminal and reopen the app:
->
-> ```bash
-> sudo xattr -r -d com.apple.quarantine "/Applications/Deep Student.app"
-> ```
-
-On first launch, you will see a brief two-step onboarding:
-
-1. **Terms & Privacy Policy**: Review and accept to continue.
-2. **Welcome Dialog**: Pick your interface language, then paste any supported API key into the **One-Click API Key Auto-Setup** card to detect the provider, probe available models, and fill capability slots automatically. You can also skip to **Advanced Settings** or explore the app first.
-
-![Welcome dialog with 1-Key Auto-Provisioner on first launch](/img/guide/start-welcome-setup-en.webp)
-
-No DeepStudent account is required — your study materials, notes, and chat history stay on your device by default.
-
-## Meet the Study Desktop
-
-On desktop, DeepStudent opens directly into the **Study Desktop**:
-
-![DeepStudent Study Desktop with Chat, Mind Map, Exam Set, and Flashcards side by side](/img/guide/study-desktop-hero-en.webp)
-
-- **Bottom Dock**: Pins **Chat**, **Files**, **Settings**, and **Todo** by default. Click **All Apps** on the right to open Flashcards, Media, Anki Cards, Mind Map, Exam Sets, Plugin Workshop, Pomodoro, and more.
-- **Side-by-Side Tiling Windows**: Every app and document opens in its own window. Drag a window to the left or right edge of the screen to snap it into a split view — ideal for reading a textbook alongside Chat.
-- **Status Bar & Command Search**: The top bar summarizes due flashcards, mistakes, card generation tasks, Pomodoro focus time, and layout presets. Press `Cmd + K` (macOS) or `Ctrl + K` (Windows / Linux) anywhere to search apps, files, and commands.
-
-Prefer a traditional single-pane sidebar? Click the DeepStudent icon at the far left of the status bar and choose **Exit Study Desktop**. You can switch back anytime under **Settings → Study Desktop**.
-
-## Step 1: Connect an AI Model (Required)
-
-DeepStudent does not bundle a hosted cloud model; you bring your own API key or connect a local model server. If you already configured a key in the welcome dialog, skip ahead to Step 2. Otherwise, open **Settings → Model Providers** from the Dock.
-
-| Your setup | Recommended path | How to configure |
-|---|---|---|
-| Already have an API key | **One-Click API Key Auto-Setup** | Paste your key at the top of **Settings → Model Providers** (or the welcome dialog) to auto-detect the provider and fill major capability slots |
-| Already use local AI tools | **One-Click Config Import** | Auto-scan or paste existing configs from **CC Switch** (including `ccswitch://` deep links), **Magpie**, **OpenCode**, **Claude Code**, or **Codex** in the welcome dialog or **Settings → Model Providers** |
-| Want fully local, zero-cost AI | **Local models (Ollama / vLLM / llama.cpp)** | Click **Add Provider**, choose Ollama (default `http://localhost:11434/v1`) or a generic adapter, and check **No API Key Required** |
-| Want fine-grained model control | **Manual per-feature assignment** | Save keys for any preset or custom provider, then assign specific models under **Settings → Model Assignment** |
-
-- **15 Preset Providers**: Includes **OpenAI**, **Anthropic**, **Google Gemini**, **DeepSeek**, **Mistral**, **OpenCode Go**, **Codex** (sign in with a ChatGPT account via browser or device code), **SiliconFlow**, **NVIDIA**, **Qwen**, **Zhipu AI**, **Doubao**, **MiniMax**, **Moonshot**, and **Xiaomi MiMo**.
-
-![Settings → Models & AI → Model Service with 1-Key Auto-Provisioner and 15 preset providers](/img/guide/models-providers-en.webp)
-- **Per-Feature Slots**: Under **Settings → Model Assignment**, you can assign dedicated models for chat, flashcards, OCR, embeddings (with embedding dimension management), reranking, translation, and speech recognition. If a provider does not expose an embeddings endpoint, DeepStudent automatically falls back to keyword retrieval without overwriting existing vector settings.
-
-## Step 2: Import Your First Study Material
-
-1. Open **Files** from the Dock.
-2. Drag a **PDF**, **Word (`.docx`)**, **EPUB**, or **Markdown** file straight into the window — or click **New → Import...** in the toolbar.
-3. DeepStudent automatically queues indexing (text extraction → chunking → embeddings). Once the status in **Knowledge Index** shows indexed, the Study Agent can search and cite the document across conversations.
-
-## Step 3: Ask Cited Questions & Generate Study Outputs
-
-### Ask with Grounded Citations
-
-- **Read-Along PDF Questioning**: Double-click an imported PDF in **Files**, tick the checkboxes on the pages you want to focus on (up to 10 pages at once), and ask your question in **Chat**. Selected pages appear as tags above the input box, and answers include clickable page citations that jump straight back to the source.
-- **Cite Files in Chat**: Click **`+` → Add File → Files** in the Chat input bar to attach textbooks, notes, or whole folders — or drag images and PDFs directly into the conversation.
-
-### Generate Study Outputs in One Sentence
-
-Ask the Study Agent to turn your materials into active study tools that land directly inside each app:
-
-- **Mind Maps**: Ask *"Create a mind map for Chapter 3 of this PDF."* Open the returned card to refine in canvas or outline view, or toggle recite mode to hide key points and test yourself.
-- **FSRS-6 Flashcards & Anki**: Ask *"Turn these pages into 10 flashcards."* Review and edit each card, add them to your library, and review daily in **Flashcards** using built-in **FSRS-6** spaced repetition — or export `.apkg` files and sync directly to desktop [Anki](https://apps.ankiweb.net/) via **AnkiConnect** (add-on code `2055492159`).
-- **Exam Sets**: Ask *"Generate 10 multiple-choice questions from this chapter."* Practice with automatic grading, explanations, and topic-level mastery tracking.
-- **Media & Lectures**: Open **Media** to transcribe local recordings into timestamped subtitles, or paste a Bilibili lecture link to import subtitles without downloading the video, ask timestamp-cited questions, and compile illustrated handouts.
-- **AI Plugin Workshop**: Need a custom workflow? Describe it in **Plugin Workshop** and let the Study Agent build, debug, and hot-load a `.dstuplugin` extension right inside the app.
-
-### Optional: Web Search & Android Quick Tips
-
-- **Web Search**: Built-in **Bing RSS** works out of the box with no configuration. For richer results, switch under **Settings → Web Search** to any of 9 supported engines (including Google CSE, SerpAPI, Tavily, Brave, SearXNG, Zhipu AI Search, Bocha AI Search, or DeepSeek Official Search).
-- **Android Navigation**: The Android app follows the same workflow with a one-handed drawer — swipe from the left edge (or tap the menu button) to access conversations at the top and the 4×2 app launcher below. In Chat, **`+` → Add File** also includes **Camera** to snap textbook pages or exam questions directly. See [Backups, Sync, Mobile & WebUI/PWA](/en/user-guide/sync-backup-mobile-webui).
-
-## Data, Privacy & Safety
-
-### Default Local Data Paths
-
-| Platform | Default Directory |
+| Platform | What to use |
 |---|---|
-| macOS | `~/Library/Application Support/com.deepstudent.app/` |
-| Windows | `%APPDATA%\com.deepstudent.app\` |
-| Linux | `~/.local/share/com.deepstudent.app/` |
+| macOS | The `.dmg` for Apple silicon or Intel, depending on your Mac |
+| Windows | The x64 `.exe` installer |
+| Linux | The x86-64 AppImage or Debian package |
+| Android | The ARM64 `.apk` |
+| Browser, iPhone or iPad | [Self-hosted WebUI or PWA](/en/user-guide/sync-backup-mobile-webui) running on a computer or server with Node.js 24 or later |
 
-### Privacy, Permissions & Recovery
+If your operating system reports a damaged package or cannot verify the installer, check the download source and download it again from the release page. If verification still fails, stop installation and [report the issue](https://github.com/helixnow/deep-student/issues).
 
-- **Local-First & Encrypted Keys**: Study materials, notes, chats, and search indexes live on your machine by default. API keys are protected with OS secure storage or **AES-256-GCM** encryption. AI requests are sent only to the model providers you configure; cloud sync (WebDAV / S3 / experimental FTP) is off by default, and AI memory can be toggled off anytime in **Settings → Memory**.
-- **Execution Permission Tiers**: Click **`+` → Mode** in Chat to switch among four permission tiers (**Cautious**, **Relaxed**, **Full Access**, **Dangerous Full Access**). The default **Relaxed** tier runs everyday reads smoothly while showing an approval card before high-risk changes.
-- **Automatic Local Backups**: Open **Settings → Data Governance & Sync → Backup** to run a full backup and enable automatic local backups before making major changes or switching devices.
-- **Safe Mode Recovery**: User plugins run in-process, so only install trusted plugins. If a plugin ever prevents startup, launch with `--safe-mode` (or use the automatic recovery prompt after repeated startup failures) to disable third-party plugins cleanly.
+When the agreement appears, review the User Agreement, Privacy Policy and Content Usage Guidelines. If you agree, check the box and choose **Agree & Continue**.
 
-## Next Steps
+On the welcome screen, choose your language and select **Import your study materials**. Choose **Get started** to open the Library. You can also start with Chat or Flashcards. Reading and taking notes work without a DeepStudent account or a model.
 
-- **Download & Updates**: [GitHub Releases](https://github.com/helixnow/deep-student/releases/latest)
-- **Community & Help**: [GitHub Discussions](https://github.com/helixnow/deep-student/discussions)
-- **English User Guide**:
-  - [User Guide Overview](/en/user-guide/)
-  - [01 · Quickstart & Three-Minute Workflows](/en/user-guide/quickstart)
-  - [02 · AI Chat, Study Spaces & Memory v2](/en/user-guide/chat-and-memory-v2)
-  - [03 · PDF Reading, Notes, Lectures & Translation](/en/user-guide/pdf-notes-media-study-loop)
-  - [04 · Flashcards, FSRS-6, Exam Sprint & Question Sets](/en/user-guide/flashcards-exams-fsrs)
-  - [05 · Plugins v2, Study Packs & Safe Mode Rescue](/en/user-guide/plugins-v2-and-safe-mode)
-  - [06 · Backups, Cloud Sync, Mobile & WebUI / PWA](/en/user-guide/sync-backup-mobile-webui)
-- **Full 21-Chapter Reference Edition (Simplified Chinese)**:
-  - [User Guide Overview (ZH)](/user-guide/)
-  - [Study Desktop (ZH)](/user-guide/workbench)
-  - [Models & Providers (ZH)](/user-guide/models)
-  - [AI Plugin Workshop (ZH)](/user-guide/plugin-workshop)
-  - [WebUI & PWA Self-Hosting (ZH)](/user-guide/webui-pwa)
-  - [Architecture & Developers (ZH)](/developers)
+![Welcome screen with the language selector, AI setup and study tasks](/img/guide/start-welcome-setup-en.webp)
+
+## Open a document
+
+Drag a PDF into **Library** or use the file picker. Open the file, find a passage you want to understand and select the text. Choose a highlight color or add a note. For a scan without selectable text, use OCR or select a region of the page.
+
+![Study Desktop with Chat and Flashcards open side by side](/img/guide/study-desktop-hero-en.webp)
+
+On Study Desktop, open **All Apps** from the Dock or the magnifying glass in the status bar. You can also press `⌘K` on macOS or `Ctrl+K` on Windows and Linux. Search for a file, app or conversation. Use the top bar to switch layouts.
+
+- **Split Read** puts your source beside a mind map.
+- **Read & Note** puts Notes beside Chat.
+- **Practice** pairs exercises or flashcards with a review of your mistakes.
+- **Freeform** lets you place windows yourself.
+
+For a webpage, choose **All Apps → Browser** and select **Enable Study Browser** if prompted. WebUI needs a managed remote browser for this feature. On a phone, open the drawer to switch between conversations and apps.
+
+## Connect a model for AI features
+
+If you already connected a model on the welcome screen, skip ahead. Otherwise open **Settings → Model Service**, or choose **Configure AI Model** in Chat. On a narrow screen you may see only a key icon. DeepStudent includes 15 preset providers. Each provider sets its own account requirements and fees.
+
+| What you have | How to connect |
+|---|---|
+| A provider API key | Under **Connect an AI Service**, select **Paste Key**. Check the provider, choose it if prompted, then select **Connect & Set Up**. |
+| Settings from CC Switch, Magpie, OpenCode, Claude Code or Codex | Choose **Import Tools**. On desktop, scan this computer or select a configuration file. WebUI accepts text configurations. On Android, paste configuration text or a `ccswitch://` link. Verify the service address before importing. |
+| A ChatGPT account with Codex access | Select **Codex** and follow the sign-in prompt. |
+| A local model server | Choose **Add Provider**, select Ollama or a compatible adapter and enter the server address. Choose **No API key required** only when the server permits it. |
+
+![Model Service settings showing provider selection and connection options](/img/guide/models-providers-en.webp)
+
+Check **Settings → Model Assignment** to see which model handles chat, OCR, speech recognition and embeddings. A local chat model does not change the other assignments. You can search indexed text by keyword without an embedding model.
+
+## Ask a question and check the answer
+
+1. In the PDF reader, select the passage and choose **Add to chat**. Check that the excerpt and page number appear in the message box. For a full paper, use **+** in Chat to attach the document from **Library**. On a wide screen, open the attachment preview and choose **Read alongside chat** to adjust the layout.
+2. Ask *“What assumption does the author make in the first example? Cite the page and quote the relevant sentence.”*
+3. Open the citation and check the passage. If the answer misses a detail, select a narrower passage or use **Ask about a region** on the figure.
+4. Ask *“Make three question-and-answer cards from this passage. Include the source.”* Click a card to flip it, check the answer and review the save status. If needed, open **More card actions → Add to card library**. Open **Flashcards → Library** to find the cards. Use **Add to review** for cards you want to schedule.
+
+**v0.20.27 development preview.** In the PDF reader, use **Show matching passages** to compare search hits. In conversation history, choose **Content** and select a matching message to return to it. Desktop setup shows model options first. On Android, study tasks appear first.
+
+## Know what you share
+
+The desktop app stores study data on your device by default and checks for updates at startup. With self-hosted WebUI, the server holds your library and model credentials. Keep the server’s sign-in URL private. Its token can be reused while valid.
+
+Model requests can include attached text, images and document excerpts. OCR, embeddings, web search, external tools and cloud sync can contact separate services. **Check speech recognition before importing audio.** A short recording without subtitles can start transcription automatically. A remote service may receive the recording and charge for processing. [Check which files qualify](/en/user-guide/pdf-notes-media-study-loop).
+
+On supported macOS and Windows builds, **+ → Computer use** can share a selected window with a model. Hide sensitive details first. The provider receives screenshots and accessible control text. Choose **Share view only** to start and **Stop sharing** when you finish. Closing the panel leaves sharing active. See the [window-sharing walkthrough](/en/user-guide/quickstart) for permissions and takeover controls.
+
+Before switching devices, open **Settings → Data & Sync → Backup → Export Backup**. Leave **Use tiered backup** off, include all data and attachments, and set a backup password. Check that the result supports a full restore and keep it off the device. The v0.20.26 scheduled ZIP is unencrypted and cannot restore a device. See [Backups and sync](/en/user-guide/sync-backup-mobile-webui).
+
+## Where to go next
+
+- [Three short workflows for exams, reading and recovery](/en/user-guide/quickstart)
+- [Chat, study spaces and memory](/en/user-guide/chat-and-memory-v2)
+- [PDFs, notes, mind maps, web research and lectures](/en/user-guide/pdf-notes-media-study-loop)
+- [Flashcards, exam practice and Anki](/en/user-guide/flashcards-exams-fsrs)
+- [Study packs, plugins and Safe Mode](/en/user-guide/plugins-v2-and-safe-mode)
+- [Android, WebUI and PWA access](/en/user-guide/sync-backup-mobile-webui)
+
+See the [English guide index](/en/user-guide/) or the [full 21-chapter guide in Simplified Chinese](/user-guide/). Ask a question in [GitHub Discussions](https://github.com/helixnow/deep-student/discussions).

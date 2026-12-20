@@ -1,0 +1,1 @@
+import{f as e}from"./vendor-react-BQh05DPd.js";function s(s){let r=e.useMemo(()=>({requestId:0,disposed:!1}),[s]),t=e.useRef(r);return t.current=r,e.useEffect(()=>(r.disposed=!1,()=>{r.disposed=!0,r.requestId+=1}),[r]),e.useCallback(()=>{let e=++r.requestId;return()=>t.current===r&&!r.disposed&&r.requestId===e},[r])}export{s as u};

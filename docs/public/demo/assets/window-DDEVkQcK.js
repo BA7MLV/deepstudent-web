@@ -1,0 +1,1 @@
+import{v as o}from"./app-main-RbDaZ6G9.js";import"./chat-core-BVhSNd9O.js";async function i(){return!!("u">typeof window&&window.__TAURI_INTERNALS__)&&(await o("quick_assistant_show"),!0)}export{i as o};

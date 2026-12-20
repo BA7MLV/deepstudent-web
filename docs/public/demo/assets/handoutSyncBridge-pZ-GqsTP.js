@@ -1,0 +1,1 @@
+import{gD as e,dx as t}from"./ui-boot-Cj9pRLBM.js";let o="ds:handout-sync-to-mindmap";function n(e){return t(o,e)}function a(t,n=4e3){return new Promise(a=>{let d=!1,r=e=>{d||(d=!0,clearTimeout(s),a(e))},s=setTimeout(()=>r({ok:!1,updated:0,added:0,reason:"timeout"}),n);e(o,{...t,respond:r})})}export{n as a,a as r};

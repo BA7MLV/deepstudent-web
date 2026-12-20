@@ -66,7 +66,7 @@ const { isDark } = useData()
 /* ── 可调参数 ── */
 const SCALE = 0.5 // 离屏分辨率：每 CSS 像素对应的离屏像素数
 const MAX_OFF_W = 960 // 离屏宽度上限，防止大屏上逐像素循环变慢
-const FPS = 30 // 闪烁不需要 60 帧
+const FPS = 15 // 桌面仅低频更新装饰性的星光
 
 /*
  * 星点密度（每 CSS 像素）：深浅共用一套。
@@ -763,7 +763,7 @@ const onThemeChange = () => {
 watch(isDark, onThemeChange)
 
 onMounted(() => {
-  motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+  motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce), (pointer: coarse)')
   reduced.value = motionQuery?.matches === true
   motionQuery?.addEventListener('change', onMotionChange)
 

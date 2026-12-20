@@ -1,66 +1,54 @@
 ---
-description: "A practical, jargon-free handbook for learners using DeepStudent v0.20.22 across Desktop (Windows / macOS / Linux), Android, and self-hosted WebUI / PWA."
+description: "Learn how to read a paper, build a deck and review it on your computer or phone. v0.20.27 is available."
 editLink: false
 ---
 
 # DeepStudent User Guide (English)
 
-> A practical, jargon-free handbook for learners using **DeepStudent v0.20.22** across Desktop (Windows / macOS / Linux), Android, and self-hosted WebUI / PWA.
+> Learn how to read a paper, build a deck and review it on your computer or phone. **v0.20.27** is available. This guide compares it with v0.20.26. Some screenshots show earlier builds. Steps marked **development preview** were recorded before release. See [what’s new in 0.20.27](/en/user-guide/changes-0-20-27).
 >
-> Looking for the full 21-chapter Chinese edition? See the [Chinese User Guide (`docs/user-guide/README.md`)](/user-guide/).
-
----
+> For the complete 21-chapter reference in Simplified Chinese, see the [Chinese User Guide](/user-guide/).
 
 ## Start Here in 3 Minutes
 
-If you just opened DeepStudent for the first time, jump straight into **[01 · Quickstart & Three-Minute Workflows](/en/user-guide/quickstart)**:
+Choose a task to try with your own material.
 
-- **[First-Run 3-Step Setup](/en/user-guide/quickstart#first-run-in-3-steps)** — connect an AI provider, import your first file, and send your first grounded question.
-- **[3-Minute Exam Cram Sprint](/en/user-guide/quickstart#quick-scenario-1-3-minute-exam-cram-sprint)** — turn past exams and notes into a timed daily countdown queue before test day.
-- **[3-Minute 40-Page Paper Deep Read](/en/user-guide/quickstart#quick-scenario-2-3-minute-40-page-paper-deep-read)** — get a paper overview, 5-color highlights, side-by-side citations, and an annotated PDF export.
-- **[1-Minute Safe Mode Self-Rescue](/en/user-guide/quickstart#quick-scenario-3-1-minute-safe-mode-self-rescue)** — recover immediately if a community plugin crashes the app or corrupts plugin settings, without losing a single note or card.
-
----
+- [Open your first document](/en/user-guide/quickstart#first-run-in-3-steps) and [connect a model](/en/user-guide/quickstart#choose-a-connection-method) when you want to ask a question.
+- [Prepare for an exam](/en/user-guide/quickstart#quick-scenario-1-3-minute-exam-cram-sprint) with a target date and a daily review budget.
+- [Read a paper](/en/user-guide/quickstart#quick-scenario-2-3-minute-40-page-paper-deep-read) and keep the source page attached to your notes.
+- [Recover from a plugin issue](/en/user-guide/quickstart#quick-scenario-3-1-minute-safe-mode-self-rescue) by pausing community plugins and inspecting recent changes.
 
 ## Guide Directory
 
-| Guide | What You Will Learn |
+| Guide | What you can do |
 |---|---|
-| **[01 · Quickstart & Three-Minute Workflows](/en/user-guide/quickstart)** | Zero-jargon 3-step welcome flow, External Tool Import (CC Switch / Magpie / OpenCode / Claude Code / Codex & `ccswitch://` links), inline missing-API-key banner, Study Desktop basics, keyboard shortcuts, and all three 3-minute scenario quickstarts |
-| **[02 · AI Chat, Study Spaces & Memory v2](/en/user-guide/chat-and-memory-v2)** | Grounded chat, T3 unified model/CLI/reasoning/permission selector, Local Coding CLI collaboration (Desktop), in-place continuation, Study Spaces, Long-Term Memory Kernel, Interaction Hard Rules, per-message Memory Attribution pills, 10-version rollback, and Dialectic Reflection |
-| **[03 · PDF Reading, Notes, Lectures & Translation](/en/user-guide/pdf-notes-media-study-loop)** | 5-color PDF highlights, rotated & encrypted annotated PDF export, 460px split-pane PDF-to-Notes jump-back, smart shared-prefix tab disambiguation, Media Studio Companion Q&A with clickable `mm:ss` timestamps, and Translation tone/version rollback |
-| **[04 · Flashcards, FSRS-6, Exam Sprint & Question Sets](/en/user-guide/flashcards-exams-fsrs)** | FSRS-6 local-midnight scheduling in the dedicated **Settings** tab, Unified Daily Sprint, 5,000-card library session memory, `⌘/Ctrl+K` deep jump into cards & notes, modern `anki21b` `.apkg` WebUI media parity, streamlined template editor, AnkiConnect v6, and Question Sets with draft-first confirmation |
-| **[05 · Plugins v2, Study Packs & Safe Mode Rescue](/en/user-guide/plugins-v2-and-safe-mode)** | Zero-code `.dspack` Study Packs, AI Plugin Workshop & **Refine with AI**, plain-English permissions, Safe Mode self-rescue, corrupted `user.profile.json` recovery, and automatic MCP pause |
-| **[06 · Backups, Cloud Sync, Mobile & WebUI / PWA](/en/user-guide/sync-backup-mobile-webui)** | Tiered local backups with automatic `pre_restore` safety snapshots, redacted diagnostic bundle ZIP export, WebDAV & S3 end-to-end encrypted sync, credential masking, weak-network lock recovery, full-screenshot QR pairing + 3-way fallback, 360px mobile dock ergonomics, and self-hosted WebUI / PWA |
+| [01 · Quickstart](/en/user-guide/quickstart) | Set up the app, choose a model or import a configuration, use the four desktop layouts and share a window with permission. |
+| [02 · Chat and memory](/en/user-guide/chat-and-memory-v2) | Find a past message, organize courses in Study Spaces and choose the preferences that guide new conversations. |
+| [03 · Reading and notes](/en/user-guide/pdf-notes-media-study-loop) | Annotate a PDF, build a mind map, capture a webpage, study a lecture with subtitles or translate a passage. |
+| [04 · Flashcards and questions](/en/user-guide/flashcards-exams-fsrs) | Check generated cards and questions, schedule reviews, organize decks and exchange cards with Anki. |
+| [05 · Plugins and Safe Mode](/en/user-guide/plugins-v2-and-safe-mode) | Import a study pack, create a tool in Plugin Workshop, check permissions and recover from startup problems. |
+| [06 · Backups, sync and mobile](/en/user-guide/sync-backup-mobile-webui) | Choose a backup you can restore, sync changes, resolve conflicts and access your library through Android or WebUI. |
 
-### Deep-Dive Reference
+For exam passages shared by several questions, see [Question Import and Shared Materials](https://github.com/helixnow/deep-student/blob/main/docs/user-guide/question-authoring-v2-en.md).
 
-- **[Question Import and Shared Materials (v2)](https://github.com/helixnow/deep-student/blob/main/docs/user-guide/question-authoring-v2-en.md)** — detailed reference on multi-page exam parsing, shared passages, group management, conversation drafts, and lossless Question Set JSON/ZIP export.
+## Choose where to study
 
----
+| Platform | Workspace | Cloud sync options |
+|---|---|---|
+| Desktop app for Windows, macOS or Linux | Windowed Study Desktop or classic sidebar | WebDAV, S3, experimental FTP |
+| Self-hosted WebUI or PWA on a wide screen | Windowed Study Desktop with the library stored on your server | WebDAV, S3, experimental FTP |
+| Self-hosted WebUI or PWA on a phone | Mobile layout connected to the same server | WebDAV, S3 |
+| Android app | Mobile layout with a local library | WebDAV |
 
-## Platform Overview at a Glance
+The desktop app includes a built-in browser. WebUI can use a managed remote browser when one is configured. For native Android sync, choose WebDAV. A phone browser connected to your WebUI server reads the server’s library directly.
 
-| Surface | Windowed Study Desktop | Cloud Sync Protocols | Best For |
-|---|---|---|---|
-| **Desktop App** (Windows / macOS / Linux) | Default (classic single-pane layout optional in Settings) | WebDAV, S3, experimental FTP | Deep multi-window reading, PDF export, Plugin Workshop, AnkiConnect |
-| **Desktop WebUI / PWA** (wide browser window) | Default (same windowed Study Desktop) | WebDAV, S3, experimental FTP | Accessing your self-hosted study library from any computer |
-| **Mobile WebUI / PWA** (phone / narrow viewport) | Touch-optimized mobile shell | WebDAV, S3 | Reviewing flashcards, reading notes, and chatting from a phone browser |
-| **Android Native App** | Touch-optimized mobile shell | WebDAV | Offline-first phone & tablet review with native share-sheet capture |
+**Before changing devices**, [export a full backup with a password and all attachments](/en/user-guide/sync-backup-mobile-webui). In v0.20.26, scheduled backups produce an unencrypted portable ZIP that cannot restore a device. Keep the full backup separately.
 
----
+**Before importing a recording**, check your [speech recognition settings](/en/user-guide/pdf-notes-media-study-loop). Short audio files can start transcription automatically. A remote provider may receive the audio and charge for processing.
 
-## Conventions Used in This Guide
+In this guide, `⌘/Ctrl+K` means `⌘K` on Mac and `Ctrl+K` on Windows or Linux. When a screenshot differs from your app, check your version and platform first.
 
-- **Exact UI labels**: Button, tab, and menu labels match DeepStudent's `en-US` interface verbatim (for example, **Open AI Settings**, **Long-Term Memory Kernel**, **Export annotated PDF**, **Restart in Safe Mode**).
-- **Cross-platform shortcuts**: When a shortcut is written `⌘/Ctrl+K`, press `⌘K` on macOS and `Ctrl+K` on Windows or Linux. Study Desktop window-tiling shortcuts use `⌘⌥` on macOS and `Ctrl+Alt` on Windows/Linux.
-- **No engineering jargon required**: Primary walkthroughs focus on what you want to accomplish in plain language. Optional technical details are tucked into collapsible notes when helpful.
-
----
-
-## Feedback & Community
-
-Spotted an outdated label or want a workflow added to the English guide? Open an issue on [GitHub Issues](https://github.com/helixnow/deep-student/issues).
+[Download a release](https://github.com/helixnow/deep-student/releases/latest) · [Report an issue with the guide](https://github.com/helixnow/deep-student/issues)
 
 ---
 

@@ -19,6 +19,12 @@ const SIZES = {
 }
 export const shotSize = (name) => SIZES[name] || { width: 592, height: 416 }
 
+/** 指南清单中各设备的原图尺寸，中英文与深浅主题共用。 */
+export const guideShotSizes = {
+  desktop: { width: 1440, height: 900 },
+  mobile: { width: 780, height: 1688 }
+}
+
 /** 轮播切到别的场景前先把截图拉进缓存，切过去时不用等网络；只取当前主题与语言那一套 */
 export const warmFeatureShots = (names, dark, locale) => {
   for (const name of names) {

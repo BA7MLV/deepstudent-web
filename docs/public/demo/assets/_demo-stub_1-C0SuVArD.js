@@ -1,0 +1,1 @@
+import{f as e}from"./vendor-react-BQh05DPd.js";import{wg as t}from"./chat-core-BVhSNd9O.js";let r=({workbenchActive:r})=>(e.useLayoutEffect(()=>(t.setEnabled(!!r),()=>t.setEnabled(!1)),[r]),null);export{r as AgentBridge};

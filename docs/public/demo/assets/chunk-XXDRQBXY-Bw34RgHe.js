@@ -1,0 +1,1 @@
+import{a as e}from"./vendor-mermaid-BG0R6r7o.js";import{bD as o}from"./vendor-d3-DkJ09cms.js";var r=e((e,r)=>{let t;return"sandbox"===r&&(t=o("#i"+e)),("sandbox"===r?o(t.nodes()[0].contentDocument.body):o("body")).select(`[id="${e}"]`)},"getDiagramElement");export{r as g};
