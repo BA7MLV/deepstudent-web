@@ -1,3 +1,4 @@
+import { landingRoutes, languageFor, translationsFor } from './theme/i18n/routes.js'
 import messages from './theme/i18n/messages/index.js'
 
 export const SITE_ORIGIN = 'https://deepstudent.cn'
@@ -15,13 +16,6 @@ const DEFAULT_DESCRIPTION = {
   'en-US':
     'DeepStudent is an open-source, local-first AI learning workbench whose study agent works in notes, mind maps, exam sets and flashcards.'
 }
-const LANDING_PATHS = new Set(['index.md', 'en/index.md'])
-const TRANSLATED_PAIRS = [
-  { zh: 'index.md', en: 'en/index.md' },
-  { zh: 'start.md', en: 'en/start.md' },
-  { zh: 'user-guide/index.md', en: 'en/user-guide/index.md' },
-  { zh: 'user-guide/changes-0-20-27.md', en: 'en/user-guide/changes-0-20-27.md' }
-]
 const GUIDE_INDEX = 'user-guide/index.md'
 const EN_GUIDE_INDEX = 'en/user-guide/index.md'
 
@@ -124,7 +118,7 @@ function createGraph(pageData, { pageUrl, pageTitle, description, locale, isLand
       '@id': websiteId,
       name: SITE_NAME,
       url: SITE_URL,
-      inLanguage: ['zh-CN', 'en-US'],
+      inLanguage: Object.keys(landingRoutes),
       publisher: { '@id': organizationId }
     },
     {
@@ -194,21 +188,20 @@ export function applyPageSeo(pageData) {
   }
   if (!pageData.relativePath?.endsWith('.md')) return pageData
 
-  const locale = pageData.relativePath.startsWith('en/') ? 'en-US' : 'zh-CN'
-  const isLanding = LANDING_PATHS.has(pageData.relativePath)
+  const path = '/' + pageData.relativePath
+  const locale = languageFor(path)
+  const group = translationsFor(path)
+  const isLanding = group === landingRoutes
   const pageUrl = getPageUrl(pageData.relativePath)
   const pageTitle = getPageTitle(pageData)
   const description = pageData.frontmatter.description || pageData.description ||
-    DEFAULT_DESCRIPTION[locale]
+    DEFAULT_DESCRIPTION[locale] || messages[locale].home.hero.lede.join('')
   pageData.description = description
-  const translatedPair = TRANSLATED_PAIRS.find(
-    (pair) => pair.zh === pageData.relativePath || pair.en === pageData.relativePath
-  )
-  const alternates = translatedPair ? [
-    ['link', { rel: 'alternate', hreflang: 'zh-CN', href: getPageUrl(translatedPair.zh) }],
-    ['link', { rel: 'alternate', hreflang: 'en-US', href: getPageUrl(translatedPair.en) }],
-    ['link', { rel: 'alternate', hreflang: 'x-default', href: getPageUrl(translatedPair.zh) }],
-    ['meta', { property: 'og:locale:alternate', content: locale === 'en-US' ? 'zh_CN' : 'en_US' }]
+  const alternates = group ? [
+    ...Object.entries({ ...group, 'x-default': group['zh-CN'] }).map(([hreflang, route]) =>
+      ['link', { rel: 'alternate', hreflang, href: new URL(route, SITE_URL).href }]),
+    ...Object.keys(group).filter(lang => lang !== locale).map(lang =>
+      ['meta', { property: 'og:locale:alternate', content: lang.replace('-', '_') }])
   ] : []
 
   pageData.frontmatter.head = [

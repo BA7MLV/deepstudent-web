@@ -1,3 +1,5 @@
+import jaJP from './ja-JP.js'
+import zhTW from './zh-TW.js'
 import zhCN from './zh-CN.js'
 import enUS from './en-US.js'
 
@@ -15,9 +17,11 @@ export const FALLBACK_LOCALE = 'zh-CN'
  * VitePress 会把每个 locale 的 `lang` 写到 useData().lang（也就是 <html lang>），
  * 直接拿它查表即可，不需要再去解析路径前缀，也不会出现 '/energy/' 误匹配 '/en/' 这类问题。
  *
- * 新增语言：config.js 的 locales 里加一项（带 lang），再在下面补一份消息表。
+ * 新增语言：routes.js 的 siteLocales 里加一项（带 lang），再在下面补一份消息表。
  */
 export default {
   'zh-CN': zhCN,
-  'en-US': enUS
+  'en-US': enUS,
+  'ja-JP': jaJP,
+  'zh-TW': zhTW
 }

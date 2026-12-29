@@ -1,0 +1,473 @@
+/*
+ * 实体键的材质：DownloadButton.vue（下载页）与 HomeDownload.vue（首页首屏 / 收尾那颗
+ * 「下载 macOS 版」）共用这一份。值只写一次 —— 改一个数，两处一起变。
+ *
+ * 放在全局样式（index.js 里在 custom.css 之后引入）而不是某个组件的 scoped 里，
+ * 是因为两个组件的 DOM 都要吃到同一套五层材质；而「文档页里的那颗」还得压过
+ * 主题的 `.vp-doc a` / `.dark .vp-doc a`（文件末尾那一小段专门处理这件事）。
+ *
+ * 组件只留自己的「形」：下载页是整颗方键，首页是分成两段（下载 + 清单开关）的胶囊。
+ *
+ * 五层材质：
+ *   1. 面：180deg 渐变，顶比底亮 6–8%；
+ *   2. 边：1px 实线，比面的底再深一档；
+ *   3. 顶部高光、4. 底部暗线：都走 box-shadow 的 inset，不做伪元素蒙层 ——
+ *      inset 跟着内圆角（外圆角减边框）走，按下、悬停、圆角变大时拐角始终对齐；
+ *      静止态与按下态留同样多的 inset 层（空层写 `inset 0 0 0 transparent` 补齐），
+ *      影子才在同一层级之间补间，而不是直接跳。
+ *   5. 落地影：贴地的接触影 + 一道薄的浮起影。
+ *
+ * 所有长度都按 `u = 字号 / 14` 走：md 是 14px 字（u = 1px），lg 是 16px 字（u ≈ 1.143px）——
+ * 键面、边框、图标、按下那 1px 位移，以及每层影子的偏移、模糊、扩散都跟着字号缩放，
+ * 不会出现「字大了、高光还是 1px」的错位。
+ *
+ * 深色主题是同一套层换成深灰面（原来的实心键在深色下是近白药丸，跟这套中性灰打架）。
+ */
+
+.dlk {
+  /* 按下那 1px 的位移，也是所有顶 / 底内阴影的厚度 */
+  --dlk-u: 1px;
+
+  /* 光学尺寸：来自 md / lg 的 u 倍率 */
+  --dlk-face-top: #ffffff;
+  --dlk-face-bottom: #f4f5f7;
+  --dlk-edge: rgba(15, 23, 42, 0.14);
+  --dlk-label: #303743;
+  --dlk-label-shadow: none;
+
+  --dlk-hi: rgba(255, 255, 255, 0.9);
+  --dlk-lo: rgba(0, 0, 0, 0.06);
+  --dlk-press: rgba(0, 0, 0, 0.13);
+  --dlk-contact: rgba(15, 23, 42, 0.05);
+  --dlk-lift: rgba(15, 23, 42, 0.09);
+
+  /* 悬停时的那一档：面整体提亮一档（两端各给一个更亮的色，避免用 filter ——
+   * filter 会把整棵子树一起提亮，展开着的版本清单会被连带点亮） */
+  --dlk-face-top-hover: var(--dlk-face-top);
+  --dlk-face-bottom-hover: var(--dlk-face-bottom);
+
+  /* ── 几何：全部是 u 的倍数 ── */
+  --dlk-height: calc(40 * var(--dlk-u));
+  --dlk-padx: calc(18 * var(--dlk-u));
+  --dlk-gap: calc(8 * var(--dlk-u));
+  --dlk-radius: calc(10 * var(--dlk-u));
+  --dlk-border: calc(1 * var(--dlk-u));
+  --dlk-icon: calc(16 * var(--dlk-u));
+  --dlk-underline: calc(1 * var(--dlk-u));
+  --dlk-underline-offset: calc(3 * var(--dlk-u));
+
+  /*
+   * 接触影 + 浮起影。悬停只抬浮起影，接触影不动 —— 键还贴着纸面，
+   * 只是离纸远了一点；两道光一起变会读成「整体放大」。
+   */
+  --dlk-shadow-rest:
+    inset 0 calc(1 * var(--dlk-u)) 0 var(--dlk-hi),
+    inset 0 calc(-1 * var(--dlk-u)) 0 var(--dlk-lo),
+    0 calc(1 * var(--dlk-u)) calc(2 * var(--dlk-u)) var(--dlk-contact),
+    0 calc(4 * var(--dlk-u)) calc(10 * var(--dlk-u)) calc(-3 * var(--dlk-u)) var(--dlk-lift);
+  --dlk-shadow-hover:
+    inset 0 calc(1 * var(--dlk-u)) 0 var(--dlk-hi),
+    inset 0 calc(-1 * var(--dlk-u)) 0 var(--dlk-lo),
+    0 calc(1 * var(--dlk-u)) calc(2 * var(--dlk-u)) var(--dlk-contact),
+    0 calc(8 * var(--dlk-u)) calc(16 * var(--dlk-u)) calc(-5 * var(--dlk-u)) var(--dlk-lift);
+
+  /*
+   * 按下：外影塌成 1u 贴纸的一圈；顶部高光换成内阴影；
+   * 第二层 inset 在按下时改当「键底下的白边」—— 浅色键压在纸上才立得住。
+   * 静止态是「高光 + 暗线」两层，按下态是「内阴影 + 白边 / 透明」两层，
+   * 两边层数相同，影子才能从一层补间到另一层。
+   */
+  --dlk-shadow-press:
+    inset 0 calc(1 * var(--dlk-u)) calc(2 * var(--dlk-u)) var(--dlk-press),
+    0 calc(1 * var(--dlk-u)) 0 var(--dlk-press-key, rgba(255, 255, 255, 0.9)),
+    0 calc(1 * var(--dlk-u)) calc(1 * var(--dlk-u)) var(--dlk-contact);
+
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dlk-gap);
+  box-sizing: border-box;
+  height: var(--dlk-height);
+  max-height: var(--dlk-height);
+  margin: 0;
+  padding: 0 var(--dlk-padx);
+  /* 外圆角就是设计值；内圆角由边框自己收进去，inset 影子跟着走 */
+  border: var(--dlk-border) solid var(--dlk-edge);
+  border-radius: var(--dlk-radius);
+  background-image: linear-gradient(180deg, var(--dlk-face-top), var(--dlk-face-bottom));
+  box-shadow: var(--dlk-shadow-rest);
+  color: var(--dlk-label);
+  font-family: inherit;
+  font-size: calc(14 * var(--dlk-u));
+  font-weight: 600;
+  line-height: calc(20 * var(--dlk-u));
+  text-decoration: none;
+  text-shadow: var(--dlk-label-shadow);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 120ms ease,
+    box-shadow 140ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+/* 有面的键悬停时面提亮一档；慢一点的过渡也在这里（颜色比影子多给 20ms） */
+.dlk--primary,
+.dlk--secondary,
+.dlk--tertiary {
+  transition:
+    transform 120ms ease,
+    box-shadow 140ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+/* ── 尺寸 ── */
+
+.dlk--md {
+  --dlk-u: 1px;
+}
+
+.dlk--lg {
+  /* 16 / 14：键的所有几何跟着字号放大，40 * u ≈ 45.7px，10 * u ≈ 11.4px */
+  --dlk-u: 1.1428571429px;
+}
+
+/* ── 变体：同一组层，只换数值 ── */
+
+/* 1. 近黑槽面：最重的一档，白字，字下压一道 1u 的暗线 */
+.dlk--primary {
+  --dlk-face-top: #404859;
+  --dlk-face-bottom: #273042;
+  --dlk-edge: #12161f;
+  --dlk-label: #ffffff;
+  --dlk-label-shadow: 0 calc(-1 * var(--dlk-u)) 0 rgba(0, 0, 0, 0.28);
+  --dlk-hi: rgba(255, 255, 255, 0.18);
+  --dlk-lo: rgba(0, 0, 0, 0.22);
+  --dlk-press: rgba(0, 0, 0, 0.4);
+  --dlk-press-key: transparent;
+  --dlk-contact: rgba(15, 23, 42, 0.18);
+  --dlk-lift: rgba(15, 23, 42, 0.28);
+  --dlk-face-top-hover: #4a5366;
+  --dlk-face-bottom-hover: #2f394d;
+}
+
+/* 2. 抬起的白键 */
+.dlk--secondary {
+  --dlk-face-top: #ffffff;
+  --dlk-face-bottom: #f4f5f7;
+  --dlk-edge: rgba(15, 23, 42, 0.14);
+  --dlk-label: #303743;
+  --dlk-hi: rgba(255, 255, 255, 1);
+  --dlk-lo: rgba(0, 0, 0, 0.06);
+  --dlk-press: rgba(0, 0, 0, 0.13);
+  --dlk-contact: rgba(15, 23, 42, 0.05);
+  --dlk-lift: rgba(15, 23, 42, 0.09);
+  --dlk-face-top-hover: #ffffff;
+  --dlk-face-bottom-hover: #f7f8f9;
+}
+
+/* 3. 软灰键：比白键低一档，压在浅灰底上也不抢 */
+.dlk--tertiary {
+  --dlk-face-top: #f3f4f6;
+  --dlk-face-bottom: #e7e9ec;
+  --dlk-edge: rgba(15, 23, 42, 0.1);
+  --dlk-label: #303743;
+  --dlk-hi: rgba(255, 255, 255, 0.85);
+  --dlk-lo: rgba(0, 0, 0, 0.06);
+  --dlk-press: rgba(0, 0, 0, 0.12);
+  --dlk-contact: rgba(15, 23, 42, 0.05);
+  --dlk-lift: rgba(15, 23, 42, 0.09);
+  --dlk-face-top-hover: #f6f7f9;
+  --dlk-face-bottom-hover: #ebedf0;
+}
+
+/*
+ * 4. 幽灵键：平时没有面，只有一圈淡淡的分隔；
+ * 悬停浮起一层很浅的灰，按下时凹成一口槽（内阴影从顶上压下来）。
+ */
+.dlk--ghost {
+  --dlk-face-top: transparent;
+  --dlk-face-bottom: transparent;
+  --dlk-edge: rgba(15, 23, 42, 0.1);
+  --dlk-label: #4b5262;
+  --dlk-hover-top: rgba(15, 23, 42, 0.04);
+  --dlk-hover-bottom: rgba(15, 23, 42, 0.04);
+  --dlk-hi: transparent;
+  --dlk-lo: transparent;
+  --dlk-contact: transparent;
+  --dlk-lift: rgba(15, 23, 42, 0.03);
+}
+
+/* 5. 文字键：没有面、没有边，只有一条细下划线和一枚会挪的箭头 */
+.dlk--text {
+  --dlk-label: #4b5262;
+  --dlk-face-top: transparent;
+  --dlk-face-bottom: transparent;
+  --dlk-edge: transparent;
+  --dlk-hi: transparent;
+  --dlk-lo: transparent;
+  --dlk-contact: transparent;
+  --dlk-lift: transparent;
+  --dlk-press: transparent;
+  --dlk-press-key: transparent;
+
+  height: auto;
+  max-height: none;
+  padding: 0;
+  border-color: transparent;
+  border-radius: calc(4 * var(--dlk-u));
+  background-image: none;
+  box-shadow: none;
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--dlk-underline);
+  text-underline-offset: var(--dlk-underline-offset);
+  text-decoration-color: rgba(15, 23, 42, 0.28);
+}
+
+/* 深色主题：同一组层换一套中性灰，按下照样是「压进去」而不是「发光」 */
+.dark .dlk--primary {
+  --dlk-face-top: #f2f3f5;
+  --dlk-face-bottom: #dfe1e5;
+  --dlk-edge: rgba(255, 255, 255, 0.14);
+  --dlk-label: #1b2028;
+  --dlk-label-shadow: none;
+  --dlk-hi: rgba(255, 255, 255, 0.9);
+  --dlk-lo: rgba(0, 0, 0, 0.08);
+  --dlk-press: rgba(0, 0, 0, 0.16);
+  --dlk-contact: rgba(0, 0, 0, 0.4);
+  --dlk-lift: rgba(0, 0, 0, 0.42);
+  --dlk-face-top-hover: #f8f9fa;
+  --dlk-face-bottom-hover: #e7e9ec;
+}
+
+.dark .dlk--secondary {
+  --dlk-face-top: #33343a;
+  --dlk-face-bottom: #292a30;
+  --dlk-edge: rgba(255, 255, 255, 0.1);
+  --dlk-label: #f2f3f5;
+  --dlk-hi: rgba(255, 255, 255, 0.1);
+  --dlk-lo: rgba(0, 0, 0, 0.32);
+  --dlk-press: rgba(0, 0, 0, 0.5);
+  --dlk-press-key: rgba(255, 255, 255, 0.05);
+  --dlk-contact: rgba(0, 0, 0, 0.42);
+  --dlk-lift: rgba(0, 0, 0, 0.38);
+  --dlk-face-top-hover: #3b3c43;
+  --dlk-face-bottom-hover: #303139;
+}
+
+.dark .dlk--tertiary {
+  --dlk-face-top: #2a2b31;
+  --dlk-face-bottom: #212227;
+  --dlk-edge: rgba(255, 255, 255, 0.07);
+  --dlk-label: #e6e7eb;
+  --dlk-hi: rgba(255, 255, 255, 0.08);
+  --dlk-lo: rgba(0, 0, 0, 0.3);
+  --dlk-press: rgba(0, 0, 0, 0.46);
+  --dlk-press-key: rgba(255, 255, 255, 0.04);
+  --dlk-contact: rgba(0, 0, 0, 0.36);
+  --dlk-lift: rgba(0, 0, 0, 0.32);
+  --dlk-face-top-hover: #31333a;
+  --dlk-face-bottom-hover: #272a30;
+}
+
+.dark .dlk--ghost {
+  --dlk-edge: rgba(255, 255, 255, 0.12);
+  --dlk-label: #c3c5cc;
+  --dlk-hover-top: rgba(255, 255, 255, 0.06);
+  --dlk-hover-bottom: rgba(255, 255, 255, 0.06);
+  --dlk-lift: rgba(0, 0, 0, 0.4);
+}
+
+.dark .dlk--text {
+  --dlk-label: #c3c5cc;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+}
+
+/* ── 状态 ── */
+
+/* 悬停：面提亮一档，浮起影长到 8u / 16u */
+.dlk.dlk--primary:hover,
+.dlk.dlk--secondary:hover,
+.dlk.dlk--tertiary:hover {
+  background-image: linear-gradient(
+    180deg,
+    var(--dlk-face-top-hover),
+    var(--dlk-face-bottom-hover)
+  );
+  box-shadow: var(--dlk-shadow-hover);
+}
+
+/* 幽灵键悬停：浮一层很浅的灰，边跟着一档 */
+.dlk.dlk--ghost:hover {
+  border-color: rgba(15, 23, 42, 0.14);
+  background-image: linear-gradient(180deg, var(--dlk-hover-top), var(--dlk-hover-bottom));
+  box-shadow:
+    inset 0 0 0 transparent,
+    inset 0 0 0 transparent,
+    0 calc(1 * var(--dlk-u)) calc(2 * var(--dlk-u)) rgba(15, 23, 42, 0.04),
+    0 calc(4 * var(--dlk-u)) calc(10 * var(--dlk-u)) calc(-3 * var(--dlk-u)) rgba(15, 23, 42, 0.06);
+}
+
+.dark .dlk.dlk--ghost:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* 文字键悬停：下划线实起来，箭头往右挪（箭头在 DownloadButton.vue 里） */
+.dlk.dlk--text:hover {
+  color: #1d1d1f;
+  text-decoration-color: currentColor;
+}
+
+.dark .dlk.dlk--text:hover {
+  color: #f5f5f7;
+}
+
+/*
+ * 按下：沉 1u，渐变翻过来（底色在上），外影塌成 1u。
+ * `:not(:disabled)` 只挡原生按钮；链接和 div 没有 disabled，靠 aria-disabled 兜。
+ */
+.dlk:not(.dlk--text):active:not(:disabled):not([aria-disabled='true']) {
+  transform: translateY(var(--dlk-u));
+  background-image: linear-gradient(180deg, var(--dlk-face-bottom), var(--dlk-face-top));
+  box-shadow: var(--dlk-shadow-press);
+}
+
+/* 浅色键按下时面上再压一点灰，白键不会因为翻面而显得发亮 */
+.dlk--secondary:active:not(:disabled):not([aria-disabled='true']),
+.dlk--tertiary:active:not(:disabled):not([aria-disabled='true']) {
+  background-color: rgba(15, 23, 42, 0.02);
+}
+
+.dark .dlk--secondary:active:not(:disabled):not([aria-disabled='true']),
+.dark .dlk--tertiary:active:not(:disabled):not([aria-disabled='true']) {
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+/* 幽灵键按下：凹成一口槽，不再往下沉（它本来就没有面） */
+.dlk.dlk--ghost:active:not(:disabled):not([aria-disabled='true']) {
+  transform: none;
+  border-color: rgba(15, 23, 42, 0.12);
+  background-image: linear-gradient(180deg, rgba(15, 23, 42, 0.05), rgba(15, 23, 42, 0.03));
+  box-shadow:
+    inset 0 calc(1 * var(--dlk-u)) calc(2 * var(--dlk-u)) rgba(0, 0, 0, 0.12),
+    inset 0 0 0 transparent,
+    0 calc(1 * var(--dlk-u)) calc(1 * var(--dlk-u)) rgba(15, 23, 42, 0.04);
+}
+
+.dark .dlk.dlk--ghost:active:not(:disabled):not([aria-disabled='true']) {
+  border-color: rgba(255, 255, 255, 0.1);
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.12));
+  box-shadow:
+    inset 0 calc(1 * var(--dlk-u)) calc(2 * var(--dlk-u)) rgba(0, 0, 0, 0.5),
+    inset 0 0 0 transparent,
+    0 calc(1 * var(--dlk-u)) calc(1 * var(--dlk-u)) rgba(0, 0, 0, 0.3);
+}
+
+.dlk--text:active:not(:disabled):not([aria-disabled='true']) {
+  transform: translateY(var(--dlk-u));
+}
+
+/*
+ * 焦点：跟站点其它链接一样，一圈实心描边，不发光。
+ * `:has(:focus-visible)` 是给「一整颗键由好几段拼成」的情形（首页那颗分段胶囊）：
+ * 焦点落在其中一段上，圈画在整颗键的外沿，而不是某一段。
+ */
+.dlk:focus-visible,
+.dlk:has(:focus-visible) {
+  outline: 2px solid var(--lp-text, currentColor);
+  outline-offset: 2px;
+}
+
+/* 里面那几段自己不再画圈（圈已经由整颗键给了） */
+.dlk:has(:focus-visible) :focus-visible {
+  outline: none;
+}
+
+/*
+ * 下载键是 <a href>：浏览器自带的 focus-visible 那一圈（Chrome 是内侧一条近黑圆角描边）
+ * 会画在键的内沿上，跟键自己的边、顶高光挤在一起，读成一道黑框。
+ * 链接上没有主题的兜底规则，这里直接交给上面那条键自己的圈；
+ * 用 a.dlk 提一档权重，盖住 UA 的 `:focus-visible`。
+ */
+a.dlk:focus-visible {
+  outline: none;
+}
+
+a.dlk:focus-visible,
+a.dlk:has(:focus-visible) {
+  outline: 2px solid var(--lp-text, currentColor);
+  outline-offset: 2px;
+}
+
+/* 禁用：整颗褪成平面，浮起影撤掉（接触线留着，键还在地上），光标也不再是手 */
+.dlk:disabled,
+.dlk[aria-disabled='true'] {
+  opacity: 0.5;
+  box-shadow:
+    inset 0 0 0 transparent,
+    inset 0 0 0 transparent,
+    0 calc(1 * var(--dlk-u)) calc(1 * var(--dlk-u)) var(--dlk-contact);
+  cursor: not-allowed;
+}
+
+.dlk[aria-disabled='true'] {
+  pointer-events: none;
+}
+
+/*
+ * 文档页里的那颗（DownloadButton 在 `.vp-doc` 内）：主题的
+ * `.vp-doc a`（0,1,1）与 `.dark .vp-doc a`（0,2,1）会给链接换色、改字重，
+ * 这里用 (0,2,1) / (0,3,1) 把它们按回去。只改真正会撞的这三样，不重画材质。
+ */
+.vp-doc a.dlk,
+.vp-doc button.dlk,
+.vp-doc a.dlk:hover,
+.vp-doc button.dlk:hover {
+  color: var(--dlk-label);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dark .vp-doc a.dlk,
+.dark .vp-doc button.dlk,
+.dark .vp-doc a.dlk:hover,
+.dark .vp-doc button.dlk:hover {
+  color: var(--dlk-label);
+}
+
+/* 文字键的下划线是它唯一的「面」，得还回来 */
+.vp-doc a.dlk--text,
+.vp-doc button.dlk--text,
+.vp-doc a.dlk--text:hover,
+.vp-doc button.dlk--text:hover {
+  text-decoration-line: underline;
+  text-decoration-color: rgba(15, 23, 42, 0.28);
+}
+
+.vp-doc a.dlk--text:hover,
+.vp-doc button.dlk--text:hover {
+  text-decoration-color: currentColor;
+}
+
+.dark .vp-doc a.dlk--text,
+.dark .vp-doc button.dlk--text {
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+}
+
+.dark .vp-doc a.dlk--text:hover,
+.dark .vp-doc button.dlk--text:hover {
+  color: #f5f5f7;
+  text-decoration-color: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dlk {
+    transition: none;
+  }
+}

@@ -5,6 +5,8 @@ import Layout from './Layout.vue'
 import HomePage from './components/HomePage.vue'
 import GuideDemo from './components/GuideDemo.vue'
 import { scheduleAnalytics } from './lib/analytics.js'
+import { observeTruncation } from './utils/truncation.js'
+import './styles/key.css'
 import './custom.css'
 
 let mediumZoomLoader
@@ -30,6 +32,7 @@ export default {
     const route = useRoute()
     const { isDark, frontmatter } = useData()
     let zoomInstance = null
+    let stopTruncation = () => {}
 
     /**
      * 落地页不显示 VitePress 自带搜索入口（SiteNav 在落地页也不给搜索图标）。
@@ -84,6 +87,8 @@ export default {
     onMounted(() => {
       scheduleAnalytics(import.meta.env.VITE_LA_CONFIG)
       window.addEventListener('ds-docs-zoom-refresh', onZoomRefresh)
+      // 截断文本的悬停提示（.text-truncate）：真的截掉了才补 title
+      stopTruncation = observeTruncation()
       nextTick(() => {
         initZoom()
         updateThemeColor()
@@ -105,6 +110,7 @@ export default {
       if (typeof window !== 'undefined') {
         window.removeEventListener('ds-docs-zoom-refresh', onZoomRefresh)
       }
+      stopTruncation()
       zoomInstance?.detach()
       zoomInstance = null
 

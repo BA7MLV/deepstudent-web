@@ -124,3 +124,18 @@ test('i18n：{占位符} 在各语言里保持一致', () => {
     }
   }
 })
+
+test('四种语言的首页、消息表和语言切换路径一致', async () => {
+  const { landingRoutes, translationsFor, languageFor } =
+    await import('../docs/.vitepress/theme/i18n/routes.js')
+  assert.deepEqual(Object.keys(landingRoutes).sort(), locales.slice().sort())
+  for (const [lang, path] of Object.entries(landingRoutes)) {
+    assert.equal(messages[lang].links.home, path)
+    for (const route of [path, path.slice(0, -1), path + 'index.html']) {
+      assert.equal(languageFor(route), lang)
+      assert.deepEqual(translationsFor(route), landingRoutes)
+    }
+  }
+  assert.deepEqual(translationsFor('/en/start.html'), { 'zh-CN': '/start', 'en-US': '/en/start' })
+  assert.equal(translationsFor('/ja/start'), undefined)
+})

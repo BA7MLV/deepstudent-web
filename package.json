@@ -12,7 +12,8 @@
     "build": "npm run build -w docs",
     "preview": "npm run preview -w docs",
     "test": "node --test",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "gen:word-breaks": "node scripts/gen-word-breaks.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",

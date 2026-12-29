@@ -48,19 +48,20 @@ test('performance percentiles never count missing runs as instantaneous success'
 test('production audit accepts reciprocal clean URLs and detects real output regressions', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'site-audit-fixture-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  await mkdir(join(root, 'en'))
+  for (const dir of ['en', 'ja', 'zh-tw']) await mkdir(join(root, dir))
   const base = 'https://deepstudent.cn'
-  const head = (path) => `<head><link rel="canonical" href="${base}${path}"><link rel="alternate" hreflang="zh-CN" href="${base}/"><link rel="alternate" hreflang="en-US" href="${base}/en/"><link rel="alternate" hreflang="x-default" href="${base}/"><script type="application/ld+json">{"@type":"WebPage"}</script></head>`
+  const head = (path) => `<head><link rel="canonical" href="${base}${path}"><link rel="alternate" hreflang="zh-CN" href="${base}/"><link rel="alternate" hreflang="en-US" href="${base}/en/"><link rel="alternate" hreflang="ja-JP" href="${base}/ja/"><link rel="alternate" hreflang="zh-TW" href="${base}/zh-tw/"><link rel="alternate" hreflang="x-default" href="${base}/"><script type="application/ld+json">{"@type":"WebPage"}</script></head>`
   await Promise.all([
+    ...['ja', 'zh-tw'].map(dir => writeFile(join(root, dir, 'index.html'), head('/' + dir + '/'))),
     writeFile(join(root, 'index.html'), `${head('/')}<body><h1 id="hero">Hello</h1><a href="/en/">English</a><a href="#hero">Top</a></body>`),
     writeFile(join(root, 'en/index.html'), `${head('/en/')}<body><a href="/">中文</a></body>`),
     writeFile(join(root, '404.html'), '<head><meta name="robots" content="noindex, follow"></head>'),
-    writeFile(join(root, 'sitemap.xml'), `<urlset><url><loc>${base}/</loc></url><url><loc>${base}/en/</loc></url></urlset>`),
+    writeFile(join(root, 'sitemap.xml'), `<urlset><url><loc>${base}/</loc></url><url><loc>${base}/en/</loc></url><url><loc>${base}/ja/</loc></url><url><loc>${base}/zh-tw/</loc></url></urlset>`),
     ...['llms.txt', 'llms-full.txt'].map((file) => writeFile(join(root, file), '# Real product content\n')),
   ])
   const valid = await auditSite({ dist: root })
   assert.equal(valid.passed, true, JSON.stringify(valid.errors))
-  assert.equal(valid.counts.indexablePages, 2)
+  assert.equal(valid.counts.indexablePages, 4)
   assert.equal(valid.counts.internalLinks, 3)
   await writeFile(join(root, 'en/index.html'), `${head('/en/')}<body><a href="/en/missing">Invalid translation</a><a href="/#absent">Bad anchor</a></body>`)
   await writeFile(join(root, 'index.md'), '# Home\n<HomePage />\n')
@@ -72,10 +73,11 @@ test('production audit accepts reciprocal clean URLs and detects real output reg
 test('production audit accepts reciprocal hreflang pairs for start and en/start', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'site-audit-start-fixture-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  await mkdir(join(root, 'en'))
+  for (const dir of ['en', 'ja', 'zh-tw']) await mkdir(join(root, dir))
   const base = 'https://deepstudent.cn'
-  const pairHead = (path, zhPath, enPath) => `<head><link rel="canonical" href="${base}${path}"><link rel="alternate" hreflang="zh-CN" href="${base}${zhPath}"><link rel="alternate" hreflang="en-US" href="${base}${enPath}"><link rel="alternate" hreflang="x-default" href="${base}${zhPath}"><script type="application/ld+json">{"@type":"WebPage"}</script></head>`
+  const pairHead = (path, zhPath, enPath) => `<head><link rel="canonical" href="${base}${path}"><link rel="alternate" hreflang="zh-CN" href="${base}${zhPath}"><link rel="alternate" hreflang="en-US" href="${base}${enPath}">${zhPath === '/' ? `<link rel="alternate" hreflang="ja-JP" href="${base}/ja/"><link rel="alternate" hreflang="zh-TW" href="${base}/zh-tw/">` : ''}<link rel="alternate" hreflang="x-default" href="${base}${zhPath}"><script type="application/ld+json">{"@type":"WebPage"}</script></head>`
   await Promise.all([
+    ...['ja', 'zh-tw'].map(dir => writeFile(join(root, dir, 'index.html'), pairHead('/' + dir + '/', '/', '/en/'))),
     writeFile(join(root, 'index.html'), `${pairHead('/', '/', '/en/')}<body><a href="/start">快速上手</a></body>`),
     writeFile(join(root, 'en/index.html'), `${pairHead('/en/', '/', '/en/')}<body><a href="/en/start">Quick start</a></body>`),
     writeFile(join(root, 'start.html'), `${pairHead('/start', '/start', '/en/start')}<body><a href="/en/start">English</a></body>`),
@@ -83,12 +85,12 @@ test('production audit accepts reciprocal hreflang pairs for start and en/start'
     writeFile(join(root, '404.html'), '<head><meta name="robots" content="noindex, follow"></head>'),
     writeFile(
       join(root, 'sitemap.xml'),
-      `<urlset><url><loc>${base}/</loc></url><url><loc>${base}/en/</loc></url><url><loc>${base}/start</loc></url><url><loc>${base}/en/start</loc></url></urlset>`
+      `<urlset><url><loc>${base}/</loc></url><url><loc>${base}/en/</loc></url><url><loc>${base}/ja/</loc></url><url><loc>${base}/zh-tw/</loc></url><url><loc>${base}/start</loc></url><url><loc>${base}/en/start</loc></url></urlset>`
     ),
     ...['llms.txt', 'llms-full.txt'].map((file) => writeFile(join(root, file), '# Real product content\n')),
   ])
   const report = await auditSite({ dist: root })
   assert.equal(report.passed, true, JSON.stringify(report.errors))
-  assert.equal(report.counts.indexablePages, 4)
+  assert.equal(report.counts.indexablePages, 6)
   assert.equal(report.counts.internalLinks, 4)
 })

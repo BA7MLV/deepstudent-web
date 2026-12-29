@@ -91,23 +91,26 @@ html.flow-locked {
   --learn-out: 350ms;
   --learn-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* ── 顶栏（SiteNav）：顶端透明的通栏，滚动后右侧浮出一颗胶囊 ──
-   * 页面在顶端时顶栏整条透明（没有任何底色与分界，内容从它下面穿过），
-   * 一旦内容滚到顶栏下面，右侧那一丛（导航 + 工具 + 语言 + 下载）才浮成一颗胶囊：
-   * 实心底 + 圆角 + 投影；左侧的品牌标只有图形标，始终不给底。
-   * 面板（移动端展开 / 语言下拉）与这颗胶囊共用同一张实心面。
-   * 圆角照 Notion：按钮是圆角矩形，只有右侧那一丛是胶囊。
+  /* ── 顶栏（SiteNav）：品牌 · 居中白胶囊导航 · 工具与下载键 ──
+   * 页面在顶端时整条透明（内容从它下面穿过），滚下去才浮出 --sn-bar-bg 与一条发丝线；
+   * 中间的导航胶囊**始终**是 --sn-capsule-bg 的实心胶囊，不随滚动显隐。
+   * 导航项之间的空隙 / 胶囊内边距也走变量：1080px 以下收窄（见 SiteNav.vue）。
+   * 右侧那颗下载键不再单配色值 —— 它吃的是 theme/styles/key.css 里
+   * 首屏那颗「下载 macOS 版」的同一套实体键材质（.dlk--primary）。
    */
   --sn-bar-bg: #ffffff;
+  --sn-capsule-bg: #ffffff;
   --sn-capsule-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 10px 28px -12px rgba(0, 0, 0, 0.3);
+  --sn-nav-gap: 8px;
+  --sn-nav-pad: 16px;
+  --sn-capsule-hover: rgba(0, 0, 0, 0.06);
   --sn-menu-bg: #ffffff;
   --sn-menu-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.06);
   --sn-border: rgba(0, 0, 0, 0.08);
   --sn-hover: rgba(0, 0, 0, 0.05);
   --sn-text: rgba(0, 0, 0, 0.9);
   --sn-text-muted: #6e6e73;
-  --sn-cta-bg: #1d1d1f;
-  --sn-cta-text: #ffffff;
+
   /* 品牌标：黑白两态，浅色近黑 / 深色纯白 */
   --sn-mark: #1a1a1a;
   --sn-radius-ctl: 6px;
@@ -116,6 +119,14 @@ html.flow-locked {
   /* 通栏 ↔ 胶囊的过渡：一条时间线同时管底、圆角、投影与高度 */
   --sn-capsule-dur: 360ms;
   --sn-capsule-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /*
+   * 落地页顶栏下面的渐进模糊（SiteNav.vue 的 .SNav__veil）：
+   * 模糊带上限 = --vp-nav-height，再往下 --sn-veil-fade 的距离里淡出。
+   * 12px 是「认得出是同一段内容、但已经读不下去」的档；再大整条会糊成一片色块，
+   * 再小则厚标题的边缘仍然清清楚楚，等于没做。
+   */
+  --sn-veil-blur: 12px;
+  --sn-veil-fade: 36px;
 
   /* ── 首页可操作骨架 Demo ── */
   --ds-text: #1d1d1f;
@@ -189,20 +200,21 @@ html.flow-locked {
   --tabs-bar-bg: #2c2c2e;
   --tabs-pill-bg: #636366;
 
-  /* ── 顶栏（SiteNav）：胶囊态的深色版 ──
+  /* ── 顶栏（SiteNav）：深色版 ──
    * 胶囊不用纯黑：Notion 深色顶栏是 #191919，比正文底(#0a0a0c)略亮一档，
-   * 于是浮起来的那颗胶囊能靠明度与页面分开，不必依赖描边。
+   * 于是浮起来的那颗胶囊能靠明度与页面分开，不必依赖描边；滚下去的通栏取同一档。
    */
   --sn-bar-bg: #191919;
+  --sn-capsule-bg: #191919;
   --sn-capsule-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 28px -12px rgba(0, 0, 0, 0.72);
+  --sn-capsule-hover: rgba(255, 255, 255, 0.12);
   --sn-menu-bg: #202020;
   --sn-menu-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.62), 0 2px 6px rgba(0, 0, 0, 0.4);
   --sn-border: rgba(255, 255, 255, 0.12);
   --sn-hover: rgba(255, 255, 255, 0.08);
   --sn-text: rgba(255, 255, 255, 0.92);
   --sn-text-muted: #a1a1a6;
-  --sn-cta-bg: #f5f5f7;
-  --sn-cta-text: #1d1d1f;
+
   /* 品牌标：黑白两态，浅色近黑 / 深色纯白 */
   --sn-mark: #ffffff;
 
@@ -358,53 +370,235 @@ html.home-no-search .VPNavBar .VPNavBarSearch {
  * 6. 文案本地化 —— 与排版无关，见 i18n 目录。
  */
 
+/* ══ 全局排版（中英各自一套）═══════════════════════════════════════════
+ * 口径来自《Apple 官网排版细节鉴赏》（skywt.cn/blog/apple-typography-details）
+ * 与 CSS Text 4 的换行 / 标点控制。全部是**增量**规则：浏览器不认识就忽略，
+ * 不加任何 polyfill，也不改字号、字重、颜色与盒子尺寸。
+ *
+ * 为什么写在全局而不是各组件：`text-wrap` / `text-autospace` / `text-spacing-trim`
+ * 都是**继承属性**，写在文档根上，全站每一页都拿得到；组件只在自己覆盖了
+ * 这些属性（比如 pre-line 的固定断行）时才需要单独说一句。
+ *
+ * 语言开关是 `:lang(zh)`：中文段落才两端对齐、才补中西文空距；英文页
+ * （<html lang="en-US">）一条都不命中，仍是它本来那套规则。
+ *
+ * 逐条对应：
+ *   1. 标题平衡断行      → `text-wrap: balance`（h1–h3 / 卡片标题 / 首屏行）
+ *   2. 段落不留孤字      → `text-wrap: pretty` + U+00A0 粘「数字 + 单位」「破折号 + 名字」
+ *   3. 会变的数字等宽    → `font-variant-numeric: tabular-nums`
+ *   4. 按钮标签不折行    → `white-space: nowrap`（+ flex 行里不参与压缩）
+ *   5. 长文本截断        → `.text-truncate-item` + `.text-truncate`（悬停补 title，见 theme/index.js）
+ *   6. 中文正文两端对齐  → `p.text-prose-cjk:lang(zh)` + 整字行宽
+ *   7. 中西文空距        → `text-autospace: normal`（代码 / 输入 / 等宽除外）
+ *   8. 行首开括号去半角  → `text-spacing-trim: trim-start`（长文缩进用 space-first）
+ *   9. 中文标题按词断行  → `.text-word-breaks:lang(zh)` + BudouX 断点
+ *  10. 避头尾            → 交给浏览器；全站不写 `line-break: anywhere`
+ */
+
+/* 1 · 标题平衡断行 ──────────────────────────────────────────────────────
+ * 把几行标题的字数摊匀，别出现「一行长一行短」、末行只剩一个孤字。
+ * 浏览器只对不超过 6 行的短标题生效，正好是我们的用法（标题都只有一两句）。
+ *
+ * 中文没有词边界，`pretty` 在标题上帮不上忙 —— 断行点由容器宽度决定，
+ * 只能靠 `balance` 让浏览器多试几种断法再挑匀的那一种。
+ */
+:where(h1, h2, h3, .lp-title, .lp-fcard__title, .pair__title, .sheet__title, .ha__name,
+  .lp-col__title, .lp-hero__lede, .lp-hero__lede > span, .lp-cap__btn > span) {
+  text-wrap: balance;
+}
+
+/* 2 · 段落不留孤字 ──────────────────────────────────────────────────────
+ * `pretty` 让最后一行不至于只剩一两个字。不支持的浏览器当作 `wrap`，排版不变。
+ *
+ * 写在这一层而不是逐段挂类：`text-wrap` 是继承属性，正文拿默认档、
+ * 标题另开 `balance`，两处各写一次就够。
+ */
+:where(p, li, dd, figcaption, .lp-lede, .ha__desc, .lp-quote__text, .sheet__item-desc,
+  .lp-cap__answer, .lp-faq__answer) {
+  text-wrap: pretty;
+}
+
+/* 3 · 会变的数字等宽 ────────────────────────────────────────────────────
+ * 计数器、价格、体积、版本号、统计与表头数字：字形宽度固定，数字跳动时
+ * 整行不会左右抖。正文（p / li）不在此列 —— 比例数字在行文里更好读。
+ *
+ * 前提是字体真的有 tnum 特征：系统字体栈（SF / PingFang / Segoe / Noto）都有，
+ * 没有 tnum 的字体上这条属性不产生任何变化，需就近换成带等宽的字体。
+ */
+:where(td, th, time, .dl-row__size, .dl-version, .dl-pick__meta, .dl-tag:not(.dl-tag--pick),
+  .home-download__item-size, .VPLastUpdated, .lp-hero__gh, [data-numeric]) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4 · 按钮标签不折行 ────────────────────────────────────────────────────
+ * 挤成一排的工具栏里，一个标签被压成两行会让整行高度跳一档。
+ * `white-space: nowrap` 之外再给 `flex-shrink: 0`：按钮本身不参与压缩，
+ * 要挤就挤旁边的空隙。
+ *
+ * ⚠️ 只挂「一排里的动作」——导航项、CTA、下载键、胶囊标签这些。
+ * **不能**挂到所有 `<button>` 上：折叠条那种按钮的文字是一整句话
+ * （「下载完 macOS 提示『已损坏』，打不开。」），nowrap 会把它撑出容器。
+ * 需要换行的按钮靠下面那条 `.text-wrap` 显式放开。
+ */
+:where(.SNav__link, .SNav__cta, .SNav__sheet-link, .lp-hero__gh, .dl-row__arch, .dlk,
+  .lp-hero__more, .lp-fcard__link, .lp-desk__link, .home-link, .lp-faq__chev, .dl-tag) {
+  white-space: nowrap;
+}
+
+:where(.lp-hero__actions, .lp-cta__actions, .dl-row__act, .dl-pick__actions, .SNav__actions,
+  .lp-extend__links) > :where(a, button, .dlk, .home-link) {
+  flex-shrink: 0;
+}
+
+/* 文字会换行的按钮：折叠条、正文里的操作键 —— 显式 opt out，别被上面那条波及 */
+:where(.lp-faq__btn, .lp-cap__btn, .dl-copy__btn, .vp-doc button) {
+  white-space: normal;
+  flex-shrink: 1;
+}
+
+/* flex 行里的「一句话」标题：先允许收缩，再允许换行。
+   不收 min-width 的话，flex 项不会小于内容宽度，长句会把按钮撑出容器
+   （折叠条在 390px 下就是被这一条救回来的）。这是 `.text-truncate-item`
+   的「换行版」——同一个原因，不同的处理。 */
+:where(.lp-faq__btn, .lp-cap__btn) > :where(span:first-child) {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* 5 · 长文本截断 ────────────────────────────────────────────────────────
+ * 两个类配套用，缺一不可：
+ *   · `.text-truncate-item`（挂在 flex / grid 项上）—— `min-width: 0` 让它
+ *     肯收缩。默认 `min-width: auto` 的 flex 项不会小于内容宽度，里面的
+ *     文字再 `overflow: hidden` 也没有可截的余地；
+ *   · `.text-truncate`（挂在文字元素上）—— 单行 + 省略号。
+ *
+ * 真的被截断（scrollWidth > clientWidth）时，theme/index.js 在 hover / focus
+ * 时把全文补进 title；没截断就不加，免得每个格子都弹出一模一样的提示。
+ */
+.text-truncate-item {
+  min-width: 0;
+}
+
+.text-truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 6 · 中文正文两端对齐，行宽取整字 ───────────────────────────────────────
+ * 只有中文段落（markdown 插件按「汉字 ≥ 30 且西文不过半」挂的 .text-prose-cjk，
+ * 引用块与短段不挂）。两端对齐时，行末空隙被摊进字间，看上去右边齐整。
+ *
+ * 行宽必须是**整数字宽**：一行里有 26 个字就设 26em。理由是要跨：
+ * 设成 26.3em，最后那个字只占三成，两端对齐会拿这一成去撑每一行，
+ * 字距明显不匀；取整之后，行里除了汉字只剩西文单词与压缩后的标点，
+ * 需要拉伸的量很小。
+ *
+ * `round(down, 100%, 1em)`：容器再宽，也只取「能放下几个整字」的宽度。
+ * 容器查询把窄栏挡在外面 —— 每行不到 15 个字时，两端对齐会撑出难看的沟，
+ * 那种宽度就退回左对齐（正文本来就是这样）。
+ */
+:where(.vp-doc) {
+  container: doc-typography / inline-size;
+}
+
+@container doc-typography (min-width: 26em) {
+  p.text-prose-cjk:lang(zh) {
+    text-align: justify;
+    max-inline-size: 26em;
+  }
+}
+
+/* 取整字宽：`round()` 不支持的浏览器就停在上面那条 26em，排版不坏。
+   既能保证整字，又能保证不超过容器。 */
+@supports (max-inline-size: round(down, 100%, 1em)) {
+  @container doc-typography (min-width: 15em) {
+    p.text-prose-cjk:lang(zh) {
+      text-align: justify;
+      max-inline-size: min(26em, round(down, 100%, 1em));
+    }
+  }
+}
+
+/* 7 · 中西文之间的空距 ──────────────────────────────────────────────────
+ * 汉字与西文字母、数字之间补不多于四分之一个汉字宽的空距（clreq 6.3.3）。
+ * 这是**兜底**，不是叠加：`text-autospace` 默认按 `insert` 生效 ——
+ * 一个空格都没有时才补，已经手写了空格的地方它不插手，不会撑成两倍。
+ *
+ * 文案规范仍是主路径（i18n 两份消息表都按这个口径写），这条接住漏写的新文案。
+ * 只对中文生效；英文页不补。
+ */
+:where(html, [lang]):lang(zh) {
+  text-autospace: normal;
+}
+
+/* 代码、输入框与等宽文本不补空距：那里每个空格都有意义，补了就错了。
+   trim 也退回 space-first —— 代码不缩进、但也不该把行首标点吃掉半角。 */
+:where(code, pre, kbd, samp, input, textarea, .font-mono, .lp-quote__handle, .dl-pick__meta,
+  .dl-row__size, .dl-tag:not(.dl-tag--pick)):lang(zh) {
+  text-autospace: no-autospace;
+  text-spacing-trim: space-first;
+}
+
+/* 英文文本不补空距（`:lang(zh)` 之外的一切） */
+:where([lang]):not(:lang(zh)) {
+  text-autospace: no-autospace;
+}
+
+/* 8 · 行首开括号去掉空着的半角 ──────────────────────────────────────────
+ * 中文界面文案不缩进，行首的「“ （ 『 是半角宽，会和上一行的字对不齐。
+ * `trim-start` 把开头那半角收掉；长文（两字缩进）用 `space-first` 保留首行缩进。
+ * 目前只有 Chrome 支持，其他浏览器按 `normal` 处理，什么都不会坏。
+ */
+:where(html, [lang]):lang(zh) {
+  text-spacing-trim: trim-start;
+}
+
+:where(.text-indent-cjk, .vp-doc blockquote):lang(zh) {
+  text-spacing-trim: space-first;
+}
+
+/* 9 · 中文标题按词断行（断点由 BudouX 在构建期插入 <wbr>）───────────────
+ * 中文没有空格，一个标题本来可以在任意字间断开，于是「学习」会被拆成
+ * 「学」和「习」。`.text-word-breaks` 里的 <wbr> 标出词与词的边界，
+ * 配合 `keep-all` 只在词之间断。
+ *
+ * ⚠️ 绝不能在没有断点的中文上写 keep-all —— 整句会变成一个不可断的长词，
+ * 直接溢出容器。所以这个类只由两处挂：
+ *   · markdown 插件：插了 <wbr> 才挂（docs/.vitepress/typography-markdown.mjs）；
+ *   · 主题组件：查得到词断点才挂（theme/utils/word-breaks.js）。
+ * `overflow-wrap: anywhere` 是安全网：万一某个词比容器还宽，允许在字内断开，
+ * 而不是撑破布局。
+ */
+.text-word-breaks:lang(zh) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* 10 · 避头尾（行首 / 行尾禁则）──────────────────────────────────────────
+ * 这一条**不重建**：浏览器本来就会把标点留在行内、并压缩行尾标点，
+ * 只要没人用 `line-break: anywhere` 把它关掉。全站源码里没有一处
+ * `line-break: anywhere` 或 `word-break: break-all`（见交付说明），
+ * 需要强制断行的地方一律用 `overflow-wrap: anywhere` —— 它只影响
+ * 「放不下」的那一个词，不关闭避头尾。
+ *
+ * 例外：canvas / SVG 文字与 JS 手工折行的内容拿不到这些规则，
+ * 需要在那儿自己算 —— 本站目前没有需要手工折行的中文正文。
+ */
+
+/* ══ 落地页字体 ═════════════════════════════════════════════════════════
+ * 字体栈是唯一「不做校正」的那一条：Apple 私下为简体中文站定制了一款网络字体
+ * （SF Pro SC），把汉字字型缩小、把全角标点压到 0.5～0.6 字宽，专门用来和
+ * SF Pro 混排。这两款字体都不公开，Web 平台也没有「只缩汉字、拉丁不动」的开关。
+ * 我们能守住的只有字体栈本身：SF 拉丁在前、PingFang SC 紧随其后，
+ * 不让 Noto Sans SC 顶上来 —— 换字族带来的中英失衡，比少做一条校正更明显。
+ */
+
 /* 首页：Apple 风格字体栈（SF 拉丁 + PingFang 中文） */
 .home-apple {
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro SC', 'PingFang SC',
     'Helvetica Neue', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
-
-  /*
-   * 中西文之间的空距，也就是「盘古之白」。clreq 6.3.3 定的口径是：
-   * 汉字与西文字母、数字之间用不多于四分之一个汉字宽的字距。
-   *
-   * Apple 的做法是把它当文案规范，中英混排的地方人工加空格 —— 我们也这么做，
-   * i18n 两份消息表都按这个口径写了。
-   * 这条属性是**兜底**，不是叠加：css-text-4 规定 `text-autospace` 默认按 `insert`
-   * 生效 —— 「一个空格字符都没有时才补」。所以已经手写了空格的地方它不插手，
-   * 漏写空格的新文案会被它接住，不会把空距撑成两倍。
-   *
-   * Chrome 140+ / Safari 18.4+ / Edge 140+；Firefox 还不支持，
-   * 那边全靠手写空格 —— 也就是说文案规范才是主路径，这条只是保险。
-   */
-  text-autospace: normal;
-
-  /*
-   * 段落默认 `pretty`：尽量不让最后一行只剩一两个字（就是那篇说的「孤行」）。
-   * 不支持的浏览器当作 `wrap`，排版不变。
-   *
-   * 写在这一层而不是各段落的类上：`text-wrap` 是继承属性，
-   * 正文拿默认档、标题另开 `balance`（见下面），两处各写一次就够。
-   * 中文里「避头尾」由浏览器的断行规则自动处理（标点不会落到行首），
-   * 这里要管的只是末行那截留白 —— 那正是 `pretty` 的活。
-   */
-  text-wrap: pretty;
-}
-
-/*
- * 标题改用 `balance`：把几行标题的字数摊匀，别出现「一行长一行短」。
- * 浏览器只对不超过 6 行的短标题生效，正好是我们的用法（标题都只有一两句）。
- * 中文没有词边界，`pretty` 在标题上帮不上忙 —— 断行点由容器宽度决定，
- * 只能靠 `balance` 让浏览器多试几种断法再挑匀的那一种。
- *
- * 首屏标题不在名单里：它是两行口号，断行写在文案里（`\n` + `pre-line`，
- * 见 HomePage.vue 的 .lp-hero__title）。那句注释说得很清楚 —— 中文可在任意字
- * 间断开，`balance` 会把「就够了」拆到两行。它自己那条规则里已经带了 balance。
- */
-.lp-title,
-.lp-fcard__title,
-.pair__title,
-.sheet__title {
-  text-wrap: balance;
 }
 
 /*
@@ -438,20 +632,6 @@ html.home-no-search .VPNavBar .VPNavBarSearch {
 }
 
 /*
- * 一整句的行动按钮不许从中间断开 —— 「快速上手 →」的箭头落到下一行、
- * 「了解更多」被拆成两行，都是纯粹的失误。
- * Apple 把这条叫「保护会被换行打断的词语」，做法是给词组套 `nowrap`；
- * 我们这里是短标签，直接整块 nowrap 就够了（真正的多词产品名在文案里
- * 已经用空格分开，浏览器只在空格处断，不会把一个词拆成两半）。
- */
-.lp-hero__more,
-.lp-fcard__link,
-.lp-desk__link,
-.home-link {
-  white-space: nowrap;
-}
-
-/*
  * VitePress base.css 有无层全局规则 `p { margin: 0 }`，优先级高于
  * Tailwind v4 的 @layer utilities，导致 p 标签上的 margin 工具类失效。
  * 此处补回首页组件实际用到的 margin 工具类（仅列已使用的值）。
@@ -472,21 +652,11 @@ html.home-no-search .VPNavBar .VPNavBarSearch {
 /*
  * 同理，VitePress 的无层全局 a 颜色规则会压掉 Tailwind 的 text 颜色工具类，
  * 首页按钮与文字链接改用语义类，规避层叠冲突。
+ *
+ * 首页那颗下载键（原 .home-btn-primary）的实心底色已经撤掉：颜色不是涂上去的，
+ * 而是 theme/styles/key.css 里那五层材质（面、边、高光、暗线、落地影）叠出来的，
+ * 与下载页的按钮共用同一份。这里只剩纯文字链接的颜色。
  */
-.home-btn-primary {
-  background-color: #1d1d1f;
-  color: #ffffff;
-}
-.home-btn-primary:hover {
-  background-color: #3a3a3c;
-}
-.dark .home-btn-primary {
-  background-color: #f5f5f7;
-  color: #1d1d1f;
-}
-.dark .home-btn-primary:hover {
-  background-color: #ffffff;
-}
 .home-link {
   color: #1d1d1f;
 }
@@ -838,6 +1008,14 @@ html.sn-menu-open body {
 
 .lp-wrap--wide {
   width: min(100% - 3rem, var(--lp-max-wide));
+}
+
+/*
+ * 首屏那一栏：比正文栅格宽一档（1600px 封顶）—— 里面要摆演示窗，1080 就挤成一张竖卡了。
+ * 两侧的内边距由 HeroCard 的 .hc__inner 管，这里不重复扣。
+ */
+.lp-wrap--sheet {
+  width: min(100%, 1600px);
 }
 
 .lp-block {
@@ -1302,10 +1480,7 @@ a.lp-quote__handle:hover {
 }
 
 /* ── 学习桌面：标题区下面一整块桌面（DesktopDemo.vue，自己跳出 .lp-wrap 占页面宽度的 95%） ── */
-/* 手机上标题一行放不下时两行对半分，别把「开。」单独甩到第二行 */
-.lp-desk .lp-title {
-  text-wrap: balance;
-}
+/* 标题的 balance 由全局 h1–h3 / .lp-title 那条规则统一给，这里不再重复。 */
 
 .lp-desk__link {
   margin-top: 1rem;
@@ -1432,12 +1607,8 @@ a.lp-quote__handle:hover {
   padding-bottom: 2.75rem;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro SC', 'SF Pro Text', 'PingFang SC',
     'Helvetica Neue', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
-  /*
-   * 页脚不在 .home-apple 里，所以「中文排版基线」那两条得自己接上，
-   * 否则版权行里的中英混排走的是另一套规则（见上面 .home-apple 那段）。
-   */
-  text-autospace: normal;
-  text-wrap: pretty;
+  /* 中文排版基线（text-autospace / text-wrap / text-spacing-trim）已由全局规则
+     按 :lang(zh) 接上，页脚不必再抄一份 —— 它和 .home-apple 走的是同一套。 */
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
@@ -1827,80 +1998,15 @@ a.lp-quote__handle:hover {
 }
 
 /* ── 按钮 ──
- * 不用 border：外沿走 inset 环，pill 的拐角才不会有硬边（与顶栏胶囊同款处理）。
+ * 键本身（面、边、高光、暗线、落地影、按下与悬停）都在 components/DownloadButton.vue 里，
+ * 那里是 scoped 样式，只要能压过 `.vp-doc` 的元素级规则就够了。
+ * 这里只留格子里那一行的摆法。
  */
-.dl-btn,
-.dl-tag--pick {
-  --dl-solid-bg: #1d1d1f;
-  --dl-solid-fg: #ffffff;
-}
-
-.dark .dl-btn,
-.dark .dl-tag--pick {
-  --dl-solid-bg: #f5f5f7;
-  --dl-solid-fg: #1d1d1f;
-}
-
-.vp-doc .dl-btn {
-  display: inline-flex;
+.vp-doc .dl-row__act {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding: 0.5rem 1rem;
-  border-radius: 999px;
-  background: var(--dl-solid-bg);
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.4;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
-}
-
-/*
- * 颜色必须写成 `a.dl-btn`（0,2,1），不能只写 `.dl-btn`（0,2,0）：
- * 本文件上面有 `.dark .vp-doc a { color: #ffffff }`，具体度是（0,2,1），
- * 只写到类这一层压不过它 —— 深色下白色药丸会拿到白色文字，按钮变成一块空板。
- */
-.vp-doc a.dl-btn,
-.vp-doc a.dl-btn:hover {
-  color: var(--dl-solid-fg);
-}
-
-/* 推荐位里 iPhone 的「发送到电脑」是 <button>（调起系统分享面板），边框与颜色得单独给 */
-.vp-doc button.dl-btn {
-  border: 0;
-  color: var(--dl-solid-fg);
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.vp-doc .dl-btn:hover {
-  background: color-mix(in srgb, var(--dl-solid-bg) 84%, var(--dl-solid-fg));
-  transform: translateY(-1px);
-}
-
-/* 次按钮：镜像走描边款，跟主下载拉开层级 */
-.vp-doc .dl-btn--ghost {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--lp-hair);
-}
-
-/* 必须跟在 `.vp-doc .dl-btn:hover` 后面：两者同具体度，靠顺序决定谁写 hover 底色 */
-.vp-doc a.dl-btn--ghost,
-.vp-doc a.dl-btn--ghost:hover {
-  color: var(--lp-text);
-}
-
-.vp-doc .dl-btn--ghost:hover {
-  background: color-mix(in srgb, var(--lp-text) 6%, transparent);
-  transform: translateY(-1px);
-}
-
-.vp-doc .dl-btn:focus-visible {
-  outline: 2px solid var(--lp-text);
-  outline-offset: 2px;
+  gap: 8px;
 }
 
 /* ── 平台行 ── */
@@ -1981,8 +2087,8 @@ a.lp-quote__handle:hover {
 }
 
 .vp-doc .dl-tag--pick {
-  background: var(--dl-solid-bg);
-  color: var(--dl-solid-fg);
+  background: var(--lp-text);
+  color: var(--lp-surface);
   font-family: inherit;
   font-weight: 500;
 }
@@ -2161,14 +2267,12 @@ a.lp-quote__handle:hover {
     gap: 0.75rem;
   }
 
-  .vp-doc .dl-pick__actions .dl-btn {
+  .vp-doc .dl-pick__actions > .dlk {
     flex: 1 1 auto;
-    justify-content: center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vp-doc .dl-btn,
   .vp-doc .dl-copy__btn,
   .lp-faq__panel,
   .lp-faq__chev,

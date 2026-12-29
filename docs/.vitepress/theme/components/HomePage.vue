@@ -5,14 +5,18 @@ import { track } from '../lib/analytics.js'
 import { afterPageLoad, observeNearViewport } from '../lib/deferred-work.js'
 import { warmFeatureShots } from '../utils/feature-shot.js'
 import { needsOpticalCenter } from '../utils/optical-center.js'
+import { heroTitleTokens } from '../utils/hero-title.js'
 import AppShell from './AppShell.vue'
 import DesktopDemo from './DesktopDemo.vue'
 import FeatureShot from './FeatureShot.vue'
-import HomeApps from './HomeApps.vue'
+import HeroCard from './HeroCard.vue'
+import HeroSticker from './HeroSticker.vue'
 import HeroStarfield from './HeroStarfield.vue'
+import HomeApps from './HomeApps.vue'
 import HomeDownload from './HomeDownload.vue'
 import HomePhoneDemo from './HomePhoneDemo.vue'
 import StepFlow from './StepFlow.vue'
+import WordBreaks from './WordBreaks.vue'
 
 const { t, tm, locale } = useI18n()
 
@@ -32,6 +36,16 @@ const STARS_CACHE_TTL = 30 * 60 * 1000
  * 在 .lp-split 里）本来就贴着左边，末尾多一个标点不构成偏心。
  */
 const optical = (text) => (needsOpticalCenter(text) ? 'lp-optical' : undefined)
+
+/*
+ * 首屏口号：整句 + 两枚贴纸（位置写在 i18n 的 home.hero.titleStickers）。
+ * 分段逻辑在 utils/hero-title.js —— 文案本身不含任何标记，分享图与词断点表照旧只认那句话。
+ * 截图贴纸用哪张真实界面也写在文案表里（home.hero.titleShot），换成别的场景只改这一处。
+ */
+const hero = computed(() =>
+  heroTitleTokens(t('home.hero.title'), tm('home.hero.titleStickers'), locale.value)
+)
+const heroShot = computed(() => t('home.hero.titleShot'))
 
 /** Hero section：星空底图的滚动进度基准 */
 const heroEl = ref(null)
@@ -200,69 +214,80 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <!-- 星空底图：fixed 层，挂在 .home-apple 之外，才能落在页面内容之下、顶栏之下 -->
+  <!--
+    星空底图：fixed 层，挂在 .home-apple 之外，才能落在页面内容之下、顶栏之下。
+    首屏不再有面板底，星点又直接铺在大字背后了，滚动编排与原来一致。
+  -->
   <HeroStarfield :anchor="heroEl" :blocker="demoEl" />
 
   <!-- 负 margin 抵消 VPHome 自带的 margin-bottom，让最后一个区块与页脚衔接 -->
   <div class="home-apple -mb-24 md:-mb-32">
-    <!-- ① 首屏：整宽居中 -->
-    <section ref="heroEl" class="lp-hero overflow-hidden">
-      <!-- 标题后的柔光：压住身后的星点，让大字有落脚点（深浅色各一套） -->
-      <div class="lp-hero__glow" aria-hidden="true"></div>
-      <div
-        class="t-stagger is-shown lp-wrap pb-16 pt-14 text-center md:pb-20 md:pt-20"
-      >
-        <div class="t-stagger-line t-stagger-line--1">
-          <a
-            class="lp-hero__gh"
-            :href="GITHUB_URL"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="starsLabel"
-          >
-            <svg class="lp-hero__gh-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              <path
-                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-              />
-            </svg>
-            <span>{{ starsLabel }}</span>
-            <span class="lp-hero__gh-arrow" aria-hidden="true">→</span>
-          </a>
-        </div>
-
-        <h1
-          class="t-stagger-line t-stagger-line--2 lp-hero__title"
-          :class="optical(t('home.hero.title'))"
-        >
-          {{ t('home.hero.title') }}
-        </h1>
-
-        <p class="t-stagger-line t-stagger-line--3 lp-hero__lede">
-          <template v-for="(line, index) in tm('home.hero.lede')" :key="index">
-            <br v-if="index" /><span>{{ line }}</span>
-          </template>
-        </p>
-
-        <div class="t-stagger-line t-stagger-line--4 lp-hero__actions-line">
-          <div class="lp-hero__actions">
-            <HomeDownload />
-            <a
-              :href="t('links.quickStart')"
-              class="home-link lp-hero__more"
-              @click="track('quickstart', { from: 'hero', locale })"
+    <!-- ① 首屏：整宽居中（HeroCard.vue 只管排版与纸纹，不画面板） -->
+    <section ref="heroEl" class="lp-hero">
+      <div class="t-stagger is-shown lp-wrap lp-wrap--sheet">
+        <HeroCard>
+          <template #title>
+            <!--
+              整句 = 文字片 + 词断点 + 两枚贴纸，分段见 utils/hero-title.js。
+              keep-all 只在真的切出了断点时才挂（没有 <wbr> 的中文挂上会变成不可断的长词）；
+              没有断点时那几个 <wbr> 留着无害，行内本来也没有可断的词。
+            -->
+            <h1
+              class="t-stagger-line t-stagger-line--2 lp-hero__title"
+              :class="optical(t('home.hero.title'))"
             >
-              {{ t('home.hero.quickStart') }}<span aria-hidden="true"> →</span>
-            </a>
-          </div>
-          <p class="lp-hero__note">{{ t('home.hero.note') }}</p>
-        </div>
+              <span :class="{ 'text-word-breaks': hero.keepAll }">
+                <template v-for="(token, index) in hero.tokens" :key="index">
+                  <wbr v-if="token.br" />
+                  <HeroSticker
+                    v-else-if="token.mark"
+                    :kind="token.mark"
+                    :art="token.mark === 'shot' ? heroShot : ''"
+                  />
+                  <template v-else>{{ token.text }}</template>
+                </template>
+              </span>
+            </h1>
+          </template>
 
-        <div class="t-stagger-line t-stagger-line--5">
-          <div id="demo" ref="demoEl" class="lp-hero__demo">
-            <!-- 壳内自带真实界面截图；实时演示在页面就绪后自动载入。 -->
-            <AppShell />
-          </div>
-        </div>
+          <template #lede>
+            <p class="t-stagger-line t-stagger-line--3 lp-hero__lede">
+              <template v-for="(line, index) in tm('home.hero.lede')" :key="index">
+                <br v-if="index" /><span>{{ line }}</span>
+              </template>
+            </p>
+          </template>
+
+          <template #actions>
+            <div class="t-stagger-line t-stagger-line--4 lp-hero__actions-line">
+              <div class="lp-hero__actions">
+                <HomeDownload />
+                <a
+                  :href="t('links.quickStart')"
+                  class="lp-hero__more"
+                  @click="track('quickstart', { from: 'hero', locale })"
+                >
+                  {{ t('home.hero.quickStart') }}<span aria-hidden="true"> →</span>
+                </a>
+                <a
+                  class="lp-hero__gh"
+                  :href="GITHUB_URL"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  :aria-label="starsLabel"
+                >
+                  <svg class="lp-hero__gh-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+                    />
+                  </svg>
+                  <span>{{ starsLabel }}</span>
+                </a>
+              </div>
+              <p class="lp-hero__note">{{ t('home.hero.note') }}</p>
+            </div>
+          </template>
+        </HeroCard>
       </div>
     </section>
 
@@ -270,7 +295,7 @@ onUnmounted(() => {
     <section id="desktop" class="lp-block lp-desk">
       <div class="lp-wrap">
         <div class="lp-head lp-head--center">
-          <h2 class="lp-title" :class="optical(t('home.desktop.title'))">{{ t('home.desktop.title') }}</h2>
+          <h2 class="lp-title" :class="optical(t('home.desktop.title'))"><WordBreaks :text="t('home.desktop.title')" /></h2>
           <p class="lp-lede">{{ t('home.desktop.lede') }}</p>
           <a :href="t('home.desktop.link')" class="home-link lp-desk__link t-learn">
             {{ t('home.desktop.more') }}
@@ -292,12 +317,12 @@ onUnmounted(() => {
       <div class="lp-wrap">
         <div class="lp-split">
           <div>
-            <h2 class="lp-title">{{ t('home.agent.title') }}</h2>
+            <h2 class="lp-title"><WordBreaks :text="t('home.agent.title')" /></h2>
             <p class="lp-lede">{{ t('home.agent.lede') }}</p>
           </div>
           <ul class="lp-stack">
             <li v-for="item in agent" :key="item.title" class="lp-stack__item">
-              <h3 class="lp-col__title">{{ item.title }}</h3>
+              <h3 class="lp-col__title"><WordBreaks :text="item.title" /></h3>
               <p class="lp-col__desc">{{ item.desc }}</p>
             </li>
           </ul>
@@ -312,7 +337,7 @@ onUnmounted(() => {
     <section id="features" ref="featuresEl" class="lp-block">
       <div class="lp-wrap">
         <div class="lp-head lp-head--center">
-          <h2 class="lp-title" :class="optical(t('home.features.title'))">{{ t('home.features.title') }}</h2>
+          <h2 class="lp-title" :class="optical(t('home.features.title'))"><WordBreaks :text="t('home.features.title')" /></h2>
           <p class="lp-lede">{{ t('home.features.lede') }}</p>
         </div>
 
@@ -329,7 +354,7 @@ onUnmounted(() => {
             <div :key="displayedScene" class="lp-fcard">
               <!-- 左半：文案 -->
               <div class="lp-fcard__body">
-                <h3 class="lp-fcard__title">{{ currentScene.title }}</h3>
+                <h3 class="lp-fcard__title"><WordBreaks :text="currentScene.title" /></h3>
                 <p class="lp-fcard__lead">{{ currentScene.lead }}</p>
                 <p class="lp-fcard__desc">{{ currentScene.desc }}</p>
                 <a :href="currentScene.link" class="home-link lp-fcard__link t-learn">
@@ -406,7 +431,7 @@ onUnmounted(() => {
       <div class="lp-wrap">
         <div class="lp-split">
           <div>
-            <h2 class="lp-title">{{ t('home.media.title') }}</h2>
+            <h2 class="lp-title"><WordBreaks :text="t('home.media.title')" /></h2>
             <p class="lp-lede">{{ t('home.media.lede') }}</p>
             <a :href="t('home.media.link')" class="home-link lp-desk__link t-learn">
               {{ t('home.media.more') }}
@@ -421,7 +446,7 @@ onUnmounted(() => {
           </div>
           <ul class="lp-stack">
             <li v-for="item in media" :key="item.title" class="lp-stack__item">
-              <h3 class="lp-col__title">{{ item.title }}</h3>
+              <h3 class="lp-col__title"><WordBreaks :text="item.title" /></h3>
               <p class="lp-col__desc">{{ item.desc }}</p>
             </li>
           </ul>
@@ -454,7 +479,7 @@ onUnmounted(() => {
       <div class="lp-wrap">
         <div class="lp-split">
           <div>
-            <h2 class="lp-title">{{ t('home.extend.title') }}</h2>
+            <h2 class="lp-title"><WordBreaks :text="t('home.extend.title')" /></h2>
             <p class="lp-lede">{{ t('home.extend.lede') }}</p>
             <div class="lp-extend__links">
               <a :href="t('home.extend.link')" class="home-link lp-desk__link t-learn">
@@ -481,7 +506,7 @@ onUnmounted(() => {
           </div>
           <ul class="lp-stack">
             <li v-for="item in tm('home.extend.items')" :key="item.title" class="lp-stack__item">
-              <h3 class="lp-col__title">{{ item.title }}</h3>
+              <h3 class="lp-col__title"><WordBreaks :text="item.title" /></h3>
               <p class="lp-col__desc">{{ item.desc }}</p>
             </li>
           </ul>
@@ -494,11 +519,11 @@ onUnmounted(() => {
       <div class="lp-wrap">
         <div class="lp-split lp-mobile">
           <div>
-            <h2 class="lp-title">{{ t('home.mobile.title') }}</h2>
+            <h2 class="lp-title"><WordBreaks :text="t('home.mobile.title')" /></h2>
             <p class="lp-lede">{{ t('home.mobile.lede') }}</p>
             <ul class="lp-stack lp-mobile__points">
               <li v-for="item in mobile" :key="item.title" class="lp-stack__item">
-                <h3 class="lp-col__title">{{ item.title }}</h3>
+                <h3 class="lp-col__title"><WordBreaks :text="item.title" /></h3>
                 <p class="lp-col__desc">{{ item.desc }}</p>
               </li>
             </ul>
@@ -526,12 +551,12 @@ onUnmounted(() => {
       <div class="lp-wrap">
         <div class="lp-split">
           <div>
-            <h2 class="lp-title">{{ t('home.privacy.title') }}</h2>
+            <h2 class="lp-title"><WordBreaks :text="t('home.privacy.title')" /></h2>
             <p class="lp-lede">{{ t('home.privacy.lede') }}</p>
           </div>
           <ul class="lp-stack">
             <li v-for="item in privacy" :key="item.title" class="lp-stack__item">
-              <h3 class="lp-col__title">{{ item.title }}</h3>
+              <h3 class="lp-col__title"><WordBreaks :text="item.title" /></h3>
               <p class="lp-col__desc">{{ item.desc }}</p>
             </li>
           </ul>
@@ -543,7 +568,7 @@ onUnmounted(() => {
     <section v-if="SHOW_VOICES" id="voices" class="lp-block">
       <div class="lp-wrap">
         <div class="lp-head lp-head--center">
-          <h2 class="lp-title" :class="optical(t('home.voices.title'))">{{ t('home.voices.title') }}</h2>
+          <h2 class="lp-title" :class="optical(t('home.voices.title'))"><WordBreaks :text="t('home.voices.title')" /></h2>
         </div>
         <div class="lp-quotes">
           <figure v-for="(quote, index) in quotes" :key="index" class="lp-quote">
@@ -561,7 +586,7 @@ onUnmounted(() => {
     <section id="faq" class="lp-block">
       <div class="lp-wrap">
         <div class="lp-head lp-head--center">
-          <h2 class="lp-title" :class="optical(t('home.faq.title'))">{{ t('home.faq.title') }}</h2>
+          <h2 class="lp-title" :class="optical(t('home.faq.title'))"><WordBreaks :text="t('home.faq.title')" /></h2>
         </div>
         <div class="lp-cap">
           <div
@@ -614,7 +639,7 @@ onUnmounted(() => {
       <div class="lp-wrap">
         <div class="lp-rule">
           <div class="lp-head lp-head--center">
-            <h2 class="lp-title" :class="optical(t('home.cta.title'))">{{ t('home.cta.title') }}</h2>
+            <h2 class="lp-title" :class="optical(t('home.cta.title'))"><WordBreaks :text="t('home.cta.title')" /></h2>
             <p class="lp-lede">{{ t('home.cta.lede') }}</p>
             <div class="lp-cta__actions">
               <HomeDownload from="cta" />
@@ -686,98 +711,52 @@ html.dark .lp-media__img--dark {
   z-index: 2;
 }
 
+/*
+ * 首屏直接铺在页面上（没有面板底与圆角，见 HeroCard.vue）。
+ * 负 margin 把 VitePress 给首页正文的顶部间距吃掉一截：内容要贴着顶栏往下开始，
+ * 而不是先空出整整一条顶栏。
+ */
 .lp-hero {
   position: relative;
-}
-
-/*
- * 标题后的柔光。
- * z-index: -1 让它落在 .home-apple（z-index: 2）内部内容之下、星空层（z-index: 1）之上 ——
- * 正好夹在星点和文字中间，等于给大字垫了一层薄雾。
- *
- * 颜色取页面底色而不是写死白色：亮色下白盖白本来就看不见，深色下若照抄一套
- * 「黑色光晕」，大字背后会多出一块明显的黑斑。用底色后，两种主题都只做同一件事
- * ——把大字身后的星点抹掉，不改页面本身的明暗。
- */
-.lp-hero__glow {
-  position: absolute;
-  z-index: -1;
-  top: -14%;
-  left: 50%;
-  width: min(1180px, 132%);
-  aspect-ratio: 1.55 / 1;
-  transform: translateX(-50%);
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at 50% 44%,
-    color-mix(in srgb, var(--vp-c-bg, #ffffff) 96%, transparent) 0%,
-    color-mix(in srgb, var(--vp-c-bg, #ffffff) 72%, transparent) 30%,
-    color-mix(in srgb, var(--vp-c-bg, #ffffff) 0%, transparent) 70%
-  );
-}
-
-.lp-hero__gh {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  color: var(--lp-text-2);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.lp-hero__gh:hover {
-  color: var(--lp-text);
-}
-
-.lp-hero__gh-icon {
-  width: 15px;
-  height: 15px;
-}
-
-.lp-hero__gh-arrow {
-  transition: transform 0.28s var(--lp-ease);
-}
-
-.lp-hero__gh:hover .lp-hero__gh-arrow {
-  transform: translateX(3px);
+  padding: 0.5rem 0 var(--lp-block);
+  margin-top: calc(var(--vp-nav-height) * -0.5);
 }
 
 .lp-hero__title {
-  margin: 28px 0 0;
+  margin: 26px 0 0;
   /*
    * 标题是两行口号，断行写在文案里（\n + pre-line），不交给 text-wrap 去猜：
-   * 中文可在任意字间断开，balance 会把「就够了」拆到两行。
-   * clamp(2rem, 7.4vw, 4.5rem) 让窄屏可读且宽屏落进 1080px 容器。
+   * 中文可在任意字间断开，balance 会把「交给我」拆到两行。
+   * 「学习只需专心」六个字一行、后七个字一行，在面板里铺得开，所以字号比正文大得多。
    */
-  font-size: clamp(2rem, 7.4vw, 4.5rem);
+  font-size: clamp(2.25rem, 6.4vw, 5rem);
   white-space: pre-line;
   font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
   color: var(--lp-text);
 }
 
 .lp-hero__lede {
-  margin: 26px auto 0;
+  margin: 24px auto 0;
   max-width: 32em;
   font-size: 1.0625rem;
   line-height: 1.7;
   color: var(--lp-text-2);
 }
 
-/* 主行动：Hero 与底部收尾 #cta 各一颗实心下载按钮（顶栏下载入口为中性文字），不设 overflow: hidden 以免裁切下拉菜单 */
+/*
+ * 主行动：Hero 与底部收尾 #cta 各一颗实心下载按钮。
+ * Hero 那一行比 #cta 多两个次级出口（快速上手 / Star on GitHub）。
+ */
 .lp-hero__actions,
 .lp-cta__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 2rem;
+  gap: 0.75rem 1.75rem;
   align-items: center;
   justify-content: center;
-  margin-top: 2.25rem;
+  margin-top: 2rem;
 }
 
 .lp-hero__note {
@@ -789,10 +768,9 @@ html.dark .lp-media__img--dark {
 }
 
 /*
- * 下载按钮的版本清单要盖住下面那扇演示窗壳。
- * 每个 `.t-stagger-line` 都带 transform / filter，各自成层叠上下文 —— 面板在自己的层里
- * 把 z-index 抬到多高都出不了这一行，只能在这里把整行抬到演示行（--5）之上：
- * 两行都是 z-index: auto 时按 DOM 顺序画，演示行在后，所以面板必被压在底下。
+ * 版本清单面板要盖住演示窗壳 —— 每个 `.t-stagger-line` 都带 transform / filter，
+ * 各自成层叠上下文。这一行（--4）排在演示之前（HeroCard 的 .hc__demo），
+ * 同层按 DOM 顺序画，不抬起来就会被后面那扇窗压住。
  */
 .lp-hero__actions-line {
   position: relative;
@@ -803,6 +781,7 @@ html.dark .lp-media__img--dark {
 .lp-hero__more {
   font-size: 0.9375rem;
   font-weight: 500;
+  color: var(--lp-text) !important;
   text-decoration: none;
 }
 
@@ -810,32 +789,32 @@ html.dark .lp-media__img--dark {
   text-decoration: underline;
 }
 
-.lp-hero__demo {
-  scroll-margin-top: var(--vp-nav-height, 64px);
-  width: min(100%, 1020px);
-  margin-top: 3.5rem;
-  margin-inline: auto;
+/* Star on GitHub：与「快速上手」并列的一枚轻量出口，星数取不到时只剩「Star on GitHub」 */
+.lp-hero__gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--lp-text-2) !important;
+  text-decoration: none;
+  transition: color 0.2s ease;
 }
 
-/*
- * 手机上故意露出更宽的两侧页面区域：演示仍然可交互，但用户也很容易
- * 在壳外起手滚动落地页，不会被一台几乎占满横向空间的手机「锁」在 Hero。
- */
-@media (max-width: 639px) {
-  .lp-hero__demo {
-    width: min(100%, 320px);
-  }
+.lp-hero__gh:hover {
+  color: var(--lp-text) !important;
+}
+
+.lp-hero__gh-icon {
+  width: 15px;
+  height: 15px;
 }
 
 @media (min-width: 640px) {
   .lp-hero__lede {
     font-size: 1.25rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lp-hero__gh-arrow {
-    transition: none;
   }
 }
 </style>

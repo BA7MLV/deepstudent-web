@@ -8,11 +8,12 @@
  * 没有安装包的行由 `buildRows()` 直接过滤掉（不显示一个点下去必然 404 的按钮）。
  * 这里不标「推荐」：只能认出设备类别、认不出芯片架构，标错了反而把人引到下错的包。
  *
- * 实心「下载」走当前语言的主通道（中文页是国内镜像），旁边的空心按钮是另一条通道，
- * 两边是同一个文件，见 download-channel.js。
+ * 实心「下载」走当前语言的主通道（中文页是国内镜像），旁边的灰色键是另一条通道，
+ * 两边是同一个文件，见 download-channel.js。两颗键的材质见 DownloadButton.vue。
  */
 import { computed, ref } from 'vue'
 import DlIcon from './DlIcon.vue'
+import DownloadButton from './DownloadButton.vue'
 import { useI18n } from '../i18n/index.js'
 import { track } from '../lib/analytics.js'
 import { backupUrl, primaryUrl } from '../utils/download-channel.js'
@@ -75,23 +76,25 @@ const labelFor = (key, text) => (active.value === key ? '开始下载…' : text
       </div>
 
       <div class="dl-row__act">
-        <a
-          class="dl-btn"
+        <DownloadButton
+          variant="secondary"
           :href="item.primary"
           @click="onClick(item)"
         >
-          <DlIcon name="download" />
+          <template #icon><DlIcon name="download" /></template>
           {{ labelFor(item.key, '下载') }}
-        </a>
-        <a
+        </DownloadButton>
+        <DownloadButton
           v-if="item.backup"
-          class="dl-btn dl-btn--ghost"
+          variant="tertiary"
           :href="item.backup"
           @click="onClick(item, true)"
         >
-          <DlIcon :name="item.backupIsGithub ? 'github' : 'cloudflare'" />
+          <template #icon>
+            <DlIcon :name="item.backupIsGithub ? 'github' : 'cloudflare'" />
+          </template>
           {{ labelFor(`${item.key}-backup`, item.backupIsGithub ? 'GitHub' : '镜像下载') }}
-        </a>
+        </DownloadButton>
       </div>
     </li>
   </ul>

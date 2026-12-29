@@ -42,7 +42,7 @@ test('browser and social titles share the same page title and VitePress template
   assert.equal(getPageTitle(makePage({ titleTemplate: true })), '快速上手 | DeepStudent')
   assert.equal(getPageTitle(makePage({ titleTemplate: '学习文档' })), '快速上手 | 学习文档')
   assert.equal(getPageTitle(makePage({ titleTemplate: 'DeepStudent' })), '快速上手')
-  for (const relativePath of ['index.md', 'en/index.md']) {
+  for (const relativePath of ['index.md', 'en/index.md', 'ja/index.md', 'zh-tw/index.md']) {
     const page = makePage({ relativePath, title: 'DeepStudent — Learn',
       frontmatter: { layout: 'home', titleTemplate: false } })
     assert.equal(findMeta(head(page), 'og:title'), 'DeepStudent — Learn')
@@ -52,9 +52,10 @@ test('browser and social titles share the same page title and VitePress template
 
 test('only translated page pairs advertise reciprocal hreflang links', () => {
   const landingAlternates = [
-    ['zh-CN', SITE_URL], ['en-US', `${SITE_URL}en/`], ['x-default', SITE_URL]
+    ['zh-CN', SITE_URL], ['en-US', `${SITE_URL}en/`],
+    ['ja-JP', `${SITE_URL}ja/`], ['zh-TW', `${SITE_URL}zh-tw/`], ['x-default', SITE_URL]
   ]
-  for (const relativePath of ['index.md', 'en/index.md']) {
+  for (const relativePath of ['index.md', 'en/index.md', 'ja/index.md', 'zh-tw/index.md']) {
     const items = head(makePage({ relativePath }))
     assert.deepEqual(items.filter(([, attrs]) => attrs?.hreflang)
       .map(([, attrs]) => [attrs.hreflang, attrs.href]), landingAlternates)

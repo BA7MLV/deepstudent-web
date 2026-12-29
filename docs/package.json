@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "vitepress dev . --port 5174",
-    "build": "node ../scripts/sync-release-downloads.mjs && node ../scripts/sync-demo.mjs && vitepress build .",
+    "build": "node ../scripts/sync-release-downloads.mjs && node ../scripts/sync-demo.mjs && node ../scripts/gen-word-breaks.mjs --check && vitepress build .",
     "preview": "vitepress preview .",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -22,6 +22,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.11",
     "autoprefixer": "^10.4.21",
+    "budoux": "^0.10.5",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.11",
     "vite": "^5.4.14",

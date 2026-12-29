@@ -1,7 +1,12 @@
 <script setup>
 /**
- * Hero 的下载按钮：一颗实心胶囊 —— 左边平台标 + 一句「下载 macOS 版」，
- * 尾部箭头拉开一份版本清单。
+ * Hero 的下载按钮：一颗实体键，左边平台标 + 一句「下载 macOS 版」，尾部箭头拉开一份版本清单。
+ *
+ * 材质与下载页的按钮同源（theme/styles/key.css 里的令牌 + DownloadButton.vue 那五层）：
+ * 面、边、顶部高光、底部暗线、两层落地影，悬停抬一档、按下沉 1u 并翻面。
+ * 这里与下载页的区别只在「形」—— 那是一颗方键，这是一颗分成两段的胶囊：
+ * 主段是链接、右段是清单开关，中间一道 1px 分隔。整颗共用一个键面，
+ * 所以按哪一段都一起沉下去，读起来还是一颗键。
  *
  * 清单是手写的，不用原生 `<select>`：系统选择器在桌面端跟站点长得毫无关系（深色下尤其突兀），
  * 而且只能「选中」、要再点一次主按钮才下载。这里每一项本身就是带 `download` 的链接 ——
@@ -239,7 +244,16 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="rootEl" class="home-download home-btn-primary" @focusout="onFocusOut">
+  <!--
+    整颗是一把键：`.dlk` 那五层材质在 key.css 里，这里只把它分成两段 ——
+    左边是下载、右边是清单开关，中间一道 1px 分隔。
+    两段都透明，键面只画在根上，所以悬停、按下是「整颗一起动」，读起来还是一颗键。
+  -->
+  <div
+    ref="rootEl"
+    class="dlk dlk--primary dlk--lg home-download"
+    @focusout="onFocusOut"
+  >
     <a
       class="home-download__link"
       :href="href"
@@ -292,7 +306,7 @@ onUnmounted(() => {
             <span class="home-download__item-mark" aria-hidden="true">
               <DlIcon :name="iconFor(item.key)" />
             </span>
-            <span class="home-download__item-label">
+            <span class="home-download__item-label text-truncate-item text-truncate">
               {{ t(`home.hero.downloadOptions.${item.key}`) }}
             </span>
             <span class="home-download__item-size">{{ formatSize(item.asset.sizeBytes) }}</span>
@@ -304,24 +318,40 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+/*
+ * 只写「形」：材质（面、边、高光、暗线、落地影、变体、悬停与按下）全在
+ * theme/styles/key.css 里的 .dlk —— 与下载页的按钮同一份数值。
+ *
+ * 这里做的是把它弯成一颗分两段的胶囊：
+ *   根 .dlk 提供键面、边、影与圆角（--dlk-radius 的 10u 不够圆，这里覆盖成胶囊半径）；
+ *   左段 .home-download__link 是下载（透明，只出文字）
+ *   右段 .home-download__switch 是清单开关（透明，只出一根竖线与箭头）
+ * 两段都透明，悬停/按下由根统一处理 —— 按哪一段都是整颗沉下去，读起来还是一颗键。
+ */
 .home-download {
+  /* 胶囊：由 40u 的高度取半，压过 key.css 里的 10u */
+  --dlk-radius: calc(20 * var(--dlk-u));
+
+  /* 首屏里它比下载页的键再大一号（16px 字），u 仍按 16/14 走 */
+  --dlk-padx: calc(22 * var(--dlk-u));
+  --dlk-gap: calc(9 * var(--dlk-u));
+
   position: relative;
-  display: inline-flex;
   align-items: stretch;
-  border-radius: 999px;
-  transition: background-color 0.2s ease;
+  padding: 0;
+  /* 两段各自画自己的圆角，外面这圈只是「容器」，不该再吃一份内边距 */
+  gap: 0;
 }
 
+/* 左段：下载 */
 .home-download__link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 20px 12px 26px;
-  border-radius: 999px 0 0 999px;
+  gap: var(--dlk-gap);
+  padding: 0 var(--dlk-padx);
+  /* 左半圈圆角；右缘交给分隔线与右段，自己不留圆角 */
+  border-radius: var(--dlk-radius) 0 0 var(--dlk-radius);
   color: inherit;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
   text-decoration: none;
   /* 「下载 Windows 版」是一整句主行动，不许从中间断开（Apple 那条「保护会被换行
    * 打断的词语」，见 custom.css 的中文排版基线）。清单里的每一行本来就有这条。 */
@@ -333,34 +363,36 @@ onUnmounted(() => {
   flex: 0 0 auto;
 }
 
+/* 右段：清单开关 */
 .home-download__switch {
   position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
+  width: calc(44 * var(--dlk-u));
   padding: 0;
   border: 0;
-  border-radius: 0 999px 999px 0;
+  border-radius: 0 var(--dlk-radius) var(--dlk-radius) 0;
   background: none;
   color: inherit;
+  font: inherit;
   cursor: pointer;
 }
 
-/* 分隔线用 currentColor 压到 25%，深浅两套按钮上都不用另配颜色 */
+/* 分隔线用 currentColor 压到 25%，深浅两套键面上都不用另配颜色 */
 .home-download__switch::before {
   content: '';
   position: absolute;
   left: 0;
   top: 50%;
-  height: 24px;
+  height: calc(24 * var(--dlk-u));
   transform: translateY(-50%);
   border-left: 1px solid currentColor;
   opacity: 0.25;
 }
 
 .home-download__switch svg {
-  width: 16px;
-  height: 16px;
+  width: calc(16 * var(--dlk-u));
+  height: calc(16 * var(--dlk-u));
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
@@ -371,6 +403,15 @@ onUnmounted(() => {
 
 .home-download__switch[aria-expanded='true'] svg {
   transform: rotate(180deg);
+}
+
+/*
+ * 两段都是透明元素，键盘焦点落在它们身上时圈会画在某一段里（右段只有 44u 宽），
+ * 整颗键的圈由 key.css 的 `.dlk:has(:focus-visible)` 统一画在外沿。
+ */
+.home-download__link:focus-visible,
+.home-download__switch:focus-visible {
+  outline: none;
 }
 
 /*
@@ -421,7 +462,9 @@ onUnmounted(() => {
   font-weight: 400;
   line-height: 1.5;
   text-decoration: none;
-  white-space: nowrap;
+  /* 行本身是一整句「系统 + 体积」，不需要在这里 nowrap —— 现在由标签自己
+     决定「放不下就省略」，整行不再被撑出容器。 */
+  min-width: 0;
 }
 
 .home-download__item:hover,
@@ -446,8 +489,20 @@ onUnmounted(() => {
   justify-content: center;
 }
 
+/*
+ * 版本清单的每一行：系统名 + 体积。
+ *
+ * 这里常见的形态是「下载 Apple Silicon DMG」这类长标签 —— 菜单宽度受按钮位置限制，
+ * 放不下时就该省略，而不是把整行撑宽、把体积推出屏幕。`.text-truncate` 负责
+ * 单行 + 省略号，`.text-truncate-item` 负责让 flex 项肯收缩；
+ * 文字被真截掉时，theme/index.js 会补上 title 显示全文。
+ */
 .home-download__item-label {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .home-download__item.is-current .home-download__item-label {
@@ -481,11 +536,5 @@ onUnmounted(() => {
   .home-download__switch svg {
     transition: none;
   }
-}
-
-.home-download__link:focus-visible,
-.home-download__switch:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 4px;
 }
 </style>

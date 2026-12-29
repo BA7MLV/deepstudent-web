@@ -67,7 +67,7 @@ DeepStudent is an open-source, local-first AI learning workbench. The [English h
 
 ## 规范来源与机器可读版本
 
-- [中文首页](https://deepstudent.cn/)与 [English homepage](https://deepstudent.cn/en/)：产品落地页。
+- [中文首页](https://deepstudent.cn/)、[English homepage](https://deepstudent.cn/en/)、[日本語](https://deepstudent.cn/ja/) 和 [繁體中文](https://deepstudent.cn/zh-tw/) 是四种语言的产品首页。
 - [完整 Markdown 文档](https://deepstudent.cn/llms-full.txt)：简体中文用户指南与核心文档的合并版本（英文指南请访问上方对应 HTML 链接或主仓库 `docs/user-guide/en/`）。
 - [网站地图](https://deepstudent.cn/sitemap.xml)：可索引页面列表。
 - [主项目仓库](https://github.com/helixnow/deep-student)、[网站仓库](https://github.com/BA7MLV/ds-web)与[许可证](https://github.com/helixnow/deep-student/blob/main/LICENSE)。

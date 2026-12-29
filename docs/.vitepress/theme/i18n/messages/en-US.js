@@ -22,6 +22,8 @@ export default {
   nav: {
     landing: {
       docs: 'User Guide',
+      roadmap: 'Roadmap',
+      qa: 'Q&A',
       support: 'Support'
     },
     docPage: {
@@ -113,7 +115,13 @@ export default {
     },
 
     hero: {
-      title: 'Just focus on learning.\nLeave the rest to me.',
+      title: 'Just focus on learning.\nLeave the rest to me',
+      /* 贴纸位置：英文按词锚定，规则同 zh-CN.js —— 截图贴在要「专心」的那件事前，标收在句末 */
+      titleStickers: [
+        { at: 'learning', kind: 'shot' },
+        { at: 'me', kind: 'brand', side: 'after' }
+      ],
+      titleShot: 'flow-review',
       /* 第二行前面靠这个尾随空格和第一行断开；移动端 <br> 生效时它会被折叠掉 */
       lede: ['An open-source, local-first AI learning workbench. ', 'Your study agent turns course materials into notes, practice questions and flashcards.'],
       download: 'Download',
@@ -125,16 +133,16 @@ export default {
       chooseDownload: 'Choose a download',
       switchDownload: 'Switch download version',
       downloadOptions: {
-        'mac-arm': 'macOS · Apple Silicon',
-        'mac-x64': 'macOS · Intel',
-        'win-x64': 'Windows · x64',
-        'linux-appimage': 'Linux · AppImage',
-        'linux-deb': 'Linux · deb',
-        'linux-rpm': 'Linux · rpm',
-        'android-arm64': 'Android · ARM64'
+        'mac-arm': 'macOS (Apple Silicon)',
+        'mac-x64': 'macOS (Intel)',
+        'win-x64': 'Windows (x64)',
+        'linux-appimage': 'Linux (AppImage)',
+        'linux-deb': 'Linux (deb)',
+        'linux-rpm': 'Linux (rpm)',
+        'android-arm64': 'Android (ARM64)'
       },
       quickStart: 'Quick start',
-      note: 'Free and open source · No sign-up · Import your model settings · Local storage by default'
+      note: 'Free & open source (AGPL-3.0), no sign-up, 1-minute API setup or import from CC Switch / Claude Code / Codex, data stays local'
     },
 
     /**
@@ -193,8 +201,8 @@ export default {
       close: 'Close',
       steps: [
         {
-          label: 'Think it through',
-          statement: 'Trace an answer back to your notes.',
+          label: 'Works through your own materials',
+          title: 'Think it through',
           art: 'flow-think',
           alt: 'An answer titled “Applying This to Your Routine” cites two memories from your learning profile, Mem1 and Mem2.',
           items: [
@@ -213,8 +221,8 @@ export default {
           ]
         },
         {
-          label: 'Make it stick',
-          statement: 'Turn understanding into scheduled review.',
+          label: 'Turns it into scheduled review',
+          title: 'Make it stick',
           art: 'flow-review',
           alt: 'The review dashboard shows progress, new cards and cards in learning, with a button to begin reviewing.',
           items: [

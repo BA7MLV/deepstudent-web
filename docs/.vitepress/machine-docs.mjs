@@ -65,7 +65,9 @@ function renderDownloadRow(node, pageUrl) {
   const title = readClass('dl-row__name')
   const details = [readClass('dl-row__note'), readClass('dl-tag'), readClass('dl-row__size')]
     .filter(Boolean).join(' · ')
-  const links = findElements(node, (item) => item.tag === 'a' && hasClass(item, 'dl-btn'))
+  // 平台行的按钮现在是 DownloadButton（class 是 `dlk`）；老页面里的 `dl-btn` 一并认着
+  const links = findElements(node, (item) =>
+    item.tag === 'a' && (hasClass(item, 'dlk') || hasClass(item, 'dl-btn')))
     .map((item) => renderNode(item, pageUrl)).filter(Boolean)
   return `### ${title}\n\n${details}\n\n${links.join(' · ')}\n\n`
 }

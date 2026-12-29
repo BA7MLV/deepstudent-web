@@ -1,3 +1,4 @@
+import { translationsFor } from '../docs/.vitepress/theme/i18n/routes.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -191,13 +192,12 @@ test('English chapter 06 emits next: false and /user-guide/ pair is synced acros
   const rendered = transformEn(ch6, '# Backups, Sync, Mobile & WebUI/PWA\n\n> Keep your library local first.\n')
   assert.match(rendered, /^---\n[\s\S]*?next: false\n---/)
 
-  const siteNav = readFileSync(new URL('.vitepress/theme/components/SiteNav.vue', DOCS), 'utf8')
-  const langSwitch = readFileSync(new URL('.vitepress/theme/components/LanguageSwitch.vue', DOCS), 'utf8')
-  const auditScript = readFileSync(new URL('../scripts/audit-site.mjs', import.meta.url), 'utf8')
-  assert.match(siteNav, /'\/user-guide\/'[\s\S]*'\/en\/user-guide\/'/)
-  assert.match(langSwitch, /'\/user-guide\/':\s*\{\s*root:\s*'\/user-guide\/',\s*en:\s*'\/en\/user-guide\/'\s*\}/)
-  assert.match(langSwitch, /'\/en\/user-guide\/':\s*\{\s*root:\s*'\/user-guide\/',\s*en:\s*'\/en\/user-guide\/'\s*\}/)
-  assert.match(auditScript, /\['user-guide\/index\.html',\s*'en\/user-guide\/index\.html'\]/)
+  const guides = { 'zh-CN': '/user-guide/', 'en-US': '/en/user-guide/' }
+  for (const path of ['/user-guide/', '/en/user-guide', '/en/user-guide/index.html']) {
+    assert.deepEqual(translationsFor(path), guides)
+  }
+  assert.equal(translationsFor('/user-guide/chat'), undefined)
+
 })
 
 test('English chapter screenshots follow theme and device, standalone illustrations keep their alt text', () => {

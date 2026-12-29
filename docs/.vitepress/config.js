@@ -1,3 +1,4 @@
+import { siteLocales } from './theme/i18n/routes.js'
 import { defineConfig } from 'vitepress'
 import llmstxt from 'vitepress-plugin-llms'
 import { loadEnv } from 'vite'
@@ -7,6 +8,7 @@ import { resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { mermaidMarkdown } from './mermaid.mjs'
+import { typographyMarkdown } from './typography-markdown.mjs'
 import { finalizeMachineDocs } from './machine-docs.mjs'
 import {
   SITE_ORIGIN, SITE_URL, TITLE_TEMPLATE, applyPageSeo, getNotFoundHead, isNotFoundPage
@@ -95,7 +97,11 @@ export default defineConfig({
   // 宽屏侧栏同时可见二十余章，按实际导航加载，避免首访把整栏下载一遍。
   router: { prefetchLinks: false },
   markdown: {
-    config: mermaidMarkdown,
+    config: (md) => {
+      mermaidMarkdown(md)
+      // 中文标题的词断点（构建期 BudouX）与正文两端对齐的门槛判定
+      typographyMarkdown(md)
+    },
     image: {
       lazyLoading: true
     }
@@ -122,7 +128,7 @@ export default defineConfig({
       // 根级 /llms.txt 使用 docs/public/llms.txt 手写产品版，故关闭插件生成
       llmstxt({
         domain: SITE_ORIGIN,
-        ignoreFiles: ['plans/**', 'AGENTS.md', 'en/**', 'public/demo/**'],
+        ignoreFiles: ['plans/**', 'AGENTS.md', 'en/**', 'ja/**', 'zh-tw/**', 'public/demo/**'],
         generateLLMsTxt: false,
         injectLLMHint: false,
         title: 'DeepStudent Documentation',
@@ -213,17 +219,15 @@ export default defineConfig({
   },
   // 添加多语言支持
   locales: {
+    ...siteLocales,
     root: {
-      label: '简体中文',
-      lang: 'zh-CN',
+      ...siteLocales.root,
       themeConfig: {
         lastUpdatedText: '最后更新时间'
       }
     },
     en: {
-      label: 'English',
-      lang: 'en-US',
-      link: '/en/',
+      ...siteLocales.en,
       /*
        * 英文站提供落地页（docs/en/index.md）、快速上手（docs/en/start.md）与 6 章英文用户指南（docs/en/user-guide/），
        * 完整 21 章参考文档正文仍为简体中文。

@@ -32,8 +32,7 @@ const { t, tm } = useI18n()
 
       <p class="ha__more">
         <span>{{ t('home.apps.more') }}</span>
-        <template v-for="(item, index) in tm('home.apps.extras')" :key="item.link">
-          <span v-if="index" class="ha__dot" aria-hidden="true">·</span>
+        <template v-for="item in tm('home.apps.extras')" :key="item.link">
           <a :href="item.link">{{ item.name }}</a>
         </template>
       </p>
@@ -42,9 +41,9 @@ const { t, tm } = useI18n()
 </template>
 
 <style scoped>
-/* 标题一行放不下时两行对半分，别把「用。」单独甩到第二行 */
+/* 标题的 balance 由全局 h1–h3 / .lp-title 那条规则给；
+   这里只留「断行写在文案里」（\n）才需要的 pre-line。 */
 .ha .lp-title {
-  text-wrap: balance;
   white-space: pre-line;
 }
 
@@ -169,7 +168,9 @@ const { t, tm } = useI18n()
   line-height: 1.7;
 }
 
+/* 分项之间只用间距分开（模板里没有分隔符），所以每一项都往右让一点 */
 .ha__more a {
+  margin-left: 6px;
   color: var(--lp-link);
   text-decoration: none;
 }
@@ -178,8 +179,15 @@ const { t, tm } = useI18n()
   text-decoration: underline;
 }
 
-.ha__dot {
-  color: var(--vp-c-text-3);
+/* 手机上换行后，行首那一项不要比说明文字更靠右 */
+@media (max-width: 639px) {
+  .ha__more {
+    gap: 2px 14px;
+  }
+
+  .ha__more a {
+    margin-left: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

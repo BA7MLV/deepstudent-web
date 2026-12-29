@@ -684,7 +684,8 @@ onUnmounted(() => {
 
 .sh__caption-actions {
   display: flex;
-  flex: 0 0 auto;
+  max-width: 100%;
+  justify-content: center;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;

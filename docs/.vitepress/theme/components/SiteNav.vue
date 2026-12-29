@@ -1,8 +1,10 @@
 <script setup>
+import { translationsFor } from '../i18n/routes.js'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, useRoute } from 'vitepress'
 import { useI18n } from '../i18n/index.js'
 import LanguageSwitch from './LanguageSwitch.vue'
+import BrandMark from './BrandMark.vue'
 
 const { isDark, frontmatter, lang } = useData()
 const route = useRoute()
@@ -10,25 +12,23 @@ const { t } = useI18n()
 const isEnglish = computed(() => lang.value === 'en-US' || (route.path || '').startsWith('/en/'))
 
 /**
- * 顶栏导航：**顶端透明、滚动后右侧浮出一颗胶囊**（左=品牌，右=导航与工具）。
+ * 顶栏导航：**一条通栏（左=品牌，中=漂浮白胶囊导航，右=工具与下载键）**。
+ *
+ * 三段：品牌贴左沿；导航是一颗**居中的白色胶囊**，里面几个导航项等距排开；
+ * 右侧是工具（文档页：搜索 / 主题 / 语言）与一颗下载键 —— 那颗键与首屏
+ * 「下载 macOS 版」同一套实体键材质（theme/styles/key.css 的 .dlk），深色下自动换成浅色键面。
+ * 顶栏本体在页面顶端透明，内容滚到下面才浮出底色与发丝线（见 <style>）。
  *
  * **落地页和文档页是两套 header**，按页面类型切换：
  *
  * · 落地页（`frontmatter.layout === 'home'`）：导航只留「文档 / 支持」两个出口；
  *   右侧只有「语言 + 下载」，搜索与主题工具不出现。
  * · 文档页：导航是路由（文档 / 路线图 / QA / 支持）；
- *   右侧是「搜索 + 主题 + 下载」，工具回到文档该有的样子。
- *
- * 版式有三处借鉴 notion.com：
- * 1. **导航在右**：左侧只留品牌，导航与工具、语言、下载并成右侧一丛
- *    （`justify-content: space-between` 两端撑开，左侧只有 logo）；
- * 2. **导航是朴素文字**：没有胶囊底、没有图标，靠字重而不是底色区分当前页；
- * 3. **右侧是「文字控件 + 圆角矩形实心按钮」**：按钮 8px 圆角，不是全圆胶囊。
- * 另外顶栏在页面顶端整条透明，滚动后右侧那一丛才浮成一颗胶囊
- * （品牌标始终不给底）—— 做法与取舍见 <style>。
+ *   右侧是「搜索 + 主题 + 语言 + 下载」。
  *
  * 语言开关只在存在互译版本的页面出现（两处引用都带 `v-if="isTranslatedPage"`）：
- * 首页、快速上手、指南总览与更新说明有对应的翻译页。其余章节的两种语言目录不同。
+ * 首页提供四种语言，快速上手、指南总览与更新说明提供中英文，
+ * 其余文档页仍只有中文，避免给一个「切了语言但正在读的页没了」的开关。
  *
  * 导航数据、工具栏是两个变体，改一边不会牵动另一边。
  * 文档搜索的 ⌘K / Ctrl+K 由 VitePress 全局注册，落地页没有搜索图标也不影响文档页。
@@ -39,21 +39,7 @@ const isEnglish = computed(() => lang.value === 'en-US' || (route.path || '').st
  */
 const isLanding = computed(() => frontmatter.value?.layout === 'home')
 
-const TRANSLATED_ROUTES = new Set([
-  '/', '/en/', '/start', '/en/start', '/user-guide/', '/en/user-guide/',
-  '/user-guide/changes-0-20-27', '/en/user-guide/changes-0-20-27'
-])
-
-const normalizeTranslatedPath = (p) => {
-  const clean = (p || '/').replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')
-  if (clean === '/en') return '/en/'
-  if (clean === '/user-guide' || clean === '/user-guide/') return '/user-guide/'
-  if (clean === '/en/user-guide' || clean === '/en/user-guide/') return '/en/user-guide/'
-  if (clean !== '/' && clean !== '/en/' && clean.endsWith('/')) return clean.slice(0, -1)
-  return clean || '/'
-}
-
-const isTranslatedPage = computed(() => TRANSLATED_ROUTES.has(normalizeTranslatedPath(route.path)))
+const isTranslatedPage = computed(() => Boolean(translationsFor(route.path)))
 
 const isExternal = (href) => /^https?:\/\//.test(href || '')
 
@@ -79,15 +65,64 @@ const NAV_LANDING = [
   { key: 'support', hrefKey: 'links.support' },
 ]
 
+/**
+ * 落地页顶栏中间那颗导航胶囊（版式照参考稿：品牌居左、导航居中、下载居右）。
+ * 内容与 NAV_LANDING 同一套文案（nav.landing.*），只是多铺两个出口：
+ * 文档 / 路线图 / 问答 / 支持 进胶囊，「下载」仍是右侧那颗实体键。
+ * 落地页不再渲染右侧那丛里的文字导航（见模板），免得同一组链接出现两遍。
+ */
+const NAV_LANDING_CENTER = [
+  { key: 'docs', href: '/what-is-deepstudent', enHref: '/en/user-guide/', match: NAV_DOCS[0].match },
+  { key: 'roadmap', href: '/timeline', match: ['/timeline'] },
+  { key: 'qa', href: '/A-Q', match: ['/A-Q'] },
+  { key: 'support', hrefKey: 'links.support', match: ['/support'] },
+]
+
+const resolveLink = (link, variant) => ({
+  ...link,
+  href: link.hrefKey ? t(link.hrefKey) : (isEnglish.value && link.enHref ? link.enHref : link.href),
+  text: t(`nav.${variant}.${link.key}`)
+})
+
 const links = computed(() => {
   const variant = isLanding.value ? 'landing' : 'docPage'
   const table = isLanding.value ? NAV_LANDING : NAV_DOCS
-  return table.map((link) => ({
-    ...link,
-    href: link.hrefKey ? t(link.hrefKey) : (isEnglish.value && link.enHref ? link.enHref : link.href),
-    text: t(`nav.${variant}.${link.key}`)
-  }))
+  return table.map((link) => resolveLink(link, variant))
 })
+
+const centerLinks = computed(() =>
+  NAV_LANDING_CENTER.map((link) => resolveLink(link, 'landing'))
+)
+
+/*
+ * 中间胶囊只在「真的挤得开」时出现。
+ *
+ * 品牌标、胶囊、右侧那丛是三段各自贴边 / 居中：视口一窄，居中的胶囊就会和两端叠上。
+ * 所以挂载后量一次：胶囊固有宽度 + 两端实际占宽 + 两侧各留 48px 呼吸，放不进栏宽就整个隐藏，
+ * 导航照旧从右侧那丛和汉堡面板里走（内容一条不少）。窗口缩放、字体加载完都重算。
+ *
+ * 量宽度用的是挂在胶囊上的 ref 而不是选择器：`display: none` 之后 offsetWidth 是 0，
+ * 所以只在「显示着」的那一次量，隐藏后保留结论，不反复在 0 与固有宽度之间跳。
+ */
+const centerShown = ref(true)
+const barEl = ref(null)
+const centerEl = ref(null)
+let resizeObserver = null
+
+const measureCenter = () => {
+  // 胶囊在 860px 以下不渲染（CSS 收起），量出来的 0 宽度没有意义
+  if (!isLanding.value || !window.matchMedia('(min-width: 860px)').matches) return
+  const bar = barEl.value
+  const pill = centerEl.value
+  if (!bar || !pill) return
+  const brand = bar.querySelector('.SNav__brand')
+  const actions = bar.querySelector('.SNav__actions')
+  const side = (brand?.offsetWidth ?? 0) + (actions?.offsetWidth ?? 0)
+  if (!bar.clientWidth || !pill.offsetWidth) return
+  const needed = side + pill.offsetWidth + 96
+  // 两个方向都判：窗口拉宽回来时胶囊要自己回来，而不是藏过一次就再也不出现
+  centerShown.value = needed <= bar.clientWidth
+}
 
 const norm = (p) => (p || '/').replace(/\.html$/, '').replace(/(.)\/$/, '$1')
 
@@ -113,6 +148,8 @@ let scrollRaf = 0
 const readScroll = () => {
   scrollRaf = 0
   scrolled.value = (window.scrollY || window.pageYOffset || 0) > 4
+  // 上次量的时候胶囊还藏着（量不到宽度），现在滚了，再量一次看挤不挤得开
+  if (!centerShown.value) measureCenter()
 }
 
 const onScroll = () => {
@@ -166,11 +203,19 @@ onMounted(() => {
   window.addEventListener('keydown', onKeydown)
   readScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
+  measureCenter()
+  if (typeof ResizeObserver !== 'undefined' && barEl.value) {
+    resizeObserver = new ResizeObserver(measureCenter)
+    resizeObserver.observe(barEl.value)
+  }
+  // 字体晚到会把胶囊撑宽一截，加载完再量一次
+  document.fonts?.ready?.then(measureCenter)
 })
 
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('scroll', onScroll)
+  resizeObserver?.disconnect()
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
   if (typeof document !== 'undefined') {
     document.documentElement.classList.remove('sn-menu-open')
@@ -184,55 +229,76 @@ onUnmounted(() => {
     CSS 判断不了页面类型（<html> 上没有落地页/文档页的标记），所以由这里挂出来；
     根元素是 SSR 出来的，class 随首屏 HTML 一起到，不会有「先渲染再消失」的一跳。
   -->
-  <header class="SNav" :class="{ 'is-scrolled': scrolled, 'SNav--doc': !isLanding }">
-    <div class="SNav__bar">
+  <header
+    class="SNav"
+    :class="{ 'is-scrolled': scrolled, 'SNav--doc': !isLanding, 'is-landing': isLanding }"
+  >
+    <!--
+      渐进模糊（只有落地页）：顶栏下面一层「背景模糊 + 底色」，蒙版让它自上而下淡出。
+      白字厚标题、深色窗口之类的硬边滚到条下时，在这一层里被揉开、颜色收向页面底色，
+      于是一张卡片能从顶栏底下「穿过去」而不是被一条硬线拦腰切掉 —— 做法见 <style>。
+      与正在改的版式无关：通栏实心还是三段式，这一层都只是压在上面的一层磨砂。
+    -->
+    <div v-if="isLanding" class="SNav__veil" aria-hidden="true" />
+
+    <div ref="barEl" class="SNav__bar">
       <!-- 左：品牌（PC 端只留图形标，与 Notion 一致；窄屏没有导航可让，补上字标） -->
       <a class="SNav__brand" :href="t('links.home')" aria-label="DeepStudent">
         <!--
-          黑白标：路径数据取自主仓库 helixnow/deep-student 的 public/logo-black.svg。
+          黑白标：BrandMark 的路径取自主仓库 helixnow/deep-student 的 public/logo-black.svg。
           用 currentColor 而不是 <img>，颜色只由 --sn-mark 决定，
           不再依赖两套图片文件，也就不可能出现彩色版本。
         -->
-        <svg
-          class="SNav__mark"
-          viewBox="0 0 126 126"
-          fill="none"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            d="M107.394 31.3911C107.394 34.1859 105.11 36.4515 102.292 36.4515C99.475 36.4515 97.191 34.1859 97.191 31.3911C97.191 28.5963 99.475 26.3307 102.292 26.3307C105.11 26.3307 107.394 28.5963 107.394 31.3911Z"
-            fill="currentColor"
-          />
-          <path
-            fill-rule="evenodd"
-            clip-rule="evenodd"
-            d="M10 29.6379C10 22.764 10 19.327 11.3378 16.7015C12.5145 14.3921 14.3921 12.5145 16.7015 11.3378C19.327 10 22.764 10 29.6379 10H96.3621C103.236 10 106.673 10 109.298 11.3378C111.608 12.5145 113.486 14.3921 114.662 16.7015C116 19.327 116 22.764 116 29.6379V35.6632C116 63.7837 116 77.844 110.527 88.5846C105.714 98.0323 98.0323 105.714 88.5846 110.527C77.844 116 63.7837 116 35.6632 116H29.6379C22.764 116 19.327 116 16.7015 114.662C14.3921 113.486 12.5145 111.608 11.3378 109.298C10 106.673 10 103.236 10 96.3621V29.6379ZM32.6636 38.85H53.598C72.1285 38.85 87.1504 53.8719 87.1504 72.4024C87.1504 90.9329 72.1285 105.955 53.598 105.955H32.6636C32.3707 105.955 32.2242 105.955 32.1004 105.952C25.4999 105.819 20.181 100.5 20.048 93.9C20.0456 93.7761 20.0456 93.6297 20.0456 93.3368V51.468C20.0456 51.1751 20.0456 51.0286 20.048 50.9048C20.181 44.3043 25.4999 38.9854 32.1004 38.8524C32.2242 38.85 32.3707 38.85 32.6636 38.85ZM95.8062 44.6188C103.183 44.6188 109.163 38.6866 109.163 31.3688C109.163 24.0511 103.183 18.1188 95.8062 18.1188C88.4294 18.1188 82.4493 24.0511 82.4493 31.3688C82.4493 38.6866 88.4294 44.6188 95.8062 44.6188ZM107.394 31.3911C107.394 34.1859 105.11 36.4515 102.292 36.4515C99.475 36.4515 97.191 34.1859 97.191 31.3911C97.191 28.5963 99.475 26.3307 102.292 26.3307C105.11 26.3307 107.394 28.5963 107.394 31.3911Z"
-            fill="currentColor"
-          />
-        </svg>
+        <BrandMark class="SNav__mark" />
         <span class="SNav__name">DeepStudent</span>
       </a>
 
-      <!-- 中：导航。两侧 flex: 0 0 auto，这里 flex: 1 占满剩余空间，把导航推到右侧 -->
-      <div class="SNav__actions">
-        <nav class="SNav__links" :aria-label="t('nav.primary')">
-          <a
-            v-for="link in links"
-            :key="link.href"
-            class="SNav__link"
-            :class="{ 'is-active': isActive(link) }"
-            :href="link.href"
-            :target="isExternal(link.href) ? '_blank' : undefined"
-            :rel="isExternal(link.href) ? 'noopener noreferrer' : undefined"
-            @click="onNavClick"
-          >{{ link.text }}</a>
-        </nav>
+      <!--
+        中：导航。绝对居中在整条顶栏的正中（不是占满剩余空间再往右推），
+        两侧 flex: 0 0 auto。
 
-        <!--
-          文档页 =「搜索 + 主题 + 语言 + 下载」；
-          落地页只有「语言 + 下载」，工具不出现（见 showTools）。
-        -->
+        落地页是参考稿那颗**浮起来的白胶囊**（文档 / 路线图 / 问答 / 支持），
+        挤不开时整颗收起，导航改走右侧那丛（见 centerShown）；
+        文档页仍是朴素文字，不套底。
+      -->
+      <nav
+        v-if="isLanding"
+        v-show="centerShown"
+        ref="centerEl"
+        class="SNav__links SNav__links--pill"
+        :aria-label="t('nav.primary')"
+      >
+        <a
+          v-for="link in centerLinks"
+          :key="link.href + link.text"
+          class="SNav__link"
+          :class="{ 'is-active': isActive(link) }"
+          :href="link.href"
+          :target="isExternal(link.href) ? '_blank' : undefined"
+          :rel="isExternal(link.href) ? 'noopener noreferrer' : undefined"
+          @click="onNavClick"
+        >{{ link.text }}</a>
+      </nav>
+      <nav v-else class="SNav__links" :aria-label="t('nav.primary')">
+        <a
+          v-for="link in links"
+          :key="link.href"
+          class="SNav__link"
+          :class="{ 'is-active': isActive(link) }"
+          :href="link.href"
+          :target="isExternal(link.href) ? '_blank' : undefined"
+          :rel="isExternal(link.href) ? 'noopener noreferrer' : undefined"
+          @click="onNavClick"
+        >{{ link.text }}</a>
+      </nav>
+
+      <!--
+        右：工具栏。文档页 =「搜索 + 主题 + 语言」+ 下载键；
+        落地页只有「语言」+ 下载键，工具不出现（见 showTools）。
+        下载键与首屏那颗「下载 macOS 版」同一材质（theme/styles/key.css 的 .dlk），
+        只保留一句话、链到下载页 —— 顶栏里不展开版本清单，见 <style>。
+      -->
+      <div class="SNav__actions">
         <div class="SNav__desktop">
           <template v-if="showTools">
             <button
@@ -271,17 +337,18 @@ onUnmounted(() => {
           </template>
 
           <!--
-            语言开关只在有互译版本的页面出现，
+            语言开关只展示当前页面已有的译本，
             其余仍只有中文的文档页隐藏该控件，避免切语言后跳离当前阅读页。
           -->
           <LanguageSwitch v-if="isTranslatedPage" bare />
-          <a
-            class="SNav__cta"
-            :href="downloadHref"
-            :target="isExternal(downloadHref) ? '_blank' : undefined"
-            :rel="isExternal(downloadHref) ? 'noopener noreferrer' : undefined"
-          >{{ t('nav.download') }}</a>
         </div>
+
+        <a
+          class="SNav__cta dlk dlk--primary dlk--lg"
+          :href="downloadHref"
+          :target="isExternal(downloadHref) ? '_blank' : undefined"
+          :rel="isExternal(downloadHref) ? 'noopener noreferrer' : undefined"
+        >{{ t('nav.download') }}</a>
 
         <button
           class="SNav__burger"
@@ -304,10 +371,11 @@ onUnmounted(() => {
 
     <Transition name="sn-drop">
       <div v-if="menuOpen" class="SNav__sheet">
+        <!-- 落地页面板里铺的是中间胶囊那四条（链路图 / 问答 / 支持都在） -->
         <nav class="SNav__sheet-links" :aria-label="t('nav.primary')">
           <a
-            v-for="link in links"
-            :key="link.href"
+            v-for="link in isLanding ? centerLinks : links"
+            :key="link.href + link.text"
             class="SNav__sheet-link"
             :class="{ 'is-active': isActive(link) }"
             :href="link.href"
@@ -338,7 +406,7 @@ onUnmounted(() => {
             </span>
           </button>
           <a
-            class="SNav__cta"
+            class="SNav__cta dlk dlk--primary dlk--lg"
             :href="downloadHref"
             :target="isExternal(downloadHref) ? '_blank' : undefined"
             :rel="isExternal(downloadHref) ? 'noopener noreferrer' : undefined"
@@ -352,22 +420,19 @@ onUnmounted(() => {
 
 <style scoped>
 /*
- * 顶端透明 → 滚动后右侧浮出一颗胶囊。
+ * 三段布局：品牌 · 居中导航胶囊 · 右侧工具与下载键。
  *
  * 状态只有两档，由 header 上的 .is-scrolled 决定（SiteNav 的 scroll 监听切换）：
- * · 页面在顶端：右侧那一丛完全透明 —— 没有底色、没有投影，
- *   只剩左侧的品牌标与右侧那一丛内容浮在页面上，整条从视口左沿铺到右沿；
- * · 滚动之后：右侧那一丛「显形」—— 实心底 + 全圆角 + 投影。
- *   左侧的品牌标**始终不是胶囊**，只有图形标本身，滚动前后都不给底。
+ * · 页面在顶端：整条透明 —— 品牌、导航胶囊、下载键各自浮在页面上，
+ *   没有通栏底色，也没有底部分界；
+ * · 滚动之后：通栏浮出一层与胶囊同色的底 + 一条发丝线，
+ *   让「压在内容上面的一条实心栏」读得出来。
  *
- * 关键取舍：**胶囊的几何在两档之间完全不变**，动的只有底色与投影。
- * 一开始写的是「滚动时把通栏收窄成胶囊」，但宽度一变，里面的按钮
- * 会跟着平移十几像素，滚到临界点时会看到内容横向一跳。
- * 现在尺寸只有一套（48px 高、圆角常驻），顶端透明时看不出圆角，
- * 滚动时只是把它「显影」出来 —— 零位移，过渡也不用管布局属性。
+ * 导航胶囊**始终**是有底的白胶囊（不随滚动显隐）：它是这一版版式的正中一景，
+ * 两档之间只有通栏底色在动，胶囊自身的几何与底色都不变 —— 滚动时零位移。
  *
- * 通栏（不再限宽）：品牌标贴视口左沿、右侧胶囊贴右沿，
- * 所以图形标落在 28px 上，不再被「居中限宽」推到一百多像素处。
+ * 通栏：品牌贴视口左沿、右侧一丛贴右沿，导航胶囊绝对居中在整条上，
+ * 与两侧内容各不相干；品牌落在 28px 上（16 + 12）。
  */
 .SNav {
   position: fixed;
@@ -376,14 +441,23 @@ onUnmounted(() => {
   left: 0;
   z-index: 30;
   height: var(--vp-nav-height);
-  /* 整条不吃指针事件：真正接收点击的是品牌标与右侧那颗胶囊，中间的空档留给页面内容 */
+  /* 整条不吃指针事件：真正接收点击的是品牌、导航胶囊与右侧一丛，空档留给页面内容 */
   pointer-events: none;
+  transition:
+    background-color var(--sn-capsule-dur) var(--sn-capsule-ease),
+    box-shadow var(--sn-capsule-dur) var(--sn-capsule-ease);
+}
+
+.SNav.is-scrolled {
+  background: var(--sn-bar-bg);
+  box-shadow: 0 1px 0 var(--sn-border);
 }
 
 .SNav__bar {
+  position: relative;
   display: flex;
   align-items: center;
-  /* 两端撑开：品牌贴左、胶囊贴右 */
+  /* 两端撑开：品牌贴左、工具贴右；导航靠绝对定位落在正中，不参与这条 flex */
   justify-content: space-between;
   gap: 12px;
   box-sizing: border-box;
@@ -392,24 +466,75 @@ onUnmounted(() => {
   pointer-events: none;
 }
 
-/* ── 右侧一丛（导航 + 工具 + 语言 + 下载）：顶端透明，滚动后显形成一颗胶囊 ── */
+/* ── 右侧一丛（工具 + 语言 + 下载）：自己不铺底，与导航胶囊分开 ── */
 .SNav__actions {
   display: flex;
   align-items: center;
+  gap: 6px;
   height: 48px;
-  /* 圆角常驻：透明时看不出来，滚动后不用现改几何 */
-  border-radius: 999px;
-  background: transparent;
-  box-shadow: 0 0 0 0 transparent;
   pointer-events: auto;
-  transition:
-    background-color var(--sn-capsule-dur) var(--sn-capsule-ease),
-    box-shadow var(--sn-capsule-dur) var(--sn-capsule-ease);
 }
 
-.SNav.is-scrolled .SNav__actions {
-  background: var(--sn-bar-bg);
-  box-shadow: var(--sn-capsule-shadow);
+/*
+ * 渐进模糊（只有落地页；文档页没有这一层 —— SiteNav--doc 另有一套整条实心顶栏）。
+ *
+ * 做法是 iOS / instant.page 那套「遮罩 + 背景模糊」：一层 backdrop-filter: blur()
+ * 铺在顶栏下面的带子里，再用 mask 让**模糊强度**自上而下递减 ——
+ * mask-image 管的是这一层（连同它的背景与 backdrop-filter 输出）的不透明度，
+ * 于是贴近顶栏的几像素是实的、往下逐渐化开，而不是一条 blur 硬边。
+ *
+ * 带子比栏高多出一截（--sn-veil-fade），那一截是淡出区：
+ * 顶栏本体 48px 高、居中在 64px 的 --vp-nav-height 里，所以实心区铺到栏底，
+ * 之后再用半个栏高的距离化开。任何内容滚进来都不会在栏沿处「咔嚓」断一刀。
+ *
+ * 底色取页面底色（--vp-c-bg）而不是白色 / 黑色：两种主题各自把内容收向自己的底，
+ * 深色下照抄一层白色渐隐，内容会先在条下泛出一片灰雾。
+ * 底色同样走蒙版，所以它只在实心区压一点点，淡出区里几乎不改变内容。
+ */
+.SNav__veil {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(var(--vp-nav-height) + var(--sn-veil-fade));
+  pointer-events: none;
+  /*
+   * 淡出终点留 0.001 而不是 0：很多浏览器在蒙版最后完全归零时会整层跳变，
+   * 留一个几乎看不见的值，过渡才是一路平滑地落到底。
+   */
+  --sn-veil-mask: linear-gradient(
+    to bottom,
+    #000 var(--vp-nav-height),
+    rgb(0 0 0 / 0.001) calc(var(--vp-nav-height) + var(--sn-veil-fade))
+  );
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--vp-c-bg) 12%, transparent),
+    transparent
+  );
+  -webkit-mask-image: var(--sn-veil-mask);
+  mask-image: var(--sn-veil-mask);
+}
+
+/*
+ * 只在真的滚过内容之后才上模糊：页面在顶端时首屏标题就在这条带子里，
+ * 没有东西「穿过」顶栏，先模糊反而把标题的鼻尖磨掉。
+ * 状态切换走 header 上的 .is-scrolled，和整条通栏浮出底色是同一根线。
+ */
+.SNav.is-scrolled .SNav__veil {
+  -webkit-backdrop-filter: blur(var(--sn-veil-blur)) saturate(1.6);
+  backdrop-filter: blur(var(--sn-veil-blur)) saturate(1.6);
+}
+
+/*
+ * 条里的字自己再上一层：小字号压在整条磨砂底下，即使蒙版全不透明，
+ * 也会被下面的模糊吃掉一点笔画的锐角，读起来像「隔着玻璃」。给它单独建一层渲染上下文。
+ * 导航胶囊是实心底，本来就不会被吃掉，这里只护住直接压在页面上那几块。
+ */
+.SNav__brand,
+.SNav__actions,
+.SNav__links {
+  isolation: isolate;
 }
 
 /* ── 左：品牌。不是胶囊 —— 只给图形标本身，没有任何底与投影 ── */
@@ -430,7 +555,10 @@ onUnmounted(() => {
   flex: 0 0 auto;
   width: 26px;
   height: 26px;
-  /* 黑白两态只由这里决定：浅色 #1a1a1a，深色 #ffffff */
+  /* 图形标不套底：它自己就是一枚圆角方块，外面再加圆角矩形只会把标记缩小又收一道边。
+     黑白两态只由这里决定：浅色 #1a1a1a，深色 #ffffff */
+  border-radius: 0;
+  background: none;
   color: var(--sn-mark);
 }
 
@@ -442,27 +570,37 @@ onUnmounted(() => {
   color: var(--sn-text);
 }
 
-/* ── 右胶囊里的导航：最靠左的一项，不再是顶栏中轴 ── */
+/* ── 中：导航胶囊。绝对居中，不参与两侧的 flex 分配 ── */
 .SNav__links {
+  /* 窄屏整条收起（那里只有品牌 + 下载键 + 汉堡） */
   display: none;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   align-items: center;
-  gap: 2px;
+  gap: var(--sn-nav-gap);
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 var(--sn-nav-pad);
+  border-radius: 999px;
+  /* 一颗常驻的实心白胶囊：与页面底色分开，不靠描边（深色下同理） */
+  background: var(--sn-capsule-bg);
+  box-shadow: var(--sn-capsule-shadow);
+  pointer-events: auto;
 }
 
 .SNav__link {
   display: inline-flex;
   align-items: center;
-  /* 与同一颗胶囊里的图标按钮、语言开关一样高，一行才对得齐 */
-  height: 32px;
-  padding: 0 12px;
+  height: 38px;
+  padding: 0 8px;
   border-radius: var(--sn-radius-ctl);
   font-size: 15px;
-  font-weight: 450;
+  font-weight: 500;
   line-height: 1;
   /*
-   * 与 Notion 一致：导航项同色同字重，靠 hover 底与「当前页加粗」区分，
-   * 不做灰/黑两档 —— 旧版把未选中项压到 --sn-text-muted，
-   * 在顶栏里会显得那一排字「没长齐」。
+   * 导航项同色同字重，靠 hover 底与「当前页加粗」区分。
+   * 字号比旧版（在右侧一丛里）大一号：这一版导航是正中一景，字要撑得住胶囊。
    */
   color: var(--sn-text);
   text-decoration: none;
@@ -478,12 +616,16 @@ onUnmounted(() => {
   font-weight: 600;
 }
 
-/* ── 右侧一丛：导航 + 工具 + 语言 + 下载，自己就是右胶囊 ── */
+/* 有底白胶囊里不能再用「浅灰底 hover」：那条 5% 的黑叠在白上几乎看不见，反而显脏。
+   换成一档更实的灰，悬停才读得出来 */
+.SNav__links--pill .SNav__link:hover {
+  background: var(--sn-capsule-hover);
+}
+
+/* ── 右侧一丛：紧贴右沿 ── */
 .SNav__actions {
   flex: 0 0 auto;
-  gap: 6px;
-  /* 与左胶囊同宽内边距：两端对称（16 + 12 = 28px） */
-  padding: 0 12px;
+  padding: 0;
 }
 
 .SNav__desktop {
@@ -518,29 +660,19 @@ onUnmounted(() => {
 }
 
 /*
- * 主按钮：圆角矩形（8px），不是全圆胶囊 —— Notion 的按钮语言就是这样，
- * 也把「顶栏的动作」和「落地页 Hero 的胶囊主按钮」在形状上分开。
- * 实心、无描边、无投影：扁平条上再叠一层投影只会显脏。
+ * 主按钮：与首屏那颗「下载 macOS 版」（HomeDownload.vue）**同一套材质与同一组几何** ——
+ * 面、边、顶部高光、底部暗线、两层落地影、悬停抬一档、按下沉 1u 全在
+ * theme/styles/key.css 的 `.dlk`，16px 字 / 45.7px 高 / 22u 内边距也与那颗对得上，
+ * 深浅两套跟着它一起换。原先那颗独立配色的实心胶囊（--sn-cta-*）连同变量一起撤掉。
+ *
+ * 这里只写顶栏这一个位置的差别：圆角覆盖成胶囊（key.css 的 10u 是方键的角），
+ * 与中间那颗导航胶囊同一条圆角语言；字距归零，跟导航项对齐。
+ * 只给一句话、链到下载页：顶栏里不展开版本清单，重活留给首屏与下载页。
  */
 .SNav__cta {
   display: none;
-  align-items: center;
-  height: 36px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--sn-radius-btn);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1;
+  --dlk-radius: calc(20 * var(--dlk-u));
   letter-spacing: 0;
-  text-decoration: none;
-  color: var(--sn-cta-text);
-  background: var(--sn-cta-bg);
-  transition: opacity 0.16s ease;
-}
-
-.SNav__cta:hover {
-  opacity: 0.86;
 }
 
 /* ── 移动端「三个横线」 ── */
@@ -609,7 +741,7 @@ onUnmounted(() => {
   max-height: calc(100vh - var(--vp-nav-height) - 24px);
   padding: 8px;
   border-radius: var(--sn-radius-panel);
-  /* 与顶栏同一张实心面 + 描边 + 投影；不用 backdrop 模糊（已经不是玻璃的语言了） */
+  /* 与顶栏同一张实心面 + 描边 + 投影；上一版用的是 backdrop 模糊，那属于玻璃那一路的语言，这里不再用 */
   background: var(--sn-menu-bg);
   border: 1px solid var(--sn-border);
   box-shadow: var(--sn-menu-shadow);
@@ -696,6 +828,18 @@ onUnmounted(() => {
 @media (max-width: 859px) {
   .SNav__bar {
     padding: 0 12px;
+  }
+}
+
+/*
+ * 空间紧一点时导航胶囊先收内边距：三项之间的空隙从 8px 收到 0、
+ * 胶囊内边距从 16px 收到 8px。两侧的品牌与右侧一丛宽度不变，
+ * 过程中胶囊只是变窄、仍然居中，不会碰到两侧。
+ */
+@media (max-width: 1080px) {
+  .SNav__links {
+    --sn-nav-pad: 8px;
+    --sn-nav-gap: 0px;
   }
 }
 

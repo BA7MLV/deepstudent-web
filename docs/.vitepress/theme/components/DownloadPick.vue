@@ -19,6 +19,7 @@
 import { computed, onMounted, ref } from 'vue'
 import CopyLine from './CopyLine.vue'
 import DlIcon from './DlIcon.vue'
+import DownloadButton from './DownloadButton.vue'
 import { useI18n } from '../i18n/index.js'
 import { track } from '../lib/analytics.js'
 import { backupUrl, primaryUrl } from '../utils/download-channel.js'
@@ -105,10 +106,10 @@ const meta = computed(() => {
       暂时没有 iPhone / iPad 安装包。把下载页链接发到电脑上，打开就能装：
     </p>
     <div v-if="canShare" class="dl-pick__actions">
-      <button type="button" class="dl-btn" @click="share">
-        <DlIcon name="download" />
+      <DownloadButton variant="secondary" size="lg" @click="share">
+        <template #icon><DlIcon name="download" /></template>
         发送到电脑
-      </button>
+      </DownloadButton>
     </div>
     <CopyLine :command="pageUrl" />
   </div>
@@ -117,25 +118,27 @@ const meta = computed(() => {
     <p class="lp-eyebrow">推荐</p>
 
     <div class="dl-pick__actions">
-      <a
+      <DownloadButton
         v-if="primary"
-        class="dl-btn"
+        variant="primary"
+        size="lg"
         :href="hrefOf(primary)"
         @click="onClick(primary)"
       >
-        <DlIcon name="download" />
+        <template #icon><DlIcon name="download" /></template>
         {{ labelFor(primary) }}
-      </a>
+      </DownloadButton>
 
-      <a
+      <DownloadButton
         v-if="secondary"
-        class="dl-btn dl-btn--ghost"
+        variant="secondary"
+        size="lg"
         :href="hrefOf(secondary)"
         @click="onClick(secondary)"
       >
-        <DlIcon name="download" />
+        <template #icon><DlIcon name="download" /></template>
         {{ labelFor(secondary) }}
-      </a>
+      </DownloadButton>
     </div>
 
     <p v-if="meta" class="dl-pick__meta">{{ meta }}</p>

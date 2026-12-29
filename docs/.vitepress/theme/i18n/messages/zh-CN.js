@@ -21,6 +21,8 @@ export default {
     /** 落地页顶栏：只留两个出口 */
     landing: {
       docs: '文档',
+      roadmap: '路线图',
+      qa: '问答',
       support: '支持'
     },
     /** 文档页顶栏：完整路由 */
@@ -117,8 +119,22 @@ export default {
 
     hero: {
       /** 口号，见主仓库 docs/brand/messaging.md §1；\n 是固定断行（标题 white-space: pre-line） */
-      title: '只专注学习本身就够了，\n剩下的都交给我。',
-      lede: ['开源、本地优先的 AI 学习工作台。', '让学习 Agent 把讲义变成笔记、练习和闪卡。'],
+      title: '学习只需专心，\n剩下交给我',
+      /**
+       * 口号里贴的两枚小图：贴在哪个词（前面 / 后面）、是哪种贴纸（见 HeroSticker.vue）。
+       * 位置只写锚点，不改 title —— 那句话还是分享图标题、词断点表的键、SSR 里的纯文字。
+       * · shot：一张真实界面截图裁成的圆角小卡（用哪张由下面的 titleShot 定）
+       * · brand：DeepStudent 的图形标，句末收一枚
+       * · side: 'after'：贴在锚点之后（默认贴在锚点之前）
+       */
+      titleStickers: [
+        { at: '专心', kind: 'shot' },
+        /* 句末没有标点，标直接跟在「交给我」后面 */
+        { at: '交给我', kind: 'brand', side: 'after' }
+      ],
+      /** 截图贴纸用哪张真实界面：features/<名>-light|dark.webp，与功能区那六扇窗同一份 */
+      titleShot: 'flow-review',
+      lede: ['开源、本地优先的 AI 学习工作台。', '它的学习 Agent，可直接操作学习桌面上的每一个应用。'],
       download: '立即下载',
       downloadMac: '下载 macOS 版',
       downloadWin: '下载 Windows 版',
@@ -130,16 +146,16 @@ export default {
       switchDownload: '切换下载版本',
       /* 下拉里要能分清 macOS 的两个包，所以这一处必须带架构；主按钮上不带 */
       downloadOptions: {
-        'mac-arm': 'macOS · Apple Silicon',
-        'mac-x64': 'macOS · Intel',
-        'win-x64': 'Windows · x64',
-        'linux-appimage': 'Linux · AppImage',
-        'linux-deb': 'Linux · deb',
-        'linux-rpm': 'Linux · rpm',
-        'android-arm64': 'Android · ARM64'
+        'mac-arm': 'macOS（Apple Silicon）',
+        'mac-x64': 'macOS（Intel）',
+        'win-x64': 'Windows（x64）',
+        'linux-appimage': 'Linux（AppImage）',
+        'linux-deb': 'Linux（deb）',
+        'linux-rpm': 'Linux（rpm）',
+        'android-arm64': 'Android（ARM64）'
       },
       quickStart: '快速上手',
-      note: '免费开源 · 无需注册 · 支持导入已有模型配置 · 资料默认存本机'
+      note: '免费开源（AGPL-3.0），无需注册，一键配好或导入 CC Switch / Claude Code 等配置，数据存本机'
     },
 
     /**
@@ -202,8 +218,9 @@ export default {
       close: '关闭',
       steps: [
         {
-          label: '想明白',
-          statement: '让它带着你的资料把问题讲透。',
+          /* title 是卡片正题（卡片与浮层共用），label 是下面那行小字，说清这一步做什么 */
+          label: '带着你的资料讲解',
+          title: '想明白',
           art: 'flow-think',
           alt: '回答界面截图：小标题「怎样接到自己的学习中」，正文引用学习档案里的两条记忆 [忆1] [忆2]，末尾是一条「AI 生成」标记',
           items: [
@@ -222,8 +239,8 @@ export default {
           ]
         },
         {
-          label: '记得住',
-          statement: '把理解变成按时排好的复习。',
+          label: '按间隔重复排好复习',
+          title: '记得住',
           art: 'flow-review',
           alt: '今日复习面板显示复习进度、新卡和学习中的卡片，下方可开始复习。',
           items: [

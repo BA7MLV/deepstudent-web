@@ -2,14 +2,18 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import * as Vue from 'vue'
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { compileTemplate, parse } from '@vue/compiler-sfc'
 
 import messages from '../docs/.vitepress/theme/i18n/messages/index.js'
 import { needsOpticalCenter } from '../docs/.vitepress/theme/utils/optical-center.js'
+import { splitWordBreaks } from '../docs/.vitepress/theme/utils/word-breaks.js'
+import { heroTitleTokens } from '../docs/.vitepress/theme/utils/hero-title.js'
 
 const require = createRequire(import.meta.url)
+
 const template = (name) => {
   const filename = new URL(`../docs/.vitepress/theme/components/${name}.vue`, import.meta.url)
   const { descriptor, errors } = parse(readFileSync(filename, 'utf8'))
@@ -26,10 +30,71 @@ const template = (name) => {
   return { descriptor, ssrRender: new Function('require', compiled.code)(require) }
 }
 
+/**
+ * 同一个模板再编一份**普通 render**，两条渲染路径都留着：
+ *  · 自己直接当组件用 `ssrRender`（下面 shellOnly 那几处）；
+ *  · 当**导入的组件**（HeroCard.vue 的 `<script setup>` 里 import 进来的 AppShell / WordBreaks）时用 `render`
+ *    —— Vue 解析组件名时内置组件优先，只有 render 是函数，这一层才按父模板登记的组件解析。
+ */
+const withRender = (name) => {
+  const filename = new URL(`../docs/.vitepress/theme/components/${name}.vue`, import.meta.url)
+  const source = readFileSync(filename, 'utf8')
+  const { descriptor } = parse(source)
+  const compiled = compileTemplate({
+    filename: filename.pathname,
+    source: descriptor.template.content,
+    id: name,
+    compilerOptions: { mode: 'function' },
+  })
+  assert.deepEqual(compiled.errors, [])
+  return { ...template(name), render: new Function('require', 'Vue', compiled.code)(require, Vue) }
+}
+
+/** 一段内联模板编成普通 render（桩组件用）；桩写坏了就在这里炸出来 */
+const withInlineRender = (source) => {
+  const compiled = compileTemplate({
+    filename: 'inline.vue',
+    id: 'inline',
+    source,
+    compilerOptions: { mode: 'function' },
+  })
+  assert.deepEqual(compiled.errors, [])
+  return new Function('require', 'Vue', compiled.code)(require, Vue)
+}
+
 const home = template('HomePage')
-const shell = template('AppShell')
+const shell = withRender('AppShell')
 const download = template('HomeDownload')
+const wordBreaks = withRender('WordBreaks')
+
+/*
+ * 首屏面板（HeroCard）的桩：只交代「插槽摆在哪、演示窗在哪」，排版细节不归这个测试管。
+ * 插槽里放什么、演示窗里那扇壳换哪个桩，都由测试自己登记（HomeDownload / AppShell）。
+ */
+const heroCardRender = withInlineRender(
+  '<div class="hc"><div class="hc__inner"><slot name="pill" /><slot name="title" />' +
+    '<slot name="lede" /><slot name="actions" /><div id="demo"><AppShell /></div></div></div>'
+)
+
 const emptyDecoration = { render: () => null }
+
+/*
+ * AppShell 的桩：模板与样式用真的，setup 只把首屏会读到的状态压平 ——
+ * 标题、导语、截图、图注都在 SSR 里，正是这个文件要核对的东西。
+ */
+const shellStub = (t, locale, words) => ({
+  render: shell.render,
+  setup: () => ({
+    t,
+    locale,
+    isDark: false,
+    measured: false,
+    showFrame: false,
+    loading: true,
+    canEmbed: false,
+    previewStatus: words.appShell.waiting,
+  }),
+})
 
 /** 只渲染 AppShell，用来单独检查壳本身的 SSR 输出。 */
 const shellOnly = (locale = 'zh-CN') => {
@@ -38,7 +103,7 @@ const shellOnly = (locale = 'zh-CN') => {
     return String(value).replace(/\{(\w+)\}/g, (_, key) => params[key] ?? '')
   }
   return createSSRApp({
-    ssrRender: shell.ssrRender,
+    render: shell.render,
     setup: () => ({
       t,
       locale,
@@ -79,21 +144,14 @@ for (const [locale, words] of Object.entries(messages)) {
         openFaq: 0,
         // 用真的判定，别在这里拿桩糊过去 —— SSR 输出里那个类就是它算出来的
         optical: (text) => (needsOpticalCenter(text) ? 'lp-optical' : undefined),
+        // 首屏口号的分段也走真实现：贴纸位置 + 词断点是同一份逻辑，SSR 里的文字必须还是整句
+        hero: heroTitleTokens(words.home.hero.title, words.home.hero.titleStickers, locale),
+        heroShot: words.home.hero.titleShot,
       }),
     })
-    app.component('AppShell', {
-      ssrRender: shell.ssrRender,
-      setup: () => ({
-        t,
-        locale,
-        isDark: false,
-        measured: false,
-        showFrame: false,
-        loading: true,
-        canEmbed: false,
-        previewStatus: words.appShell.waiting,
-      }),
-    })
+        // 首屏面板的桩：标题 / 导语 / 按钮都是插槽内容，演示壳按登记的 AppShell 桩渲染
+    app.component('HeroCard', { render: heroCardRender })
+    app.component('AppShell', shellStub(t, locale, words))
     app.component('HomeDownload', {
       ssrRender: download.ssrRender,
       setup: () => ({
@@ -116,6 +174,7 @@ for (const [locale, words] of Object.entries(messages)) {
     })
     for (const component of [
       'HeroStarfield',
+      'HeroSticker',
       'StepFlow',
       'DlIcon',
       'DesktopDemo',
@@ -125,13 +184,29 @@ for (const [locale, words] of Object.entries(messages)) {
     ]) {
       app.component(component, emptyDecoration)
     }
+    // 标题现在包在 <WordBreaks> 里（词断点）。用真断点表 + 真模板渲染，
+    // 面板内的词断点（文章标题）也依赖这一份 —— HeroCard 里同样是导入的组件，上面包过一层
+    // SSR 输出里既有 <wbr> 也有文案，和线上一致；断点规则另有 tests/typography.test.mjs 管。
+    app.component('WordBreaks', {
+      render: wordBreaks.render,
+      props: { text: { type: String, required: true } },
+      setup: (props) => ({
+        parts: splitWordBreaks(props.text, locale),
+        text: props.text,
+      }),
+    })
 
     // SSR runs without mount hooks: no browser frame can make the hero visible here.
     const html = await renderToString(app)
     const escapeHtml = (text) => text.replaceAll('&', '&amp;')
     assert.match(html, /class="t-stagger is-shown [^"]*"/)
-    assert.match(html, /<h1[^>]*>[^<]+<\/h1>/)
-    assert.ok(html.includes(words.home.hero.title))
+    // 首屏标题必须出现在 SSR 里。标题现在被词断点切成多个片段（`只专<wbr>注学习`），
+    // 所以只断言「h1 里出现了首行的开头」以及整串文字被切完——不要求连续出现。
+    assert.match(html, /<h1[^>]*>[\s\S]*?<\/h1>/)
+    const heroInside = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? ''
+    const heroPlain = heroInside.replace(/<[^>]+>/g, '')
+    assert.equal(heroPlain, words.home.hero.title, '首屏标题的文字被词断点改动了')
+    assert.ok(html.includes(words.home.hero.title.split('\n')[0].slice(0, 2)))
     assert.match(html, /href="\/download"/)
     // 服务端认不出设备：按钮一律指向下载页，不替用户选包、也不带 download 属性
     assert.ok(html.includes(words.home.hero.download))
@@ -142,7 +217,12 @@ for (const [locale, words] of Object.entries(messages)) {
     assert.doesNotMatch(html, /home-download__menu/)
     assert.ok(html.includes(`href="${words.links.quickStart}"`), `缺少快速上手链接：${words.links.quickStart}`)
     assert.ok(html.includes(escapeHtml(words.home.hero.note)), 'Hero 零顾虑提示未出现在 SSR 中')
-    assert.ok(html.includes(escapeHtml(words.home.cta.title)), '底部 CTA 标题未出现在 SSR 中')
+    // 标题带词断点后会被 <wbr> 切开，所以先把标签剥掉再比对整串文字。
+    const stripTags = (chunk) => chunk.replace(/<[^>]+>/g, '')
+    assert.ok(
+      stripTags(html).includes(words.home.cta.title),
+      '底部 CTA 标题未出现在 SSR 中'
+    )
     assert.ok(html.includes(escapeHtml(words.home.cta.lede)), '底部 CTA 导语未出现在 SSR 中')
     assert.ok(html.includes(words.appShell.previewTitle))
     assert.ok(html.includes(words.appShell.previewDescription))

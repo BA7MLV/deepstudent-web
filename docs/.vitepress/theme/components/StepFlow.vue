@@ -272,20 +272,22 @@ onUnmounted(() => {
           :key="step.label"
           class="pair__card"
         >
-          <p class="pair__label">{{ step.label }}</p>
-          <h3 class="pair__title">
-            <!-- 卡片的唯一交互元素：伪元素铺满整张卡，见 .pair__hit::after -->
-            <button
-              :ref="(el) => (triggers[index] = el)"
-              type="button"
-              class="pair__hit"
-              aria-haspopup="dialog"
-              :aria-expanded="open && openIndex === index"
-              @click="openSheet(index)"
-            >{{ step.statement }}</button>
-          </h3>
+          <div class="pair__head">
+            <h3 class="pair__title">
+              <!-- 卡片的唯一交互元素：伪元素铺满整张卡，见 .pair__hit::after -->
+              <button
+                :ref="(el) => (triggers[index] = el)"
+                type="button"
+                class="pair__hit"
+                aria-haspopup="dialog"
+                :aria-expanded="open && openIndex === index"
+                @click="openSheet(index)"
+              >{{ step.title }}</button>
+            </h3>
+            <p class="pair__label">{{ step.label }}</p>
+          </div>
 
-          <!-- 一扇「窗」：真实界面截图，从卡片底边升上来 -->
+          <!-- 一扇「窗」：真实界面截图，从卡片底边升上来；外层 span 只为定位，不占文档流 -->
           <span :class="['pair__shot', `pair__shot--${index}`]">
             <FeatureShot :name="step.art" :alt="step.alt" />
           </span>
@@ -335,7 +337,7 @@ onUnmounted(() => {
 
           <div class="sheet__copy">
             <p class="sheet__label">{{ current.label }}</p>
-            <h3 id="flow-sheet-title" class="sheet__title">{{ current.statement }}</h3>
+            <h3 id="flow-sheet-title" class="sheet__title">{{ current.title }}</h3>
             <ul class="sheet__items">
               <li v-for="item in current.items" :key="item.title" class="sheet__item">
                 <h4 class="sheet__item-title">{{ item.title }}</h4>
@@ -385,17 +387,23 @@ onUnmounted(() => {
   isolation: isolate;
 }
 
+.pair__head {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+}
+
 .pair__label {
-  margin: 0;
+  margin: 10px 0 0;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.01em;
-  color: var(--lp-text);
+  color: var(--lp-text-3);
 }
 
 .pair__title {
-  margin: 8px 0 0;
+  margin: 0;
   max-width: 16em;
   font-size: clamp(1.5rem, 2.4vw, 2rem);
   font-weight: 600;

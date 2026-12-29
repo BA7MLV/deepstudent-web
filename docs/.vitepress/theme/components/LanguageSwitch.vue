@@ -1,4 +1,5 @@
 <script setup>
+import { landingRoutes, translationsFor } from '../i18n/routes.js'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData, useRoute, useRouter } from 'vitepress'
 import { useI18n } from '../i18n/index.js'
@@ -15,33 +16,11 @@ const props = defineProps({
 const route = useRoute()
 const router = useRouter()
 const { site } = useData()
-const { t } = useI18n()
-
-/** 站点 locales（取自 `config.js` 的 `locales`），只保留有 link 的项 */
-const locales = computed(() => {
-  const raw = site.value?.locales
-  if (!raw || typeof raw !== 'object') return []
-
-  return Object.entries(raw)
-    .map(([key, value]) => {
-      const label = value?.label
-      const link = value?.link ?? (key === 'root' ? '/' : undefined)
-      return {
-        key,
-        label: typeof label === 'string' ? label : key,
-        link: typeof link === 'string' ? link : undefined,
-      }
-    })
-    .filter((l) => typeof l.link === 'string')
-})
-
-/** 当前语言：最长前缀优先，避免 '/' 把 /en/ 抢走 */
-const currentKey = computed(() => {
-  const path = route.path || '/'
-  const sorted = [...locales.value].sort((a, b) => (b.link?.length || 0) - (a.link?.length || 0))
-  const hit = sorted.find((l) => l.link && path.startsWith(l.link))
-  return hit?.key ?? locales.value[0]?.key ?? ''
-})
+const { t, locale: currentKey } = useI18n()
+const group = computed(() => translationsFor(route.path))
+const locales = computed(() => Object.values(site.value.locales)
+  .map(({ lang, label }) => ({ key: lang, label, link: group.value?.[lang] }))
+  .filter(item => item.link))
 
 const currentIndex = computed(() => locales.value.findIndex((l) => l.key === currentKey.value))
 const currentLabel = computed(() => locales.value[currentIndex.value]?.label ?? '')
@@ -115,34 +94,12 @@ const closeMenu = (refocus = false) => {
 
 const toggle = () => (open.value ? closeMenu() : openMenu())
 
-const TRANSLATED_ROUTE_MAP = {
-  '/': { root: '/', en: '/en/' },
-  '/en/': { root: '/', en: '/en/' },
-  '/start': { root: '/start', en: '/en/start' },
-  '/en/start': { root: '/start', en: '/en/start' },
-  '/user-guide/': { root: '/user-guide/', en: '/en/user-guide/' },
-  '/en/user-guide/': { root: '/user-guide/', en: '/en/user-guide/' },
-  '/user-guide/changes-0-20-27': { root: '/user-guide/changes-0-20-27', en: '/en/user-guide/changes-0-20-27' },
-  '/en/user-guide/changes-0-20-27': { root: '/user-guide/changes-0-20-27', en: '/en/user-guide/changes-0-20-27' },
-}
-
-const normalizeRoutePath = (p) => {
-  const clean = (p || '/').replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')
-  if (clean === '/en') return '/en/'
-  if (clean === '/user-guide' || clean === '/user-guide/') return '/user-guide/'
-  if (clean === '/en/user-guide' || clean === '/en/user-guide/') return '/en/user-guide/'
-  if (clean !== '/' && clean !== '/en/' && clean.endsWith('/')) return clean.slice(0, -1)
-  return clean || '/'
-}
-
 const choose = async (locale) => {
   closeMenu()
   if (!locale?.link || locale.key === currentKey.value) return
 
-  const currentPath = normalizeRoutePath(route.path)
-  const mapped = TRANSLATED_ROUTE_MAP[currentPath]?.[locale.key]
-  const target = mapped || locale.link
-  const isDocSwitch = Boolean(mapped) && target !== '/' && target !== '/en/'
+  const target = locale.link
+  const isDocSwitch = group.value !== landingRoutes
 
   // 落地页保留 hash / 查询串；切文档页时去掉可能不匹配的 hash，保留 search
   const { hash, search } =
@@ -276,6 +233,7 @@ watch(
           <li
             v-for="(locale, index) in locales"
             :key="locale.key"
+            :lang="locale.key"
             class="LangSelect__item"
             :class="{ 'is-selected': locale.key === currentKey, 'is-active': index === activeIndex }"
             role="option"

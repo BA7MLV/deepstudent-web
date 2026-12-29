@@ -4,16 +4,16 @@ import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises'
 import { resolve, relative, extname, dirname, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync, brotliCompressSync } from 'node:zlib'
+import { landingRoutes, translationGroups } from '../docs/.vitepress/theme/i18n/routes.js'
 
 const DEFAULT_DIST = resolve('docs/.vitepress/dist')
 const DEFAULT_SITE = 'https://deepstudent.cn/'
-const TRANSLATED_HTML_PAIRS = [
-  ['index.html', 'en/index.html'],
-  ['start.html', 'en/start.html'],
-  ['user-guide/index.html', 'en/user-guide/index.html'],
-  ['user-guide/changes-0-20-27.html', 'en/user-guide/changes-0-20-27.html']
-]
-const TRANSLATED_HTML_FILES = new Set(TRANSLATED_HTML_PAIRS.flat())
+
+const htmlFile = route => route.slice(1) + (route.endsWith('/') ? 'index.html' : '.html')
+const LANDINGS = new Set(Object.values(landingRoutes).map(htmlFile))
+const TRANSLATED_HTML_FILES = new Set(translationGroups.flatMap(group =>
+  Object.values(group).map(htmlFile)
+))
 const MERMAID_CHUNK = /(?:mermaid|flowDiagram|flowchart|mindmap|timeline|gantt|sequenceDiagram|classDiagram|stateDiagram|erDiagram|pieDiagram|infoDiagram|journey|quadrant|sankey|xychart|blockDiagram|packet|c4Diagram|architecture|requirementDiagram|kanban|gitGraph|elk)/i
 
 export function isMermaidEnginePreload(url) {
@@ -48,12 +48,6 @@ async function filesBelow(directory) {
 /** Clean URLs are request paths; HTML filenames remain unchanged on disk. */
 export function pagePath(file) {
   return `/${file.replaceAll(sep, '/').replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')}`
-}
-
-function expectedAlternates(zhFile, enFile, site) {
-  const zhUrl = new URL(pagePath(zhFile), site).href
-  const enUrl = new URL(pagePath(enFile), site).href
-  return { 'zh-CN': zhUrl, 'en-US': enUrl, 'x-default': zhUrl }
 }
 
 export function candidateFiles(pathname) {
@@ -172,28 +166,27 @@ export async function auditSite({ dist = DEFAULT_DIST, site = DEFAULT_SITE } = {
     if (!indexedUrls.has(url)) fail('sitemap-orphan', 'sitemap.xml', url)
     if (/\.html(?:$|[?#])/.test(url)) fail('sitemap-not-clean', 'sitemap.xml', url)
   }
-  for (const file of ['index.html', 'en/index.html']) {
+  for (const file of LANDINGS) {
     const page = pageByFile.get(file)
     if (!page) { fail('landing-missing', file, 'Landing page missing.'); continue }
     for (const link of page.links.filter((link) => link.rel === 'modulepreload')) {
       if (isMermaidEnginePreload(link.href || '')) fail('homepage-mermaid-preload', file, link.href)
     }
   }
-  for (const [zhFile, enFile] of TRANSLATED_HTML_PAIRS) {
-    const zhPage = pageByFile.get(zhFile)
-    const enPage = pageByFile.get(enFile)
-    if (!zhPage && !enPage) continue
-    const expected = expectedAlternates(zhFile, enFile, site)
-    for (const [file, page] of [[zhFile, zhPage], [enFile, enPage]]) {
+  for (const group of translationGroups) {
+    const files = Object.values(group).map(htmlFile)
+    if (!files.some(file => pageByFile.has(file))) continue
+    const expected = { ...group, 'x-default': group['zh-CN'] }
+    for (const file of files) {
+      const page = pageByFile.get(file)
       if (!page) {
-        if (file !== 'index.html' && file !== 'en/index.html') {
-          fail('translation-missing', file, `Missing reciprocal translation for ${file === zhFile ? enFile : zhFile}.`)
-        }
+        if (!LANDINGS.has(file)) fail('translation-missing', file, 'Missing reciprocal translation.')
         continue
       }
       const alternates = page.links.filter((link) => link.rel === 'alternate' && link.hreflang)
       for (const [language, href] of Object.entries(expected)) {
-        if (alternates.filter((link) => link.hreflang === language && link.href === href).length !== 1) {
+        const url = new URL(href, site).href
+        if (alternates.filter((link) => link.hreflang === language && link.href === url).length !== 1) {
           fail('hreflang-mismatch', file, `${language} must point once to ${href}.`)
         }
       }
