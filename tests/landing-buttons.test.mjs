@@ -6,6 +6,7 @@ const read = (name) =>
   readFileSync(new URL(`../docs/.vitepress/theme/components/${name}`, import.meta.url), 'utf8')
 
 const key = read('key.css')
+const journey = read('journey.css')
 const homeDownload = read('HomeDownload.vue')
 const homePage = read('HomePage.vue')
 
@@ -68,6 +69,14 @@ test('文字档没有面：渐变、描边与投影都收回', () => {
   // 下划线只挂文字，箭头跟着文字挪
   assert.match(key, /\.key--text \.key__label \{[^}]*text-decoration: underline;/)
   assert.match(key, /\.key--text:hover \.key__arrow \{[^}]*translateX/)
+})
+
+/* 首屏的「快速上手」只要一行灰字：连悬停时也不许出下划线 */
+test('首屏文字档收掉下划线', () => {
+  assert.match(
+    journey,
+    /\.lp-hero__actions \.key--text \.key__label,\s*\.lp-hero__actions \.key--text:hover \.key__label \{\s*text-decoration: none;/
+  )
 })
 
 test('按下时整体下沉 1u，悬停时抬起的那层变高', () => {

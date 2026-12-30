@@ -28,6 +28,7 @@ DeepStudent is an open-source, local-first study agent workbench that turns cour
 - [0.20.27 开发预览](https://deepstudent.cn/user-guide/changes-0-20-27)介绍原文定位、卡片复习、移动端操作与备份恢复的变化。
 - [常见问题](https://deepstudent.cn/A-Q)：安装更新、`0.11.x → 0.20.x` 迁移、安全模式恢复、模型连接、资料检索、Anki 制卡与数据隐私。
 - [架构与开发者文档](https://deepstudent.cn/developers)：Electron 45 / Capacitor 8.6 / WebUI & PWA / Cordis 4 双内核插件架构、本地开发构建命令与主仓库技术文档索引。
+- [品牌资源](https://deepstudent.cn/brand)、[Brand assets](https://deepstudent.cn/en/brand)、[品牌資源](https://deepstudent.cn/zh-tw/brand)、[ブランド素材](https://deepstudent.cn/ja/brand)：标志用法、SVG 与透明 PNG、浅深色配色、字体、CSS 变量和 JSON 下载。
 - [支持](https://deepstudent.cn/support)：社区、问题反馈与联系邮箱。
 - [关于 DeepStudent](https://deepstudent.cn/about)：项目定位、系统组成、开源仓库与联系方式。
 - [更新日志](https://deepstudent.cn/changelog) 逐版查看新功能、改进和修复。
@@ -69,7 +70,7 @@ DeepStudent is an open-source, local-first study agent workbench that turns cour
 
 ## 规范来源与机器可读版本
 
-- [中文首页](https://deepstudent.cn/)与 [English homepage](https://deepstudent.cn/en/)：产品落地页。
+- [中文首页](https://deepstudent.cn/)、[English homepage](https://deepstudent.cn/en/)、[繁體中文首頁](https://deepstudent.cn/zh-tw/)、[日本語トップページ](https://deepstudent.cn/ja/)：产品落地页。
 - [完整 Markdown 文档](https://deepstudent.cn/llms-full.txt)：简体中文用户指南与核心文档的合并版本（英文指南请访问上方对应 HTML 链接或主仓库 `docs/user-guide/en/`）。
 - [网站地图](https://deepstudent.cn/sitemap.xml)：可索引页面列表。
 - [主项目仓库](https://github.com/helixnow/deep-student)、[网站仓库](https://github.com/BA7MLV/ds-web)与[许可证](https://github.com/helixnow/deep-student/blob/main/LICENSE)。

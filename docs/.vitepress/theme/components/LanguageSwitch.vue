@@ -23,7 +23,9 @@ const locales = computed(() => {
   const raw = site.value?.locales
   if (!raw || typeof raw !== 'object') return []
 
+  const available = translationsFor(route.path)
   return Object.entries(raw)
+    .filter(([key]) => !available || available[key])
     .map(([key, value]) => {
       const label = value?.label
       const link = value?.link ?? (key === 'root' ? '/' : undefined)
@@ -123,7 +125,7 @@ const choose = async (locale) => {
 
   const mapped = translationsFor(route.path)?.[locale.key]
   const target = mapped || locale.link
-  const isDocSwitch = Boolean(mapped) && target !== '/' && target !== '/en/'
+  const isDocSwitch = Boolean(mapped) && target !== locale.link
 
   // 落地页保留 hash / 查询串；切文档页时去掉可能不匹配的 hash，保留 search
   const { hash, search } =

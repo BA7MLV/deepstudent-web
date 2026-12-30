@@ -19,6 +19,16 @@ export function useFeatureGallery(features) {
     let frame = 0
     let top = 0
 
+    // 两侧渐隐带只在「这一侧确实被滚走了一部分」时出现：
+    // 固定滚动看已走的行程，原生横滑看 scrollLeft。
+    function veils() {
+      const pinned = distance > 0
+      const max = pinned ? distance : Math.max(0, viewport.scrollWidth - viewport.clientWidth)
+      const at = pinned ? Math.max(0, Math.min(distance, offset())) : viewport.scrollLeft
+      viewport.dataset.veilStart = at > 1 ? 'on' : 'off'
+      viewport.dataset.veilEnd = max - at > 1 ? 'on' : 'off'
+    }
+
     function offset() {
       return top - section.getBoundingClientRect().top
     }
@@ -28,6 +38,7 @@ export function useFeatureGallery(features) {
       const x = Math.max(0, Math.min(distance, offset()))
       section.style.setProperty('--shift', -x + 'px')
       section.style.setProperty('--progress', x / distance)
+      veils()
     }
 
     function requestRender() {
@@ -53,6 +64,7 @@ export function useFeatureGallery(features) {
         window.addEventListener('scroll', requestRender, { passive: true })
         render()
       }
+      veils()
     }
 
     // Tab 跳到画面外的卡片时，按同一比例移动页面。
@@ -91,12 +103,17 @@ export function useFeatureGallery(features) {
     eligible.addEventListener('change', measure)
     window.addEventListener('resize', resize)
     track.addEventListener('focusin', reveal)
+    viewport.addEventListener('scroll', veils, { passive: true })
+    // 固定滚动时位移由 CSS 时间线驱动，窗口滚动也要重新判断两侧是否有内容
+    window.addEventListener('scroll', veils, { passive: true })
     measure()
     dispose = () => {
       observer.disconnect()
       eligible.removeEventListener('change', measure)
       window.removeEventListener('resize', resize)
       track.removeEventListener('focusin', reveal)
+      viewport.removeEventListener('scroll', veils)
+      window.removeEventListener('scroll', veils)
       reset()
     }
   })

@@ -1,5 +1,5 @@
 import { catalog } from './theme/i18n/messages/index.js'
-import { translatedPairs } from './theme/i18n/routes.js'
+import { translatedPairs, localeTags } from './theme/i18n/routes.js'
 
 export const SITE_ORIGIN = 'https://deepstudent.cn'
 export const SITE_URL = `${SITE_ORIGIN}/`
@@ -8,7 +8,7 @@ export const TITLE_TEMPLATE = ':title｜DeepStudent'
 
 const REPOSITORY_URL = 'https://github.com/helixnow/deep-student'
 /** 由 scripts/gen-share-images.mjs 生成；换图必须换文件名，各平台按 URL 缓存分享图 */
-const shareImage = (locale) => `${SITE_ORIGIN}/img/og-2026-12-journey${locale === 'en-US' ? '-en' : ''}.png`
+const shareImage = (locale) => `${SITE_ORIGIN}/img/og-2026-12-mac${locale === 'en-US' ? '-en' : ''}.png`
 const SCHEMA_ID = 'deepstudent-schema'
 const DEFAULT_DESCRIPTION = {
   'zh-CN':
@@ -16,7 +16,7 @@ const DEFAULT_DESCRIPTION = {
   'en-US':
     'DeepStudent is an open-source, local-first study agent workbench whose agent works in notes, mind maps, exam sets and flashcards.'
 }
-const LANDING_PATHS = new Set(['index.md', 'en/index.md'])
+const LANDING_PATHS = new Set(Object.values(translatedPairs[0]))
 const GUIDE_INDEX = 'user-guide/index.md'
 const EN_GUIDE_INDEX = 'en/user-guide/index.md'
 
@@ -119,7 +119,7 @@ function createGraph(pageData, { pageUrl, pageTitle, description, locale, isLand
       '@id': websiteId,
       name: SITE_NAME,
       url: SITE_URL,
-      inLanguage: ['zh-CN', 'en-US'],
+      inLanguage: Object.values(localeTags),
       publisher: { '@id': organizationId }
     },
     {
@@ -189,7 +189,7 @@ export function applyPageSeo(pageData) {
   }
   if (!pageData.relativePath?.endsWith('.md')) return pageData
 
-  const locale = pageData.relativePath.startsWith('en/') ? 'en-US' : 'zh-CN'
+  const locale = localeTags[pageData.relativePath.split('/')[0]] || 'zh-CN'
   const isLanding = LANDING_PATHS.has(pageData.relativePath)
   const pageUrl = getPageUrl(pageData.relativePath)
   const pageTitle = getPageTitle(pageData)
@@ -197,13 +197,15 @@ export function applyPageSeo(pageData) {
     DEFAULT_DESCRIPTION[locale]
   pageData.description = description
   const translatedPair = translatedPairs.find(
-    (pair) => pair.zh === pageData.relativePath || pair.en === pageData.relativePath
+    (pair) => Object.values(pair).includes(pageData.relativePath)
   )
+  const versions = Object.entries(translatedPair || {})
   const alternates = translatedPair ? [
-    ['link', { rel: 'alternate', hreflang: 'zh-CN', href: getPageUrl(translatedPair.zh) }],
-    ['link', { rel: 'alternate', hreflang: 'en-US', href: getPageUrl(translatedPair.en) }],
+    ...versions.map(([key, file]) =>
+      ['link', { rel: 'alternate', hreflang: localeTags[key], href: getPageUrl(file) }]),
     ['link', { rel: 'alternate', hreflang: 'x-default', href: getPageUrl(translatedPair.zh) }],
-    ['meta', { property: 'og:locale:alternate', content: locale === 'en-US' ? 'zh_CN' : 'en_US' }]
+    ...versions.filter(([key]) => localeTags[key] !== locale).map(([key]) =>
+      ['meta', { property: 'og:locale:alternate', content: localeTags[key].replace('-', '_') }])
   ] : []
 
   pageData.frontmatter.head = [

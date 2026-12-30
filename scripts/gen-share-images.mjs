@@ -4,7 +4,7 @@
  * 演示镜像一重拍海报（见 AppShell.vue 顶部注释），
  * 或者首屏标题 / 副标改了，照着跑一遍即可，不用回忆当初的排版和尺寸。
  *
- *   docs/public/img/og-2026-12-journey[-en].png             1200×630 中英文分享卡（og:image / twitter:image）
+ *   docs/public/img/og-2026-12-mac[-en].png             1200×630 中英文分享卡（og:image / twitter:image）
  *   docs/public/img/example/软件主页图-<宽>.webp    带窗壳的界面图，640 / 960 / 1280 / 1600 四档
  *
  * 取值的理由：
@@ -31,7 +31,7 @@ import en from '../docs/.vitepress/theme/i18n/messages/en-US.js'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PUBLIC = join(ROOT, 'docs/public')
 const POSTER = (suffix) => join(PUBLIC, `demo-poster${suffix}.webp`)
-const OG_OUT = (suffix) => join(PUBLIC, `img/og-2026-12-journey${suffix}.png`)
+const OG_OUT = (suffix) => join(PUBLIC, `img/og-2026-12-mac${suffix}.png`)
 const MAIN_OUT = (width) => join(PUBLIC, `img/example/软件主页图-${width}.webp`)
 const MAIN_WIDTHS = [640, 960, 1280, 1600]
 
@@ -91,17 +91,23 @@ const ogHtml = (posterUrl, logoSvg, lang, hero) => `<!doctype html><html lang="$
   .brand svg { width: 40px; height: 40px; }
   h1 { margin: 0; font-size: 44px; line-height: 1.2; white-space: nowrap; font-weight: 600; letter-spacing: -0.02em; }
   p { margin: 0; font-size: 24px; line-height: 1.6; color: #55555a; }
-  .foot { margin-top: 10px; font-size: 18px; color: #86868b; }
-  .shot { position: absolute; right: 42px; top: 50%; transform: translateY(-50%); }
+  :lang(zh) h1 { font-size: 64px; }
+  :lang(zh) p { font-size: 32px; line-height: 1.5; }
+  :lang(en) p { font-size: 27px; }
+  .foot { display: grid; grid-template-columns: repeat(4, 28px); gap: 14px 20px; margin-top: 16px;
+    font-size: 21px; color: #58585f; fill: currentColor; }
+  .foot span { grid-column: 1 / -1; }
+  .foot svg { width: 28px; height: 28px; }
+  .shot { position: absolute; left: 636px; top: 60px; }
   ${windowStyles}
 </style>
 <div class="copy">
   <div class="brand">${logoSvg}DeepStudent</div>
   <h1>${escape(hero.title).replace('\n', '<br>')}</h1>
   <p>${hero.lede.map(escape).join('<br>')}</p>
-  <div class="foot">deepstudent.cn · macOS / Windows / Linux / Android</div>
+  <div class="foot">${platformIcons}<span>DeepStudent.cn</span></div>
 </div>
-<div class="shot">${windowShell(posterUrl, 532)}</div>`
+<div class="shot">${windowShell(posterUrl, SCREEN.w)}</div>`
 
 const shoot = (html, out, { width, height, scale = 1, transparent = false }) => {
   const args = [
@@ -114,6 +120,9 @@ const shoot = (html, out, { width, height, scale = 1, transparent = false }) => 
 }
 
 const work = await mkdtemp(join(tmpdir(), 'ds-share-'))
+const platformIcons = (await Promise.all(['apple', 'windows', 'linux', 'android'].map(
+  name => readFile(join(ROOT, `scripts/lib/${name}.svg`), 'utf8')
+))).join('')
 const logoSvg = (await readFile(join(PUBLIC, 'logo-black.svg'), 'utf8')).replace(/<\?xml[^>]*>/, '')
 const args = process.argv.slice(2)
 const lang = args.includes('--lang')

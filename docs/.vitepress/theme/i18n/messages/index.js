@@ -1,7 +1,9 @@
+import tw, { catalog as twCatalog } from './zh-TW.js'
+import ja, { catalog as jaCatalog } from './ja-JP.js'
 import zhCN, { catalog as zhCatalog } from './zh-CN.js'
 import enUS, { catalog as enCatalog } from './en-US.js'
 
-export const catalog = { 'zh-CN': zhCatalog, 'en-US': enCatalog }
+export const catalog = { 'zh-CN': zhCatalog, 'en-US': enCatalog, 'zh-TW': twCatalog, 'ja-JP': jaCatalog }
 
 /**
  * 默认语言，也是找不到翻译时的回退目标；与 config.js 里 locales.root.lang 一致。
@@ -21,5 +23,7 @@ export const FALLBACK_LOCALE = 'zh-CN'
  */
 export default {
   'zh-CN': zhCN,
-  'en-US': enUS
+  'en-US': enUS,
+  'zh-TW': tw,
+  'ja-JP': ja
 }

@@ -42,7 +42,7 @@ test('browser and social titles share the same page title and VitePress template
   assert.equal(getPageTitle(makePage({ titleTemplate: true })), '快速上手 | DeepStudent')
   assert.equal(getPageTitle(makePage({ titleTemplate: '学习文档' })), '快速上手 | 学习文档')
   assert.equal(getPageTitle(makePage({ titleTemplate: 'DeepStudent' })), '快速上手')
-  for (const relativePath of ['index.md', 'en/index.md']) {
+  for (const relativePath of ['index.md', 'en/index.md', 'zh-tw/index.md', 'ja/index.md']) {
     const page = makePage({ relativePath, title: 'DeepStudent — Learn',
       frontmatter: { layout: 'home', titleTemplate: false } })
     assert.equal(findMeta(head(page), 'og:title'), 'DeepStudent — Learn')
@@ -52,9 +52,10 @@ test('browser and social titles share the same page title and VitePress template
 
 test('only translated page pairs advertise reciprocal hreflang links', () => {
   const landingAlternates = [
-    ['zh-CN', SITE_URL], ['en-US', `${SITE_URL}en/`], ['x-default', SITE_URL]
+    ['zh-CN', SITE_URL], ['en-US', `${SITE_URL}en/`],
+    ['zh-TW', `${SITE_URL}zh-tw/`], ['ja-JP', `${SITE_URL}ja/`], ['x-default', SITE_URL]
   ]
-  for (const relativePath of ['index.md', 'en/index.md']) {
+  for (const relativePath of ['index.md', 'en/index.md', 'zh-tw/index.md', 'ja/index.md']) {
     const items = head(makePage({ relativePath }))
     assert.deepEqual(items.filter(([, attrs]) => attrs?.hreflang)
       .map(([, attrs]) => [attrs.hreflang, attrs.href]), landingAlternates)
@@ -244,7 +245,7 @@ test('robots exclusions apply to every crawler while public assets remain crawla
 test('English and Chinese guide pages use their own share cards across metadata', () => {
   for (const [relativePath, suffix] of [['start.md', ''], ['en/start.md', '-en']]) {
     const tags = head(makePage({ relativePath }))
-    const expected = `${SITE_URL}img/og-2026-12-journey${suffix}.png`
+    const expected = `${SITE_URL}img/og-2026-12-mac${suffix}.png`
     assert.equal(findMeta(tags, 'og:image'), expected)
     assert.equal(findMeta(tags, 'twitter:image'), expected)
     assert.equal(getGraph(tags).find(item => item['@type'] === 'TechArticle').image, expected)

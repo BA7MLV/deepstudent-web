@@ -132,10 +132,10 @@
 /* primary：近黑石板面，白字，字上压一道暗影把白字「刻」进去 */
 .key--primary {
   --key-face-a: #404859;
-  --key-face-b: #273042;
+  --key-face-b: var(--ds-action);
   --key-hover-a: #485164;
   --key-hover-b: #2f394d;
-  --key-down-a: #273042;
+  --key-down-a: var(--ds-action);
   --key-down-b: #404859;
   --key-edge: #12161f;
   --key-hi: rgb(255 255 255 / 18%);
@@ -284,10 +284,10 @@
  */
 .dark .key--primary {
   --key-face-a: #f4f6f9;
-  --key-face-b: #e5e9ef;
+  --key-face-b: var(--ds-action);
   --key-hover-a: #ffffff;
   --key-hover-b: #edf0f4;
-  --key-down-a: #e5e9ef;
+  --key-down-a: var(--ds-action);
   --key-down-b: #f4f6f9;
   --key-edge: #cdd3dc;
   --key-hi: rgb(255 255 255 / 95%);

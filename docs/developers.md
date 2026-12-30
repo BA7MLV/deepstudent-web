@@ -6,6 +6,8 @@ description: DeepStudent v0.20 架构与开发者文档：Electron 45、Capacito
 
 本页为参与 DeepStudent 源码构建、自托管部署或 `.dstuplugin` 插件开发的开发者提供快速入口。日常使用说明请阅读 [用户指南总览](/user-guide/)，架构演进背景见 [项目历程](/timeline)。
 
+为插件、网站或教程添加 DeepStudent 标志时，可从[品牌资源](/brand)下载透明图片、CSS 变量与 JSON 配色表。
+
 ## v0.20 双内核插件架构概览
 
 桌面端、Android 和 WebUI 共用 TypeScript 业务代码与插件契约。不同平台的能力由宿主提供。

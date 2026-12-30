@@ -235,6 +235,7 @@ onUnmounted(() => {
             语言开关只在有互译版本的页面出现，
             其余仍只有中文的文档页隐藏该控件，避免切语言后跳离当前阅读页。
           -->
+          <!-- 星标只在落地页出现：文档页顶栏不给星数，免得把阅读页变成推广位 -->
           <RepoLink v-if="isLanding" />
           <LanguageSwitch v-if="isTranslatedPage" bare />
           <a
@@ -334,16 +335,25 @@ onUnmounted(() => {
   padding: 0 16px;
   pointer-events: auto;
   background: var(--sn-bar-bg);
+  -webkit-backdrop-filter: var(--sn-blur);
+  backdrop-filter: var(--sn-blur);
 }
 
-.SNav:not(.SNav--doc):not(.is-scrolled) .SNav__bar {
+/*
+ * 页面停在顶端（还没向下滑）时整条无色：落地页与文档页一样。
+ * 模糊也一起关掉 —— 只把背景设透明、留着 backdrop-filter，首屏仍会横一道磨砂带。
+ */
+.SNav:not(.is-scrolled) .SNav__bar {
   background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .SNav:not(.SNav--doc) .SNav__bar {
+  /* 与 .journey 同一条竖线：内容栏 = min(--journey-width, --hero-max-width)，
+   * 品牌标自带 12px 内距，减掉它 logo 才落在标题那一列上。 */
   --content-width: min(var(--journey-width), var(--hero-max-width));
   --bar-pad: max(0px, (100% - var(--content-width)) / 2 - 12px);
   padding-inline: var(--bar-pad);
-  padding-inline: round(nearest, var(--bar-pad), 4px);
 }
 
 .SNav:not(.SNav--doc) .SNav__links { gap: 4px; }
@@ -354,7 +364,7 @@ onUnmounted(() => {
 .SNav:not(.SNav--doc) .SNav__sheet-foot { gap: 8px; padding-bottom: 8px; }
 
 .SNav.is-scrolled .SNav__bar {
-  box-shadow: 0 1px 0 var(--vp-c-divider);
+  box-shadow: 0 1px 0 var(--sn-border);
 }
 
 .SNav__brand {
@@ -401,15 +411,15 @@ onUnmounted(() => {
   font-size: 15px;
   font-weight: 450;
   line-height: 1;
-  /*
-   * 与 Notion 一致：导航项同色同字重，靠 hover 底与「当前页加粗」区分，
-   * 不做灰/黑两档 —— 旧版把未选中项压到 --sn-text-muted，
-   * 在顶栏里会显得那一排字「没长齐」。
-   */
-  color: var(--sn-text);
+  color: var(--sn-link);
   text-decoration: none;
   white-space: nowrap;
   transition: background-color 0.16s ease;
+}
+
+.SNav__link:is(:hover, :focus-visible, .is-active),
+.SNav__sheet-link:is(:hover, :focus-visible, .is-active) {
+  color: var(--sn-text);
 }
 
 .SNav__link:hover {
@@ -555,8 +565,10 @@ onUnmounted(() => {
   max-height: calc(100dvh - var(--vp-nav-height) - 24px);
   padding: var(--lp-menu-pad, 8px);
   border-radius: var(--sn-radius-panel);
-  /* 与顶栏同一张实心面 + 描边 + 投影；不用 backdrop 模糊（已经不是玻璃的语言了） */
+  /* 与顶栏同一张面：留一点透，压一层模糊；描边与投影仍负责和页面分开 */
   background: var(--sn-menu-bg);
+  -webkit-backdrop-filter: var(--sn-blur);
+  backdrop-filter: var(--sn-blur);
   border: 1px solid var(--sn-border);
   box-shadow: var(--sn-menu-shadow);
   overflow-y: auto;
@@ -574,7 +586,7 @@ onUnmounted(() => {
   border-radius: var(--sn-radius-ctl);
   font-size: 15px;
   font-weight: 450;
-  color: var(--sn-text);
+  color: var(--sn-link);
   text-decoration: none;
   transition: background-color 0.16s ease;
 }
@@ -647,7 +659,8 @@ onUnmounted(() => {
 }
 @media (max-width: 859px) {
   .SNav:not(.SNav--doc) .SNav__actions { padding-right: 0; }
-  .SNav__bar {
+  /* 落地页窄屏的品牌与标题同一内缩，交给 --bar-pad；这里只收文档页的通用内距 */
+  .SNav--doc .SNav__bar {
     padding: 0 12px;
   }
 }
@@ -675,7 +688,7 @@ onUnmounted(() => {
 }
 @media (min-width: 860px) and (max-width: 1050px) {
   .SNav__link { padding-inline: 6px; font-size: 14px; }
-  .SNav:not(.SNav--doc) .SNav__bar { padding-inline: 12px; }
+  /* 只收导航项的间距，条本身仍按内容栏内缩：否则 860–1050 之间 logo 会离开标题那条竖线 */
   .SNav:not(.SNav--doc) .SNav__name { display: none; }
 }
 </style>

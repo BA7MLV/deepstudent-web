@@ -9,11 +9,19 @@ const DEFAULT_DIST = resolve('docs/.vitepress/dist')
 const DEFAULT_SITE = 'https://deepstudent.cn/'
 const TRANSLATED_HTML_PAIRS = [
   ['index.html', 'en/index.html'],
+  ['brand.html', 'en/brand.html'],
+  ['changelog.html', 'en/changelog.html'],
   ['start.html', 'en/start.html'],
   ['user-guide/index.html', 'en/user-guide/index.html'],
   ['user-guide/changes-0-20-27.html', 'en/user-guide/changes-0-20-27.html']
 ]
-const TRANSLATED_HTML_FILES = new Set(TRANSLATED_HTML_PAIRS.flat())
+const EXTRA_TRANSLATIONS = {
+  'index.html': { 'zh-TW': 'zh-tw/index.html', 'ja-JP': 'ja/index.html' },
+  'brand.html': { 'zh-TW': 'zh-tw/brand.html', 'ja-JP': 'ja/brand.html' }
+}
+const TRANSLATED_HTML_FILES = new Set([
+  ...TRANSLATED_HTML_PAIRS.flat(), ...Object.values(EXTRA_TRANSLATIONS).flatMap(Object.values)
+])
 const MERMAID_CHUNK = /(?:mermaid|flowDiagram|flowchart|mindmap|timeline|gantt|sequenceDiagram|classDiagram|stateDiagram|erDiagram|pieDiagram|infoDiagram|journey|quadrant|sankey|xychart|blockDiagram|packet|c4Diagram|architecture|requirementDiagram|kanban|gitGraph|elk)/i
 
 export function isMermaidEnginePreload(url) {
@@ -182,9 +190,18 @@ export async function auditSite({ dist = DEFAULT_DIST, site = DEFAULT_SITE } = {
   for (const [zhFile, enFile] of TRANSLATED_HTML_PAIRS) {
     const zhPage = pageByFile.get(zhFile)
     const enPage = pageByFile.get(enFile)
-    if (!zhPage && !enPage) continue
+    const extra = EXTRA_TRANSLATIONS[zhFile] || {}
+    const hasExtra = Object.values(extra).some(file => pageByFile.has(file))
+    if (!zhPage && !enPage && !hasExtra) continue
     const expected = expectedAlternates(zhFile, enFile, site)
-    for (const [file, page] of [[zhFile, zhPage], [enFile, enPage]]) {
+    const translations = [[zhFile, zhPage], [enFile, enPage]]
+    if (zhFile !== 'index.html' || hasExtra) {
+      for (const [lang, file] of Object.entries(extra)) {
+        expected[lang] = new URL(pagePath(file), site).href
+        translations.push([file, pageByFile.get(file)])
+      }
+    }
+    for (const [file, page] of translations) {
       if (!page) {
         if (file !== 'index.html' && file !== 'en/index.html') {
           fail('translation-missing', file, `Missing reciprocal translation for ${file === zhFile ? enFile : zhFile}.`)

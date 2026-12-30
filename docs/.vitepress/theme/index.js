@@ -5,6 +5,7 @@ import Layout from './Layout.vue'
 import HomePage from './components/HomePage.vue'
 import { scheduleAnalytics } from './lib/analytics.js'
 import './custom.css'
+import { installTypography } from './lib/typography.js'
 
 let mediumZoomLoader
 
@@ -72,7 +73,9 @@ export default {
       nextTick(() => initZoom())
     }
 
+    let stopTypography
     onMounted(() => {
+      stopTypography = installTypography()
       scheduleAnalytics(import.meta.env.VITE_LA_CONFIG)
       window.addEventListener('ds-docs-zoom-refresh', onZoomRefresh)
       nextTick(() => {
@@ -84,6 +87,7 @@ export default {
     watch(() => route.path, onZoomRefresh)
 
     onUnmounted(() => {
+      stopTypography?.()
       if (typeof window !== 'undefined') {
         window.removeEventListener('ds-docs-zoom-refresh', onZoomRefresh)
       }

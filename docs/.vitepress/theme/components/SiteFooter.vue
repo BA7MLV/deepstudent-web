@@ -136,7 +136,10 @@ onUnmounted(() => {
     <div class="lp-wrap lp-footer__inner">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <a class="lp-footer__brand" :href="t('links.home')">DeepStudent</a>
-        <LanguageSwitch bare />
+        <div class="flex items-center gap-4">
+          <a class="text-sm hover:underline" :href="`${t('links.home')}brand`">{{ t('brand.title') }}</a>
+          <LanguageSwitch bare />
+        </div>
       </div>
 
       <div class="lp-footer__bottom">

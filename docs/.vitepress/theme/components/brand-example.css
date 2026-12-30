@@ -1,0 +1,7 @@
+.study-note {
+  background: var(--ds-paper);
+  color: var(--ds-ink);
+  font: 16px/1.65 var(--ds-font-sans);
+  padding: calc(4 * var(--ds-grid));
+  border-radius: var(--ds-radius-panel);
+}

@@ -4,8 +4,9 @@ import { useI18n } from '../i18n/index.js'
 import { observeNearViewport } from '../lib/deferred-work.js'
 
 const { t } = useI18n()
-const track = ref(null)
+const root = ref(null)
 const stage = ref(null)
+const edge = ref(null)
 const typeSize = ref(null)
 const near = ref(false)
 const failed = ref(false)
@@ -14,43 +15,52 @@ let cleanup
 let typeObserver
 
 onMounted(() => {
-  const el = track.value
+  const el = root.value
   stop = observeNearViewport(el, visible => {
     if (!visible) return
     near.value = true
     stop?.()
   }, 480)
 
-  // 单独放大文字时，山脊上的固定取景可能裁字。保留静态照片和下方真实标题。
-  if (!window.ResizeObserver) return
-  typeObserver = new ResizeObserver(([entry]) => {
-    el.classList.toggle('large-type', entry.contentRect.height > 20)
-  })
-  typeObserver.observe(typeSize.value)
+  // 标记与裁剪上沿同步。正文距顶还剩两倍栏高时开始滑回，抵达锚点时归位。
+  const nav = document.querySelector('.SNav:not(.SNav--doc)')
+  const desktop = el.nextElementSibling
+  const resetPin = () => nav?.style.removeProperty('--mountain-shift')
+  const readPin = () => {
+    if (!nav || !desktop || !edge.value?.offsetHeight) return resetPin()
+    const height = nav.offsetHeight
+    const entering = edge.value.getBoundingClientRect().top - height - 2
+    const leaving = height - desktop.getBoundingClientRect().top
+    const shift = Math.round(Math.max(entering, leaving))
+    if (shift >= 0) return resetPin()
+    nav.style.setProperty('--mountain-shift', `0 ${shift}px`)
+  }
 
-  if (CSS.supports('animation-timeline: view()') &&
-    CSS.supports('animation-range: contain 0px contain 1px')) return
-
-  // 不支持滚动时间线时，拖动同一组暂停的 CSS 关键帧。
+  const nativeTimeline = CSS.supports('animation-timeline: view()') &&
+    CSS.supports('animation-range: contain 0px contain 1px')
   const clamp = value => Math.max(0, Math.min(1, value))
   let frame = 0
   let start, height, distance
   const draw = () => {
     frame = 0
-    if (!distance) return
+    if (nativeTimeline) return readPin()
+    if (!distance) return resetPin()
+    // 兼容模式先更新暂停的关键帧，再在同一帧读取上沿。
     const y = window.scrollY - start
     el.style.setProperty('--open', clamp(y / (.75 * distance)))
     el.style.setProperty('--hold', clamp(4 * y / distance - 3))
     el.style.setProperty('--progress', clamp(y / distance))
     el.style.setProperty('--exit', clamp((y - distance) / height))
     el.style.setProperty('--flat', clamp(1 + (y - distance - height) / 120))
+    readPin()
   }
   const schedule = () => { if (!frame) frame = requestAnimationFrame(draw) }
   const measure = () => {
+    if (nativeTimeline) return schedule()
     const style = getComputedStyle(stage.value)
-    if (style.position !== 'sticky') {
+    if (el.hidden || style.position !== 'sticky') {
       distance = 0
-      return
+      return resetPin()
     }
     height = stage.value.getBoundingClientRect().height
     const bounds = el.getBoundingClientRect()
@@ -58,23 +68,33 @@ onMounted(() => {
     start = bounds.top + window.scrollY - parseFloat(style.top)
     schedule()
   }
-  // 上方的窄屏功能卡可展开，随其高度重新定位。svh 不随地址栏收放。
-  const observer = new ResizeObserver(measure)
-  observer.observe(el)
-  observer.observe(el.previousElementSibling)
-  const unwatch = observeNearViewport(el, visible => {
-    if (visible) {
+  if (window.ResizeObserver) {
+    typeObserver = new ResizeObserver(entries => {
+      // 单独放大文字时，山脊上的固定取景可能裁字。保留静态照片和下方真实标题。
+      const type = entries.find(entry => entry.target === typeSize.value)
+      if (type) el.classList.toggle('large-type', type.contentRect.height > 20)
       measure()
-      window.addEventListener('scroll', schedule, { passive: true })
-    } else {
-      window.removeEventListener('scroll', schedule)
-    }
+    })
+    typeObserver.observe(typeSize.value)
+    typeObserver.observe(el)
+    typeObserver.observe(el.previousElementSibling)
+  }
+  const detach = () => {
+    window.removeEventListener('scroll', schedule)
+    window.removeEventListener('resize', measure)
+    cancelAnimationFrame(frame)
+    frame = 0
+    resetPin()
+  }
+  const unwatch = observeNearViewport(el, visible => {
+    if (!visible) return detach()
+    measure()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', measure)
   })
   cleanup = () => {
     unwatch()
-    observer.disconnect()
-    window.removeEventListener('scroll', schedule)
-    cancelAnimationFrame(frame)
+    detach()
   }
 })
 onUnmounted(() => {
@@ -86,9 +106,10 @@ onUnmounted(() => {
 
 <template>
   <!-- 只作转场。真实标题、操作和 #desktop 锚点都留在后面的桌面区。 -->
-  <div id="desktop-landscape" ref="track" aria-hidden="true" :hidden="failed">
+  <div id="desktop-landscape" ref="root" aria-hidden="true" :hidden="failed">
     <span ref="typeSize" class="type-size" />
     <div ref="stage" class="mountain-stage">
+      <span ref="edge" class="mountain-edge motion" />
       <span class="caption motion" :data-text="t('home.desktop.title')" />
       <div class="aperture motion">
         <div class="photo motion">
@@ -129,7 +150,7 @@ onUnmounted(() => {
 .photo, .aperture, .ridge, .shade { position: absolute; inset: 0; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
 .dark .photo { filter: brightness(.8); }
-.caption, .rise, .foreground, .meter, .sheet, .ridge { display: none; }
+.mountain-edge, .caption, .rise, .foreground, .meter, .sheet, .ridge { display: none; }
 [data-text]::before { content: attr(data-text); }
 
 @media (scripting: enabled) {
@@ -139,7 +160,9 @@ onUnmounted(() => {
   and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @supports (height: 100svh) and (clip-path: inset(0 round 8px)) {
     #desktop-landscape:not(.large-type) {
-      --stage: calc(100svh - var(--vp-nav-height));
+      /* 舞台占满整屏，也就把顶栏那一条也拿了进来：段落贴顶后山景一直吸到
+       * 视口最上沿，照片铺到 0 而不是从栏下开始，顶栏才能干净地让出去。 */
+      --stage: 100svh;
       --hold-length: clamp(210px, 300 * 100svh / 896, 360px);
       --grow: calc(3 * var(--hold-length));
       --distance: calc(4 * var(--hold-length));
@@ -153,11 +176,13 @@ onUnmounted(() => {
       height: calc(var(--end) + var(--stage));
       margin-bottom: calc(-1 * var(--stage));
       view-timeline-name: --mountain;
-      view-timeline-inset: var(--vp-nav-height) calc(100% - 100svh);
+      /* 舞台现在吸在 0，时间线的上沿也跟着收到 0：
+       * 否则动画要比吸附晚 --vp-nav-height 才开始，贴顶后先空转 64px。 */
+      view-timeline-inset: 0 calc(100% - 100svh);
     }
     #desktop-landscape:not(.large-type) .mountain-stage {
       position: sticky;
-      top: var(--vp-nav-height);
+      top: 0;
       height: var(--stage);
       background: transparent;
       text-align: center;
@@ -185,11 +210,20 @@ onUnmounted(() => {
       animation-name: leave;
     }
     .caption:lang(en) { font-size: min(var(--heading), 12vw); }
+    #desktop-landscape:not(.large-type) .mountain-edge {
+      display: block;
+      position: absolute;
+      inset: 0 auto 0 0;
+      animation-name: track-edge;
+    }
+    .mountain-edge, .aperture {
+      --edge: calc(50% - var(--frame) * .3 + var(--offset));
+      animation-timing-function: var(--ease);
+    }
     .aperture {
       --x: calc(50% - var(--frame) / 2);
       --y: calc(50% - var(--frame) * .3);
       animation-name: expand;
-      animation-timing-function: var(--ease);
       background: linear-gradient(#eef1f2, #aab4bc 55%, #1e2924);
     }
     /* 图片、前景蒙版共用同一个 16:9 坐标系，竖屏也只裁一次。 */
@@ -312,9 +346,13 @@ onUnmounted(() => {
     }
   }
 }
+@keyframes track-edge {
+  from { transform: translateY(var(--edge)); }
+  to { transform: translateY(0); }
+}
 @keyframes expand {
   from {
-    clip-path: inset(calc(var(--y) + var(--offset)) var(--x)
+    clip-path: inset(var(--edge) var(--x)
       calc(var(--y) - var(--offset)) round 8px);
   }
   to { clip-path: inset(0 round 0); }

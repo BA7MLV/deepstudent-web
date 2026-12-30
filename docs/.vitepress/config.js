@@ -40,6 +40,7 @@ const guideSidebar = [
       { text: '更新日志', link: '/changelog' },
       { text: '项目历程', link: '/timeline.md' },
       { text: '架构与开发者文档', link: '/developers.md' },
+      { text: '品牌资源', link: '/brand' },
       { text: '支持', link: '/support.md' },
       { text: '关于我们', link: '/about.md' },
     ]
@@ -123,7 +124,7 @@ export default defineConfig({
       // 根级 /llms.txt 使用 docs/public/llms.txt 手写产品版，故关闭插件生成
       llmstxt({
         domain: SITE_ORIGIN,
-        ignoreFiles: ['plans/**', 'AGENTS.md', 'en/**', 'public/demo/**'],
+        ignoreFiles: ['plans/**', 'AGENTS.md', 'en/**', 'ja/**', 'zh-tw/**', 'public/demo/**'],
         generateLLMsTxt: false,
         injectLLMHint: false,
         title: 'DeepStudent Documentation',
@@ -222,6 +223,8 @@ export default defineConfig({
         lastUpdatedText: '最后更新时间'
       }
     },
+    'zh-tw': { label: '繁體中文', lang: 'zh-TW', link: '/zh-tw/' },
+    ja: { label: '日本語', lang: 'ja-JP', link: '/ja/' },
     en: {
       label: 'English',
       lang: 'en-US',
@@ -271,6 +274,7 @@ export default defineConfig({
               collapsed: false,
               items: [
                 { text: 'Changelog', link: '/en/changelog' },
+                { text: 'Brand assets', link: '/en/brand' },
                 { text: 'Download (GitHub Releases)', link: 'https://github.com/helixnow/deep-student/releases/latest' },
                 { text: 'Support (GitHub Discussions)', link: 'https://github.com/helixnow/deep-student/discussions' }
               ]

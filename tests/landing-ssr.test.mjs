@@ -60,7 +60,7 @@ test('landing pages keep the workbench headline and two-line lede', () => {
   assert.equal(messages['zh-CN'].home.hero.title, '学习智能体工作台')
   assert.deepEqual(messages['zh-CN'].home.hero.lede, [
     '把讲义变成笔记、练习和闪卡。',
-    '开源 · 本地优先'
+    '开源，本地优先'
   ])
   assert.equal(messages['en-US'].home.hero.title, 'Study Agent Workbench')
   for (const words of Object.values(messages)) {

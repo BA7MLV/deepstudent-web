@@ -1,1 +1,850 @@
-[]
+[
+  {
+    "id": 499626919,
+    "version": "v0.20.33",
+    "publishedAt": "2026-12-27T14:31:24Z",
+    "prerelease": false,
+    "name": "v0.20.33",
+    "body": "## What's Changed\n* fix(electron): allow loopback dynamic port for bilibili bridge opener URLs by @helixnow in https://github.com/helixnow/deep-student/pull/662\n* fix(chat): reject conversation snapshots that change during export by @helixnow in https://github.com/helixnow/deep-student/pull/665\n* fix(storage): release failed operation locks without removing replacement holders by @helixnow in https://github.com/helixnow/deep-student/pull/664\n* fix(electron): keep Windows title-bar drags in sync during native input fallback by @helixnow in https://github.com/helixnow/deep-student/pull/666\n* chore(deps-dev): bump hono from 4.13.22 to 4.13.28 by @dependabot[bot] in https://github.com/helixnow/deep-student/pull/655\n* fix(notes): isolate pending writes and sync updates across note switches by @helixnow in https://github.com/helixnow/deep-student/pull/668\n* refactor(settings): centralize cloud sync notifications and conflict navigation by @helixnow in https://github.com/helixnow/deep-student/pull/674\n* fix(notes): keep live split editors registered when a mirror closes by @helixnow in https://github.com/helixnow/deep-student/pull/669\n* test(ci): stabilize flaky frontend/electron suites and clean up host test resources by @helixnow in https://github.com/helixnow/deep-student/pull/679\n* fix(study): preserve DOCX math excerpts, subtitle frame alignment, question previews, and essay draft status by @helixnow in https://github.com/helixnow/deep-student/pull/680\n* fix(storage,sync,files): harden SQLite upgrade recovery, sync receipts, restore cancellation, and file handle cleanup by @helixnow in https://github.com/helixnow/deep-student/pull/681\n* fix(vfs): harden index recovery, profile error reporting, and shared SQLite column readers by @helixnow in https://github.com/helixnow/deep-student/pull/682\n* fix(llm,mcp): enforce cancellation, deadlines, and stream cleanup across LLM, MCP, RAG, and translation by @helixnow in https://github.com/helixnow/deep-student/pull/683\n* fix(host,browser): harden shutdown lifecycle, IPC close bounds, browser session recovery, and Starlark deadlines by @helixnow in https://github.com/helixnow/deep-student/pull/686\n* fix(study,anki,flashcards): harden practice grading, APKG history, sprint replay, memory privacy, and available flashcard counts by @helixnow in https://github.com/helixnow/deep-student/pull/687\n* fix(media,pdf,learning-hub): harden Office/EPUB/OCR parsing, PDF anchor jumps, media seeks, and shared folder picker state by @helixnow in https://github.com/helixnow/deep-student/pull/688\n* fix(chat,workbench,translation,essay): optimize stream flushes, preserve delayed saves and layouts, and isolate session state by @helixnow in https://github.com/helixnow/deep-student/pull/689\n* refactor(ui,study,notes): retire legacy shell styles, deduplicate study/editor events, and share note workspace logic by @helixnow in https://github.com/helixnow/deep-student/pull/690\n* fix(mobile,essay,recovery,stats): harden Android file/share handling, essay mobile/landscape usability, and usage source grouping by @helixnow in https://github.com/helixnow/deep-student/pull/691\n* fix(backup,automation,settings,llm,notes,media): harden resumable ZIP imports, governance session binding, editor commands, and LLM/media guards by @helixnow in https://github.com/helixnow/deep-student/pull/692\n* fix(qbank,library,mobile,ui): harden qbank media/photo guards, Android share EOF, finder moves, and remove retired button audit assets by @helixnow in https://github.com/helixnow/deep-student/pull/693\n* refactor(ui,chat,boot,i18n,review,host): retire unused modules and harden UI kernel, host plugin shutdown, and LLM snapshot reuse by @helixnow in https://github.com/helixnow/deep-student/pull/694\n* fix(chat): harden streaming progress, draft persistence, selection navigation, and compaction access by @helixnow in https://github.com/helixnow/deep-student/pull/695\n* fix(workbench,mindmap,notes,anki,media,ui): harden layouts, viewport popovers, subtitle scoping, and VFS/Anki guards by @helixnow in https://github.com/helixnow/deep-student/pull/696\n* perf(pdf,flashcards,qbank,practice,files): cut large PDF frame memory, speed up 5k-item exports, CSV parse, and base64 encoding by @helixnow in https://github.com/helixnow/deep-student/pull/698\n* chore(lint,arch): retire 217 stale frontend layer, boundary, and copy baseline allowances by @helixnow in https://github.com/helixnow/deep-student/pull/699\n* fix(backup,pomodoro,todo,workshop): harden restore consent, focus cancel, touch targets, and URL validation by @helixnow in https://github.com/helixnow/deep-student/pull/697\n* fix(vfs): guard external original files against concurrent modifications before atomic replacement by @helixnow in https://github.com/helixnow/deep-student/pull/701\n* feat(ui-kernel): add URI resource service with keep-last-success and owner-scoped teardown by @helixnow in https://github.com/helixnow/deep-student/pull/700\n* fix(sync): slim DSPAIR1 LLM payloads and add QR overflow fallback by @qssn70 in https://github.com/helixnow/deep-student/pull/684\n* fix(media,preview,library): stream >100MB & mobile videos cleanly, add oversize doc actions, align 4GB media import by @helixnow in https://github.com/helixnow/deep-student/pull/703\n* fix(vfs,storage,backup): stream large media asynchronously, atomic slot writes, and clean ZIP resume quarantine by @helixnow in https://github.com/helixnow/deep-student/pull/708\n* fix(qbank,dashboard,chat,settings): restore daily source totals, coarse touch targets, and provider key controls by @helixnow in https://github.com/helixnow/deep-student/pull/707\n* fix(office,qbank,notes,media): eliminate Office blank flashes, restore question images, fix note title race, speed up transcript navigation by @helixnow in https://github.com/helixnow/deep-student/pull/709\n* fix(web,vfs): harden origin trust, protocol stream backpressure, and blob re-import verification by @helixnow in https://github.com/helixnow/deep-student/pull/706\n* feat(llm,chat,automations,rag): single-layer stream retry, scoped AGENTS.md, next-fire scheduler, and first-hit image citations by @helixnow in https://github.com/helixnow/deep-student/pull/705\n* feat(preview,notes,pdf,chat): virtualized CodeMirror code reader, math-fence note alignment, anchored PDF zoom, and Markdown/KaTeX quoting by @helixnow in https://github.com/helixnow/deep-student/pull/704\n* feat(media,office,reading,vfs): large PPTX/Office/EPUB preview, 4GB media import, chunked encoding, and VFS trash cleanup by @helixnow in https://github.com/helixnow/deep-student/pull/711\n* feat(anki,settings,agent,workbench,study): large APKG decks, custom model library, agent runtime, UX polish, and architecture cleanup by @helixnow in https://github.com/helixnow/deep-student/pull/712\n* chore(main): release 0.20.33 by @helixnow in https://github.com/helixnow/deep-student/pull/663\n\n## New Contributors\n* @qssn70 made their first contribution in https://github.com/helixnow/deep-student/pull/684\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.32...v0.20.33"
+  },
+  {
+    "id": 497861906,
+    "version": "v0.20.32",
+    "publishedAt": "2026-12-26T00:37:20Z",
+    "prerelease": false,
+    "name": "v0.20.32",
+    "body": "## What's Changed\n* feat: unify core host/frontend architecture and harden data recovery, sync receipts, and mobile migrations by @helixnow in https://github.com/helixnow/deep-student/pull/660\n* chore(main): release 0.20.32 by @helixnow in https://github.com/helixnow/deep-student/pull/661\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.31...v0.20.32"
+  },
+  {
+    "id": 494957748,
+    "version": "v0.20.31",
+    "publishedAt": "2026-12-23T18:02:54Z",
+    "prerelease": false,
+    "name": "v0.20.31",
+    "body": "## What's Changed\n* perf(ci,electron): optimize CI & sync sharding, update safe deps, and trim desktop closure by @helixnow in https://github.com/helixnow/deep-student/pull/653\n* feat(study-loop): unify CardForge-Sprint provenance, Today launches, StudyRecords previews, and selective refreshes by @helixnow in https://github.com/helixnow/deep-student/pull/656\n* fix(chat): preserve attachments, document pages and stream ownership during recovery by @helixnow in https://github.com/helixnow/deep-student/pull/657\n* fix(study): keep practice, reading and review progress consistent across workspaces by @helixnow in https://github.com/helixnow/deep-student/pull/658\n* chore(main): release 0.20.31 by @helixnow in https://github.com/helixnow/deep-student/pull/654\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.30...v0.20.31"
+  },
+  {
+    "id": 493242583,
+    "version": "v0.20.30",
+    "publishedAt": "2026-12-22T18:22:59Z",
+    "prerelease": false,
+    "name": "v0.20.30",
+    "body": "## What's Changed\n* fix(build): use platform path separators in asar extractFile checks by @helixnow in https://github.com/helixnow/deep-student/pull/650\n* chore(main): release 0.20.30 by @helixnow in https://github.com/helixnow/deep-student/pull/651\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.29...v0.20.30"
+  },
+  {
+    "id": 491497243,
+    "version": "v0.20.28",
+    "publishedAt": "2026-12-21T16:38:18Z",
+    "prerelease": false,
+    "name": "v0.20.28",
+    "body": "## What's Changed\n* fix: improve mobile interactions and study workflows by @helixnow in https://github.com/helixnow/deep-student/pull/642\n* fix: preserve study drafts and isolate workbench actions across sessions by @helixnow in https://github.com/helixnow/deep-student/pull/643\n* fix: improve memory, knowledge search and background mind map exports by @helixnow in https://github.com/helixnow/deep-student/pull/644\n* chore(main): release 0.20.28 by @helixnow in https://github.com/helixnow/deep-student/pull/645\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.27...v0.20.28"
+  },
+  {
+    "id": 489839251,
+    "version": "v0.20.27",
+    "publishedAt": "2026-12-20T08:48:46Z",
+    "prerelease": false,
+    "name": "v0.20.27",
+    "body": "## 更新说明\n\n改进教材选段提问、闪卡复习、移动端编辑与专注计时，优化跨设备同步和恢复。\n\nImproved study workflows, mobile editing, focus sessions and cross-device recovery.\n\n[详细更新说明](https://github.com/helixnow/deep-student/blob/v0.20.27/docs/user-guide/changes-0.20.27.md) · [Full changelog](https://github.com/helixnow/deep-student/compare/v0.20.26...v0.20.27)"
+  },
+  {
+    "id": 488267068,
+    "version": "v0.20.26",
+    "publishedAt": "2026-12-19T00:10:22Z",
+    "prerelease": false,
+    "name": "v0.20.26",
+    "body": "## What's Changed\n* feat: improve notes, desktop controls, attachments, question images and flashcard review by @helixnow in https://github.com/helixnow/deep-student/pull/638\n* chore(main): release 0.20.26 by @helixnow in https://github.com/helixnow/deep-student/pull/639\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.25...v0.20.26"
+  },
+  {
+    "id": 476842232,
+    "version": "v0.20.25",
+    "publishedAt": "2026-12-10T15:15:11Z",
+    "prerelease": false,
+    "name": "v0.20.25",
+    "body": "## What's Changed\n* fix(vfs,settings): support full PDF preview expansion, incremental OCR, and text-modality index consistency by @helixnow in https://github.com/helixnow/deep-student/pull/630\n* chore(main): release 0.20.25 by @helixnow in https://github.com/helixnow/deep-student/pull/632\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.24...v0.20.25"
+  },
+  {
+    "id": 476633702,
+    "version": "v0.20.24",
+    "publishedAt": "2026-12-10T12:40:38Z",
+    "prerelease": false,
+    "name": "v0.20.24",
+    "body": "## What's Changed\n* fix(flashcards): add Android native TTS, collapsible deck filter, mobile chip wrapping, and HTML entity decoding by @helixnow in https://github.com/helixnow/deep-student/pull/625\n* fix(vfs,llm): implement multimodal embedding transport, Lance ANN replace, eager preview expansion, and index progress fixes by @helixnow in https://github.com/helixnow/deep-student/pull/627\n* chore(main): release 0.20.24 by @helixnow in https://github.com/helixnow/deep-student/pull/628\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.23...v0.20.24"
+  },
+  {
+    "id": 472336151,
+    "version": "v0.20.23",
+    "publishedAt": "2026-12-07T14:07:25Z",
+    "prerelease": false,
+    "name": "v0.20.23",
+    "body": "## What's Changed\n* fix: resolve Android APKG import, Windows drag growth, and CI test races by @helixnow in https://github.com/helixnow/deep-student/pull/613\n* fix(android): fix cropped launcher icon with adaptive safe-zone foreground by @helixnow in https://github.com/helixnow/deep-student/pull/611\n* docs: sync README, technical docs, and bilingual user guides to v0.20.22 by @helixnow in https://github.com/helixnow/deep-student/pull/615\n* feat(browser): upgrade next-gen agent browser engine, security hardening, and study workflow by @helixnow in https://github.com/helixnow/deep-student/pull/616\n* fix: harden learning workflows, anti-spoiler practice, multi-profile routing, and responsive UI by @helixnow in https://github.com/helixnow/deep-student/pull/619\n* feat(mindmap): SOTA 10k-node architecture, mixed/fishbone layouts, BVH culling, pure SVG/Mermaid/FreeMind IO, and flyweight outline by @helixnow in https://github.com/helixnow/deep-student/pull/618\n* feat(notes): comprehensive SOTA overhaul across editor, base views, 5k graph, mobile, and bundle split by @helixnow in https://github.com/helixnow/deep-student/pull/620\n* feat: complete agent browser wave 3, cross-app study hardening, and release automation fixes by @helixnow in https://github.com/helixnow/deep-student/pull/621\n* chore(main): release 0.20.23 by @helixnow in https://github.com/helixnow/deep-student/pull/614\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.22...v0.20.23"
+  },
+  {
+    "id": 470481610,
+    "version": "v0.20.22",
+    "publishedAt": "2026-12-05T17:00:56Z",
+    "prerelease": false,
+    "name": "v0.20.22",
+    "body": "## What's Changed\n* fix: harden diagnostics export, qbank sanitization, chat composer, and workbench UI craft by @helixnow in https://github.com/helixnow/deep-student/pull/608\n* chore(main): release 0.20.22 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/609\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.21...v0.20.22"
+  },
+  {
+    "id": 469731021,
+    "version": "v0.20.21",
+    "publishedAt": "2026-12-04T21:34:38Z",
+    "prerelease": false,
+    "name": "v0.20.21",
+    "body": "## What's Changed\n* fix: polish workbench, chat, notes, flashcards, qbank, mindmap, media, todo UI craft and web boot preflight by @helixnow in https://github.com/helixnow/deep-student/pull/606\n* chore(main): release 0.20.21 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/607\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.20...v0.20.21"
+  },
+  {
+    "id": 468513456,
+    "version": "v0.20.20",
+    "publishedAt": "2026-12-04T00:22:44Z",
+    "prerelease": false,
+    "name": "v0.20.20",
+    "body": "## What's Changed\n* fix(mobile): resolve app entry chunk via index.html import graph in verify-app-bundle by @helixnow in https://github.com/helixnow/deep-student/pull/604\n* chore(main): release 0.20.20 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/605\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.19...v0.20.20"
+  },
+  {
+    "id": 465664400,
+    "version": "v0.20.18",
+    "publishedAt": "2026-12-02T01:10:39Z",
+    "prerelease": false,
+    "name": "v0.20.18",
+    "body": "## What's Changed\n* fix: harden cloud sync, backup restore, editor sanitizer, and mobile layouts by @helixnow in https://github.com/helixnow/deep-student/pull/597\n* chore(main): release 0.20.18 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/598\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.17...v0.20.18"
+  },
+  {
+    "id": 463656163,
+    "version": "v0.20.17",
+    "publishedAt": "2026-11-30T17:19:12Z",
+    "prerelease": false,
+    "name": "v0.20.17",
+    "body": "## What's Changed\n* fix: resolve mobile React #185 loops, split-screen notes/tiling, Pomodoro overlays, MCP errors, and UI polish by @helixnow in https://github.com/helixnow/deep-student/pull/594\n* chore(main): release 0.20.17 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/595\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.16...v0.20.17"
+  },
+  {
+    "id": 462461568,
+    "version": "v0.20.16",
+    "publishedAt": "2026-11-29T15:57:09Z",
+    "prerelease": false,
+    "name": "v0.20.16",
+    "body": "## What's Changed\n* chore(deps): apply safe security & patch dependency updates by @helixnow in https://github.com/helixnow/deep-student/pull/590\n* fix(hardening): security, runtime stability, sync/backup & storage P0 hardening by @helixnow in https://github.com/helixnow/deep-student/pull/589\n* fix: Base64 image token budget, Milkdown LaTeX/save integrity, mid-stream continue, EPUB clip & 360px mobile UI by @helixnow in https://github.com/helixnow/deep-student/pull/592\n* chore(main): release 0.20.16 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/591\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.15...v0.20.16"
+  },
+  {
+    "id": 462345826,
+    "version": "v0.20.15",
+    "publishedAt": "2026-11-29T13:01:34Z",
+    "prerelease": false,
+    "name": "v0.20.15",
+    "body": "## What's Changed\n* fix: resolve builtin API key policy, pairing IPC, legacy migration, and study space stability by @helixnow in https://github.com/helixnow/deep-student/pull/587\n* chore(main): release 0.20.15 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/588\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.14...v0.20.15"
+  },
+  {
+    "id": 462193446,
+    "version": "v0.20.14",
+    "publishedAt": "2026-11-29T08:43:48Z",
+    "prerelease": false,
+    "name": "v0.20.14",
+    "body": "## What's Changed\n* ci: auto-support unsigned desktop releases and speed up release pipeline by @helixnow in https://github.com/helixnow/deep-student/pull/582\n* fix(ci): disable AWS CLI default CRC32 checksums for Cloudflare R2 S3 calls by @helixnow in https://github.com/helixnow/deep-student/pull/583\n* feat: harden host migrations, LLM protocol/cache pipeline, and full-app UX by @helixnow in https://github.com/helixnow/deep-student/pull/586\n* chore(main): release 0.20.14 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/584\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.13...v0.20.14"
+  },
+  {
+    "id": 461477635,
+    "version": "v0.20.13",
+    "publishedAt": "2026-11-28T11:45:37Z",
+    "prerelease": false,
+    "name": "v0.20.13",
+    "body": "## What's Changed\n* docs: refresh bilingual README and user guide screenshots for v0.20.12 by @helixnow in https://github.com/helixnow/deep-student/pull/578\n* docs(media): localize English media video screenshots and add backgroundListen i18n keys by @helixnow in https://github.com/helixnow/deep-student/pull/579\n* fix(ui): refine subapp icons and close interactive control gaps by @helixnow in https://github.com/helixnow/deep-student/pull/580\n* chore(main): release 0.20.13 by @helixnow in https://github.com/helixnow/deep-student/pull/581\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.12...v0.20.13"
+  },
+  {
+    "id": 461004675,
+    "version": "v0.20.12",
+    "publishedAt": "2026-11-28T01:52:12Z",
+    "prerelease": false,
+    "name": "v0.20.12",
+    "body": "## What's Changed\n* docs(readme): refresh bilingual README layout and real-data screenshots by @helixnow in https://github.com/helixnow/deep-student/pull/574\n* chore(main): release 0.20.12 by @helixnow in https://github.com/helixnow/deep-student/pull/575\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.11...v0.20.12"
+  },
+  {
+    "id": 460048577,
+    "version": "v0.20.11",
+    "publishedAt": "2026-11-27T01:57:47Z",
+    "prerelease": false,
+    "name": "v0.20.11",
+    "body": "## What's Changed\n* chore(repo): enforce OSS governance standards and fix post-split CI checks by @helixnow in https://github.com/helixnow/deep-student/pull/542\n* chore(repo): complete round-2 security hardening, link gates, and 42MB slimming by @helixnow in https://github.com/helixnow/deep-student/pull/559\n* chore(main): release 0.20.11 by @helixnow in https://github.com/helixnow/deep-student/pull/568\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.10...v0.20.11"
+  },
+  {
+    "id": 454572276,
+    "version": "v0.20.9",
+    "publishedAt": "2026-11-22T16:35:18Z",
+    "prerelease": false,
+    "name": "v0.20.9",
+    "body": "## What's Changed\n* chore(main): release 0.20.9 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/534\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.8...v0.20.9"
+  },
+  {
+    "id": 454474451,
+    "version": "v0.20.8",
+    "publishedAt": "2026-11-22T14:03:51Z",
+    "prerelease": true,
+    "name": "v0.20.8",
+    "body": "## What's Changed\n* chore(main): release 0.20.8 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/533\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.7...v0.20.8"
+  },
+  {
+    "id": 453028342,
+    "version": "v0.20.7",
+    "publishedAt": "2026-11-20T18:34:05Z",
+    "prerelease": false,
+    "name": "v0.20.7",
+    "body": "**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.6...v0.20.7"
+  },
+  {
+    "id": 450202343,
+    "version": "v0.20.6",
+    "publishedAt": "2026-11-18T16:16:03Z",
+    "prerelease": true,
+    "name": "v0.20.6",
+    "body": "## What's Changed\n* chore(main): release 0.20.6 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/530\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.5...v0.20.6"
+  },
+  {
+    "id": 448767996,
+    "version": "v0.20.5",
+    "publishedAt": "2026-11-17T15:55:05Z",
+    "prerelease": true,
+    "name": "v0.20.5",
+    "body": "## What's Changed\n* fix(workshop): isolate verification retries and repair release checks by @helixnow in https://github.com/helixnow/deep-student/pull/529\n* chore(main): release 0.20.5 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/528\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.20.4...v0.20.5"
+  },
+  {
+    "id": 447001365,
+    "version": "v0.20.4",
+    "publishedAt": "2026-11-16T12:50:08Z",
+    "prerelease": true,
+    "name": "v0.20.4 · 实验预发布",
+    "body": "## v0.20.4 实验预发布\n\n本次公开提供 **macOS（Apple 芯片、Intel）**、**Windows x64** 和正式签名的 **Android ARM64 APK**。\n\nmacOS 和 Windows 安装包未使用平台发行证书签名，macOS 未公证，系统可能提示无法确认开发者。发布中的桌面更新包仍带有项目签名。本次桌面安装包请从下方资产手动下载。\n\n- 题目复习支持 FSRS 分钟级排程，按本地日期计算截止时间。多台设备离线创建、评分或删除同题计划后能归并到同一份计划；旧 ID 和晚到的历史包仍能同步。\n- FTP 首次传输回复超时会断开并重试。只有明确确认的缺失文件可跳过；权限错误和不完整下载继续报错。\n- 本次源码还包含插件工坊、编辑器扩展、Android 文件操作、聊天工具标题和引用阅读器位置的优化。\n\nAPK 的包名和签名证书已与 v0.20.3 核对一致。完整跨平台覆盖升级待验。\n\n[完整更新记录](https://github.com/helixnow/deep-student/compare/v0.20.3...v0.20.4)"
+  },
+  {
+    "id": 446040363,
+    "version": "v0.20.3",
+    "publishedAt": "2026-11-15T12:20:04Z",
+    "prerelease": true,
+    "name": "v0.20.3 · Android",
+    "body": "本次提供 DeepStudent Android ARM64 正式签名 APK（GitHub 预发布）。\n\n- 修复文件和 Markdown 导入、PDF 教材重新关联，以及暂存损坏时的恢复问题。附件写入失败会报错，缺附件的备份无法通过校验。\n- 安全状态显示实际结果；功能开关和搜索供应商策略重启后能读回。\n- 修复 Host 打包依赖、命令契约和附件处理检查。\n\n本次仅提供安卓 APK。macOS 和 Windows 安装包暂不发布。真机覆盖升级待验。"
+  },
+  {
+    "id": 445329289,
+    "version": "v0.20.1",
+    "publishedAt": "2026-11-14T14:11:15Z",
+    "prerelease": true,
+    "name": "v0.20.1",
+    "body": "## What's Changed\n* chore(release): renew upgrade E2E waivers for v0.11.0 recovery by @helixnow in https://github.com/helixnow/deep-student/pull/517\n* fix: 补 v0.11.0 的 Android APK 与演示站构建 by @helixnow in https://github.com/helixnow/deep-student/pull/518\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.11.0...v0.20.1"
+  },
+  {
+    "id": 430669040,
+    "version": "v0.11.0",
+    "publishedAt": "2026-11-02T10:04:32Z",
+    "prerelease": false,
+    "name": "v0.11.0",
+    "body": "## What's Changed\n* feat: 后端拆分为 Cargo workspace + 前端架构优化 + OpenCode Go + Super-agent（实验） by @helixnow in https://github.com/helixnow/deep-student/pull/510\n* chore: release 0.11.0 by @helixnow in https://github.com/helixnow/deep-student/pull/511\n* chore(main): release 0.11.0 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/509\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.10.10...v0.11.0"
+  },
+  {
+    "id": 427474961,
+    "version": "v0.10.10",
+    "publishedAt": "2026-10-29T08:56:23Z",
+    "prerelease": false,
+    "name": "v0.10.10",
+    "body": "## What's Changed\n* fix(grading): honor configured output limits and preserve failed feedback by @qeryuo112 in https://github.com/helixnow/deep-student/pull/504\n* fix(grading): discard cancelled listener registrations by @helixnow in https://github.com/helixnow/deep-student/pull/506\n* fix(practice): restore answer shortcuts and modal ownership by @qeryuo112 in https://github.com/helixnow/deep-student/pull/507\n* fix(practice): align result controls and retain AI explanations by @qeryuo112 in https://github.com/helixnow/deep-student/pull/508\n* chore(main): release 0.10.10 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/505\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.10.9...v0.10.10"
+  },
+  {
+    "id": 425774557,
+    "version": "v0.10.9",
+    "publishedAt": "2026-10-27T21:47:54Z",
+    "prerelease": false,
+    "name": "v0.10.9",
+    "body": "## What's Changed\n* chore(release): renew v0.10.8 upgrade E2E waivers until October 31 by @BA7MLV in https://github.com/helixnow/deep-student/pull/498\n* fix(sync): correct gap/schema checks and expose WebDAV rate-limit details by @qeryuo112 in https://github.com/helixnow/deep-student/pull/501\n* feat(qbank): persistent paper practice, exports, and explanations by @qeryuo112 in https://github.com/helixnow/deep-student/pull/503\n* chore(main): release 0.10.9 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/502\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.10.8...v0.10.9"
+  },
+  {
+    "id": 422656771,
+    "version": "v0.10.8",
+    "publishedAt": "2026-10-24T16:44:38Z",
+    "prerelease": false,
+    "name": "v0.10.8",
+    "body": "## What's Changed\n* fix(qbank): 完整来源导入、共享材料题组与 DeepSeek 兼容修复 by @qeryuo112 in https://github.com/helixnow/deep-student/pull/493\n* fix(chat): 完成上下文压缩反馈与 DeepSeek 兼容修复，整合本地最新修复 by @qeryuo112 in https://github.com/helixnow/deep-student/pull/496\n* fix(media): 完整修复 B 站导入、安卓播放与浏览器桥配对 by @qeryuo112 in https://github.com/helixnow/deep-student/pull/495\n* chore(main): release 0.10.8 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/486\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.10.7...v0.10.8"
+  },
+  {
+    "id": 416310963,
+    "version": "v0.10.7",
+    "publishedAt": "2026-10-18T11:10:00Z",
+    "prerelease": false,
+    "name": "v0.10.7",
+    "body": "## What's Changed\n* feat(search): 新增 DeepSeek 官方搜索渠道 by @qeryuo112 in https://github.com/helixnow/deep-student/pull/484\n* chore(main): release 0.10.7 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/485\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.10.6...v0.10.7\n\n---\n\n### 本次更新重点（0.10.7）\n\n- **DeepSeek 官方搜索渠道**（#484）：新增 DeepSeek 自研搜索引擎，支持 `site:` / `after:` / `before:` 等语法，可在 设置 → 搜索引擎 中配置。\n- **DeepSeek Search 能力对齐**：开启 `need_content` 后搜索结果附带网页正文（Markdown）并优先注入模型上下文；402 余额不足不再自动重试。\n- **DeepSeek Fetch 可选后端**：网页抓取可切换为官方 Fetch API（返回干净 Markdown，约 5 元/千次成功请求），失败自动回退本地抓取；在 设置 → 搜索引擎 → DeepSeek 面板开启。\n- **用户消息密钥默认脱敏**：已发送的用户消息中的 API Key / Token 默认打码，可点击「显示原文」按需查看。"
+  },
+  {
+    "id": 415770853,
+    "version": "v0.10.6",
+    "publishedAt": "2026-10-17T17:56:45Z",
+    "prerelease": false,
+    "name": "v0.10.6",
+    "body": "## What's Changed\n* ci(provider-contract): build the FTP test server from Docker Hub's python image, pinned by digest by @helixnow in https://github.com/helixnow/deep-student/pull/443\n* feat(anki): 统一公式契约并新增 bare_latex 质检，修复制卡裸写公式 by @qeryuo112 in https://github.com/helixnow/deep-student/pull/463\n* feat(media): close the lecture study loop — review jump-back, this-moment questions, ledger, checkpoints by @helixnow in https://github.com/helixnow/deep-student/pull/476\n* fix: 修复 #461 #455 #470 #468 #465 #464 #469 #466 #467 #472 #471 by @helixnow in https://github.com/helixnow/deep-student/pull/475\n* fix(chat): 上下文滑条跟随面板选中模型；feat(qbank-import): 识别导入难度判定标准 by @helixnow in https://github.com/helixnow/deep-student/pull/477\n* test(chat): 技能文本精简回 token 总预算内（修 main 红） by @helixnow in https://github.com/helixnow/deep-student/pull/479\n* fix(flashcards): 修复 WebKit 复习长卡滚动及生产 CSP 阻断 by @qeryuo112 in https://github.com/helixnow/deep-student/pull/478\n* chore(main): release 0.10.6 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/474\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.10.5...v0.10.6\n\n---\n\n### 本次重发补充（2026-10-18）\n\n- **#480 Linux deb**：修复 pdfium 库安装路径（`/usr/lib/Deep Student/`）与查找路径不一致，PDF 页面图片 / OCR 模式不再永久不可用。\n- **#481 Linux AppImage**：构建时移除捆绑的旧 `libwayland-*` 并重新签名，修复 Mesa 驱动下 `EGL_BAD_PARAMETER` 导致的白屏（Wayland / X11 均受影响）。\n- **#482 卡片查看出处**：卡片库 / 复习中点击「查看出处」直接打开来源笔记的 markdown 原文，不再跳进聊天画布。\n\n> 0.10.6 为重发版本：包含上述修复；资产已同步 R2，`latest.json` 版本为 0.10.6。"
+  },
+  {
+    "id": 406030947,
+    "version": "v0.10.5",
+    "publishedAt": "2026-10-07T22:07:58Z",
+    "prerelease": false,
+    "name": "v0.10.5",
+    "body": "## What's Changed\n* fix(workbench): portal overlays follow drag and settle release in same frame by @PaomianPomix in https://github.com/helixnow/deep-student/pull/456\n* UI 细节与冗余清理：题目集识别导入精简、导图遮挡与背诵挖空、B 站清晰度切换、讲义时间锚点徽章等 by @helixnow in https://github.com/helixnow/deep-student/pull/458\n* chore(main): release 0.10.5 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/457\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.10.4...v0.10.5"
+  },
+  {
+    "id": 405518575,
+    "version": "v0.10.4",
+    "publishedAt": "2026-10-07T11:24:54Z",
+    "prerelease": false,
+    "name": "v0.10.4",
+    "body": "## What's Changed\n* chore(main): release 0.10.4 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/454\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.10.3...v0.10.4"
+  },
+  {
+    "id": 404682064,
+    "version": "v0.10.3",
+    "publishedAt": "2026-10-06T16:18:59Z",
+    "prerelease": false,
+    "name": "v0.10.3",
+    "body": "## What's Changed\n* feat(media): in-app Bilibili playback, QR sign-in, library select/group; fix(sync): progress across tabs (#447) by @helixnow in https://github.com/helixnow/deep-student/pull/451\n* fix(kb,sync): multimodal default from bound dimension; trigger events from SQL header by @helixnow in https://github.com/helixnow/deep-student/pull/453\n* fix(settings): probe ASR models on /audio/transcriptions in the connection test by @qeryuo112 in https://github.com/helixnow/deep-student/pull/444\n* chore(main): release 0.10.3 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/452\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.10.2...v0.10.3"
+  },
+  {
+    "id": 404141757,
+    "version": "v0.10.2",
+    "publishedAt": "2026-10-06T01:43:06Z",
+    "prerelease": false,
+    "name": "v0.10.2",
+    "body": "## What's Changed\n* fix(llm): keep reasoning passback intact around in-loop skill anchors by @qeryuo112 in https://github.com/helixnow/deep-student/pull/437\n* chore(ci): bump taiki-e/install-action from 2.83.4 to 2.87.21 by @dependabot[bot] in https://github.com/helixnow/deep-student/pull/429\n* style(rust): apply cargo fmt to the FSRS-6, apkg and mistake-book changes by @helixnow in https://github.com/helixnow/deep-student/pull/441\n* docs: refresh README around the study agent; installer description follows the messaging sheet by @helixnow in https://github.com/helixnow/deep-student/pull/440\n* ci: start Rust jobs without waiting for the frontend; skip them on docs-only PRs by @helixnow in https://github.com/helixnow/deep-student/pull/442\n* chore(main): release 0.10.2 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/438\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.10.1...v0.10.2"
+  },
+  {
+    "id": 403295620,
+    "version": "v0.10.1",
+    "publishedAt": "2026-10-05T04:37:44Z",
+    "prerelease": false,
+    "name": "v0.10.1",
+    "body": "## What's Changed\n* fix(capability): type-first registry matching + gateway-prefix stripping for embedding/rerank models by @qeryuo112 in https://github.com/helixnow/deep-student/pull/434\n* fix(editor): depth selects in Moonshot/MiniMax panels; registry record for deepseek-v4.1-flash by @qeryuo112 in https://github.com/helixnow/deep-student/pull/436\n* chore(main): release 0.10.1 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/435\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.10.0...v0.10.1"
+  },
+  {
+    "id": 402892825,
+    "version": "v0.10.0",
+    "publishedAt": "2026-10-04T11:05:56Z",
+    "prerelease": false,
+    "name": "v0.10.0",
+    "body": "## What's Changed\n* refactor(reasoning)!: unify thinking levels with backend-side mapping and fix capability-table errors by @qeryuo112 in https://github.com/helixnow/deep-student/pull/432\n* chore(main): release 0.10.0 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/433\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.73...v0.10.0"
+  },
+  {
+    "id": 400752138,
+    "version": "v0.9.73",
+    "publishedAt": "2026-10-01T11:11:35Z",
+    "prerelease": false,
+    "name": "v0.9.73",
+    "body": "## What's Changed\n* feat(qbank): image answers for subjective and fill-blank questions with multimodal AI grading by @qeryuo112 in https://github.com/helixnow/deep-student/pull/425\n* chore(ci): bump actions/setup-java from 4.8.0 to 4.9.1 by @dependabot[bot] in https://github.com/helixnow/deep-student/pull/368\n* chore(ci): bump actions/checkout from 7.0.0 to 7.0.1 by @dependabot[bot] in https://github.com/helixnow/deep-student/pull/367\n* fix(release): clear SAF and sync validation blockers by @helixnow in https://github.com/helixnow/deep-student/pull/428\n* chore(ci): bump Swatinem/rust-cache from 2.9.1 to 2.9.2 by @dependabot[bot] in https://github.com/helixnow/deep-student/pull/365\n* chore(main): release 0.9.73 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/426\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.71...v0.9.73"
+  },
+  {
+    "id": 397116098,
+    "version": "v0.9.71",
+    "publishedAt": "2026-09-26T09:11:56Z",
+    "prerelease": false,
+    "name": "v0.9.71",
+    "body": "## What's Changed\n* perf(chat): harden long-context rendering and history windows by @helixnow in https://github.com/helixnow/deep-student/pull/423\n* perf(chat): cut long-context streaming cost to O(active message) + windowed history by @qeryuo112 in https://github.com/helixnow/deep-student/pull/422\n* chore(main): release 0.9.71 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/424\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.70...v0.9.71"
+  },
+  {
+    "id": 396825261,
+    "version": "v0.9.70",
+    "publishedAt": "2026-09-25T21:16:18Z",
+    "prerelease": false,
+    "name": "v0.9.70",
+    "body": "## What's Changed\n* perf(chat): eliminate streaming jank and reduce memory footprint by @qeryuo112 in https://github.com/helixnow/deep-student/pull/419\n* fix(ci): restore MinIO provider contract fixtures by @helixnow in https://github.com/helixnow/deep-student/pull/421\n* chore(main): release 0.9.70 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/420\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.69...v0.9.70"
+  },
+  {
+    "id": 395552422,
+    "version": "v0.9.69",
+    "publishedAt": "2026-09-24T13:11:59Z",
+    "prerelease": false,
+    "name": "v0.9.69",
+    "body": "## What's Changed\n* fix(chat): resolve same-name model across vendors by config ID by @qeryuo112 in https://github.com/helixnow/deep-student/pull/417\n* chore(main): release 0.9.69 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/418\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.68...v0.9.69"
+  },
+  {
+    "id": 394821243,
+    "version": "v0.9.68",
+    "publishedAt": "2026-09-23T19:14:33Z",
+    "prerelease": false,
+    "name": "v0.9.68",
+    "body": "## What's Changed\n* fix(chat,sync): pin chat model per session and fix drift precheck by @qeryuo112 in https://github.com/helixnow/deep-student/pull/415\n* chore(main): release 0.9.68 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/416\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.67...v0.9.68"
+  },
+  {
+    "id": 394391909,
+    "version": "v0.9.67",
+    "publishedAt": "2026-09-23T10:31:32Z",
+    "prerelease": false,
+    "name": "v0.9.67",
+    "body": "## What's Changed\n* fix(flashcards): unify mobile page titles actions and navigation by @helixnow in https://github.com/helixnow/deep-student/pull/413\n* feat(qbank): AI 出题原始返回完整落盘与失败日志取证 by @qeryuo112 in https://github.com/helixnow/deep-student/pull/407\n* feat(qwen): add xhigh/max thinking-depth presets with error-hint fallback by @qeryuo112 in https://github.com/helixnow/deep-student/pull/412\n* fix(mcp): omit JSON-RPC params field when None instead of sending null by @qeryuo112 in https://github.com/helixnow/deep-student/pull/411\n* chore(main): release 0.9.67 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/414\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.66...v0.9.67"
+  },
+  {
+    "id": 393945096,
+    "version": "v0.9.65",
+    "publishedAt": "2026-09-22T19:45:49Z",
+    "prerelease": false,
+    "name": "v0.9.65",
+    "body": "## What's Changed\n* chore(main): release 0.9.65 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/408\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.64...v0.9.65"
+  },
+  {
+    "id": 392747313,
+    "version": "v0.9.64",
+    "publishedAt": "2026-09-21T13:41:48Z",
+    "prerelease": false,
+    "name": "v0.9.64",
+    "body": "## What's Changed\n* chore(main): release 0.9.64 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/406\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.63...v0.9.64"
+  },
+  {
+    "id": 392474355,
+    "version": "v0.9.63",
+    "publishedAt": "2026-09-20T18:01:13Z",
+    "prerelease": false,
+    "name": "v0.9.63",
+    "body": "## What's Changed\n* chore(main): release 0.9.63 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/404\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.62...v0.9.63"
+  },
+  {
+    "id": 387612971,
+    "version": "v0.9.61",
+    "publishedAt": "2026-09-12T18:11:06Z",
+    "prerelease": false,
+    "name": "v0.9.61",
+    "body": "## What's Changed\n* fix(rag): 嵌入默认设置悬空引用自愈（文本 + 多模态轨道），修复全量索引「找不到嵌入模型配置」 by @qeryuo112 in https://github.com/helixnow/deep-student/pull/397\n* fix: 安卓出题流中断（SSE O(n²)）、压缩守卫失效与水位环延迟、移动端隐藏学习桌面设置 by @qeryuo112 in https://github.com/helixnow/deep-student/pull/396\n* feat(qbank): 单题型上限放宽与组卷余量校验；填空题改走 AI 评判并回写判定结果 by @qeryuo112 in https://github.com/helixnow/deep-student/pull/399\n* chore(main): release 0.9.61 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/398\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.60...v0.9.61"
+  },
+  {
+    "id": 386358558,
+    "version": "v0.9.60",
+    "publishedAt": "2026-09-10T17:28:31Z",
+    "prerelease": false,
+    "name": "v0.9.60",
+    "body": "## What's Changed\n* fix(wallpaper,backup,cache): 自定义壁纸白屏、跨设备备份导入、Prompt 缓存诊断日志 by @qeryuo112 in https://github.com/helixnow/deep-student/pull/393\n* feat(prompt-cache): 工具面首轮定型 + 一次性加载约束，减少中途扩容导致的缓存失效 by @qeryuo112 in https://github.com/helixnow/deep-student/pull/395\n* chore(ci): 清理存量门控红（rustfmt 全仓漂移 + 新功能 i18n/测试期望同步） by @helixnow in https://github.com/helixnow/deep-student/pull/394\n* chore(main): release 0.9.60 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/392\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.59...v0.9.60"
+  },
+  {
+    "id": 385221789,
+    "version": "v0.9.59",
+    "publishedAt": "2026-09-09T08:52:33Z",
+    "prerelease": false,
+    "name": "v0.9.59",
+    "body": "## What's Changed\n* feat(qbank): AI question generation v3 — background tasks, dedicated model slot, reference injection modes & chat tools by @qeryuo112 in https://github.com/helixnow/deep-student/pull/391\n* chore(main): release 0.9.59 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/390\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.58...v0.9.59"
+  },
+  {
+    "id": 384684964,
+    "version": "v0.9.58",
+    "publishedAt": "2026-09-08T18:37:42Z",
+    "prerelease": false,
+    "name": "v0.9.58",
+    "body": "## What's Changed\n* chore(main): release 0.9.58 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/389\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.57...v0.9.58"
+  },
+  {
+    "id": 383591815,
+    "version": "v0.9.56",
+    "publishedAt": "2026-09-06T15:44:45Z",
+    "prerelease": false,
+    "name": "v0.9.56",
+    "body": "## What's Changed\n* chore(main): release 0.9.55 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/380\n* chore(main): release 0.9.56 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/383\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.55...v0.9.56"
+  },
+  {
+    "id": 383300927,
+    "version": "v0.9.54",
+    "publishedAt": "2026-09-05T17:49:51Z",
+    "prerelease": false,
+    "name": "v0.9.54",
+    "body": "## What's Changed\n* feat(chat): Unrestricted host shell tier for danger_full_access + race-free preset switching by @qeryuo112 in https://github.com/helixnow/deep-student/pull/376\n* fix(mcp): connection-test failures against strict servers (null experimental, swallowed errors, loopback proxy, SSE task leak) by @qeryuo112 in https://github.com/helixnow/deep-student/pull/379\n* chore(main): release 0.9.54 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/378\n\n## New Contributors\n* @qeryuo112 made their first contribution in https://github.com/helixnow/deep-student/pull/376\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.53...v0.9.54"
+  },
+  {
+    "id": 383090925,
+    "version": "v0.9.53",
+    "publishedAt": "2026-09-05T02:45:41Z",
+    "prerelease": false,
+    "name": "v0.9.53",
+    "body": "## What's Changed\n* chore(main): release 0.9.52 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/374\n* chore(main): release 0.9.53 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/375\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.52...v0.9.53"
+  },
+  {
+    "id": 381796977,
+    "version": "v0.9.52",
+    "publishedAt": "2026-09-03T08:26:44Z",
+    "prerelease": false,
+    "name": "v0.9.52",
+    "body": "## What's Changed\n* chore(main): release 0.9.51 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/373\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.51...v0.9.52"
+  },
+  {
+    "id": 381746023,
+    "version": "v0.9.51",
+    "publishedAt": "2026-09-03T06:24:46Z",
+    "prerelease": false,
+    "name": "v0.9.51",
+    "body": "## What's Changed\n* chore(main): release 0.9.50 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/372\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.50...v0.9.51"
+  },
+  {
+    "id": 381684323,
+    "version": "v0.9.50",
+    "publishedAt": "2026-09-03T03:52:50Z",
+    "prerelease": false,
+    "name": "v0.9.50",
+    "body": "## What's Changed\n* ci(release): 临时摘除迁移门禁以绕过 runner 143 驱逐波次 by @helixnow in https://github.com/helixnow/deep-student/pull/362\n* ci(release): 临时允许 macOS/Windows 未签名构建 + Cargo.lock 0.9.46 同步 by @helixnow in https://github.com/helixnow/deep-student/pull/363\n* ci(android): 放宽 APK 构建步超时 120m → 165m by @helixnow in https://github.com/helixnow/deep-student/pull/364\n* chore(main): release 0.9.47 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/369\n* chore(main): release 0.9.48 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/370\n* chore(main): release 0.9.49 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/371\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.46...v0.9.50"
+  },
+  {
+    "id": 379242165,
+    "version": "v0.9.46",
+    "publishedAt": "2026-08-31T02:52:28Z",
+    "prerelease": false,
+    "name": "v0.9.46",
+    "body": "## DeepStudent v0.9.46\n\n> This release combines everything from v0.9.45 and v0.9.46 — v0.9.45 was never published due to a release-pipeline issue, so the version jumps straight to v0.9.46. Roughly three weeks of work since v0.9.44: 49 commits, 2,700+ files changed.\n\n### ⚠️ Before You Install (unsigned builds this time)\n\n- **macOS**: if you see \"cannot be opened because the developer cannot be verified\" / \"is damaged\", **right-click the app → Open**, or run `xattr -cr \"/Applications/Deep Student.app\"`\n- **Windows**: the installer is unsigned — choose **\"Run anyway\"** when SmartScreen warns\n- **Android**: the APK is being rebuilt and will be attached to this release shortly\n- Auto-update signature verification is unaffected (updater key intact) — future OTA updates work normally\n\n### ✨ UI Consistency Overhaul\n\n- Toolbars of Todo / Skills Management / Workbench pages moved into the global title bar, eliminating triple-stacked strips\n- Global title bar unified to one visual spec (28px controls, 13px titles)\n- Removed the concentric-ring decoration from empty states (product decision)\n- Raw font sizes across pages converged to DS design tokens (Learning Hub / Workbench / Settings / Skills Management / Anki card templates)\n- Settings data-governance status colors unified to semantic tokens\n- Desktop AI briefing moved into the top-right widget bar, fixing overlap with desktop icons; removed the briefing component that squeezed the main content area\n- Widget-bar hiding on narrow desktops now aligns with the global status-bar breakpoint\n\n### 📱 Mobile Fixes\n\n- The 44px touch-target contract now actually works (fixed the shrinking rem anchor)\n- Input anti-zoom, landscape safe-area, and touch readability fixes\n- Fixed gesture touchcancel deadlocks and swipe mis-trigger exemptions\n- Removed mobile dead-end actions that only work on desktop (flashcard review button, Ctrl/⌘+N hint)\n- Fixed double-counted bottom safe-area padding between todo sub-screens and the overlay container\n\n### 🧩 Feature-Area Iterations (0824 batch)\n\n- Frontend iterations across Learning Hub, Workbench, Chat, Notes & Mindmaps, Settings, Generative UI, Essay Grading, and the Debug Panel\n- Shared component library and frontend platform layer (hooks / stores / utils / styles)\n- Localization & translation updates\n- LLM management & HPIAS iteration; dstu module iteration\n\n### 🛠️ Backend & Data Fixes\n\n- chat_v2 backend conversation/toolchain iteration and Windows sandbox protection fixes\n- Cloud storage & sync fixes\n- Data governance & migration fixes\n- Virtual file system (VFS) fixes; missing VFS tables are now backfilled before change_log pre-repair\n\n### 🔧 Build & Release Engineering\n\n- Fixed macOS updater archives missing the version number in their filenames (#156)\n- Fixed the third-party-notices gate failing on every release commit (lockfile hash now excludes version fields)\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.44...v0.9.46\n\n---\n\n## DeepStudent v0.9.46（中文版）\n\n> 本版本合并了 v0.9.45 与 v0.9.46 的全部内容——v0.9.45 因发版流程问题未单独公开，版本号直接跳到 v0.9.46。自 v0.9.44 以来约三周，共 49 个提交、2700+ 文件变更。\n\n### ⚠️ 安装须知（本版本为未签名构建）\n\n- **macOS**：首次打开如提示\"无法验证开发者 / 已损坏\"，请**右键 App → 打开**即可；或执行 `xattr -cr \"/Applications/Deep Student.app\"`\n- **Windows**：安装包未签名，SmartScreen 提示时选择**\"仍要运行\"**\n- **Android**：APK 正在重新构建，稍后补发到本 Release 资产列表\n- 自动更新签名校验不受影响（updater 密钥正常），后续版本可正常 OTA 升级\n\n### ✨ 界面统一性大修\n\n- 待办 / 技能管理 / 工作台等页面的工具栏迁入全局顶栏，消除三层条带堆叠\n- 全局顶栏统一为同一套视觉规格（28px 控件、13px 标题）\n- 移除各页面空态的同心圆环装饰（观感不佳的产品决策）\n- 各页面裸字号统一收敛到 DS 设计 token（学习中心 / 工作台 / 设置 / 技能管理 / Anki 制卡模板）\n- 设置页数据治理状态色统一为语义 token\n- 桌面 AI 简报移入右上角组件栏，修复与桌面图标重叠；移除挤压主内容区的简报组件\n- 窄桌面下组件栏隐藏与状态栏断点对齐全局\n\n### 📱 移动端修复\n\n- 触控目标 44px 契约真正生效（修正 rem 锚点缩水问题）\n- 输入框防缩放、横屏安全区、触控可读性修复\n- 修复手势 touchcancel 卡死与滑动误触豁免\n- 移除移动端仅桌面端可用的死路动作（闪卡复习按钮、Ctrl/⌘+N 快捷键提示）\n- 待办子屏底部安全区与 overlay 容器双计留白修复\n\n### 🧩 功能域迭代（0824 大批次）\n\n- 学习中心、工作台、聊天、笔记与脑图、设置、生成式 UI、作文批改、调试面板等前端迭代\n- 共享组件库与前端平台层（hooks / stores / utils / styles）迭代\n- 本地化与翻译迭代\n- LLM 管理与 HPIAS 迭代、dstu 模块迭代\n\n### 🛠️ 后端与数据修复\n\n- chat_v2 后端会话 / 工具链迭代与 Windows 沙箱保护修复\n- 云存储与同步修复\n- 数据治理与迁移修复\n- 虚拟文件系统（VFS）修复；change_log 预修复前自动回填缺失的 VFS 表\n\n### 🔧 构建与发版\n\n- 修复 macOS updater 归档文件名缺少版本号的问题（#156）\n- 修复第三方声明门禁在发布提交上必然失败的问题（license 哈希剔除版本号字段）\n\n**完整变更**: https://github.com/helixnow/deep-student/compare/v0.9.44...v0.9.46"
+  },
+  {
+    "id": 367243466,
+    "version": "v0.9.44",
+    "publishedAt": "2026-08-09T08:54:13Z",
+    "prerelease": false,
+    "name": "v0.9.44",
+    "body": "# Deep Student v0.9.44 Release Notes\n\n**v0.9.44** follows up the learning-OS milestone with 52 commits: VLM grounding reliability, prompt-cache cost optimization, the DeepSeek Responses API, mobile UX alignment, and a hardened release pipeline.\n\n---\n\n## Highlights\n\n### 🖼️ VLM Grounding & OCR\n- **Multi-candidate model fallback** for VLM grounding: grounding requests now fail over across candidate models (Qwen3-VL / GLM-4.6V) instead of erroring out\n- **OCR improvements**: corrected model-version mapping for Qwen3-VL-8B and GLM-4.6V OCR engines, plus Linux PDFium support so PDF preview / text extraction / OCR work on Linux\n\n### 💬 AI Chat\n- **Prompt-cache replay consistency**: cross-turn requests are now replayed byte-identically to what was sent live (tool-call IDs, pre-tool text, and exact LLM-visible content are persisted). DeepSeek/OpenAI prefix caches hit far more often, cutting per-turn cost — with a new token-weighted **cache hit-rate report** (`scripts/cache-hit-report.py`) to track it\n- **DeepSeek official Responses API** is now the default path, with server-side `web_search` (deep search fixes) returning cited sources\n- Session-settings toggle semantics fixed; top bar alignment unified across search / commands / overview / data management\n\n### 📱 Mobile\n- Learning resource panel drops its secondary top bar; multi-select actions moved to the global top bar\n- Three-panel swipe layout no longer scrolls horizontally (fixes `scrollLeft` pollution causing whole-view offset)\n- \"All conversations\" entry removed; scrollbar contract enforced repo-wide\n\n### 🤖 Android\n- Guarded desktop-only browser APIs to prevent crashes in the Android WebView\n\n### 🏗️ Engineering\n- Release pipeline hardening: strict migration gate with fixture tiers, fail-closed manifest validation, unsigned-recovery paths for macOS/Windows, updater artifact naming with version, pdfium download retries, and multi-arch verification\n- Version metadata baseline advanced to v0.9.44\n\n---\n\n### ⚠️ Notes\n- macOS builds are **unsigned (not notarized)** and Windows builds have **no Authenticode signature** — same recovery path used for v0.9.43, since the Apple/Windows signing certificates are not configured in this repository. Gatekeeper may warn on first launch on macOS.\n- Android APK is included; desktop release does not depend on it."
+  },
+  {
+    "id": 364268794,
+    "version": "v0.9.43",
+    "publishedAt": "2026-08-04T11:56:50Z",
+    "prerelease": false,
+    "name": "v0.9.43",
+    "body": "# Deep Student v0.9.43 Release Notes\n\n**v0.9.43 is the first milestone release after the learning-OS branch was merged into main.** Since v0.9.42 (2026-06-30), this release accumulated **1,123 commits across 3,382 files (≈787k lines added)**: v0.9.42 was only a build-stability fix, while v0.9.43 delivers the full learning Workbench, an upgraded Agent runtime, a hardened cloud-sync stack, and a polished multi-platform experience.\n\n---\n\n## Highlights\n\n### 🤖 Learning Workbench & Agent Runtime\n- New **Learning Workbench**: notes, mind maps, Anki, question banks, and productivity tools organized as app windows with multi-window support, custom wallpapers, shortcuts, and native materials\n- Hardened **Agent runtime**: ToolPack parallel tool execution, async sub-agent wake-up, read-only sessions, recovery flows, and tightened tool permissions\n- New **Quick Assistant** window for lightweight on-demand Q&A\n- Built-in browser and Codex account management with hardened session, navigation-policy, and takeover flows\n\n### 💬 AI Chat\n- **Full-text search inside conversations** with hit-based navigation\n- Redesigned **tool activity timeline**: compact grouping and sweep visuals make AI actions easy to follow\n- Session management rework: sidebar de-duplication, collapsed-state new-session action, inline title editing\n- **Automatic model assignment** when configuring an API key (with provider/capability routing)\n- **Account balance badge** for official vendors (e.g. DeepSeek)\n- Streaming, source citations, and auto-scroll behavior improvements\n\n### ☁️ Data Management & Cloud Sync\n- New **FTP/FTPS cloud storage** (experimental)\n- **Insecure-connection warnings** for plain HTTP WebDAV / S3\n- **Sync quarantine area**: changes that cannot be safely applied are quarantined instead of blocking sync, and can be retried or discarded later\n- Hardened backup/restore, conflict detection, migration safety rails, and storage layer\n\n### 📚 Learning Apps\n- **Notes**: tags, AI follow, PDF/media previews, windowed loading for the Markdown editor\n- **Mind Maps**: layout engines, outline/map dual views, atomic batch edits, import workflows\n- **Anki & Flashcards**: APKG export, FSRS spaced repetition, template editor, structured question types, and stats charts\n- **Question Banks**: enhanced practice modes, wrong-answer tracking, unified manage view\n- **Todo & Pomodoro**: redesigned task details, pomodoro stats sync, automation workspace\n- **Translation & Essay Grading**: end-to-end streaming workbench rework, candidate pipeline, inline grading settings\n\n### 🎨 UI, Theme & Branding\n- New app icons and boot screen (light/dark shimmer branding)\n- Native macOS appearance follows the system light/dark mode\n- New bright-pink accent palette, unified titlebar and native materials\n- Mobile settings upgraded to a full-screen sheet and two-column card grid; unified navigation/input bar\n- Global responsiveness, accessibility, and performance polish (window drag, list rendering hotspots)\n\n### 📱 Multi-Platform & Release Engineering\n- Mobile full-screen editor, navigation, and settings routing rework\n- Windows / macOS / Linux / Android release pipeline refactored into **reusable workflows** for more stable builds\n- Extension ecosystem: community skill marketplace, managed extensions and iLink Bot integration, MCP support, JSON Schema composition keywords\n\n---\n\n## What's New vs. v0.9.42\n\n| Area | v0.9.42 | v0.9.43 |\n| --- | --- | --- |\n| Positioning | Build-stability fix | Learning-OS milestone release |\n| Scale | A few build fixes | 1,123 commits / 3,382 files |\n| Learning Workbench | None | New multi-window Workbench + Quick Assistant |\n| Agent | Basic tool execution | ToolPack parallel, sub-agents, read-only sessions, recovery |\n| Chat search | No full-text search | Full-text message search + tool timeline |\n| Model config | Manual assignment | Auto assignment + balance badge |\n| Cloud sync | WebDAV / S3 | FTP/FTPS, sync quarantine, insecure-connection warnings |\n| Anki/Flashcards | Basic card creation | APKG export, FSRS, template editor, stats charts |\n| Release pipeline | Per-platform ad-hoc | Reusable multi-platform workflows |\n\n---\n\n## Downloads\n\n- Windows: [Installer](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_0.9.43_x64-setup.exe)\n- macOS Apple Silicon: [DMG](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_0.9.43_aarch64.dmg) · [Updater](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_aarch64.app.tar.gz)\n- macOS Intel: [DMG](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_0.9.43_x64.dmg) · [Updater](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_x86_64.app.tar.gz)\n- Linux: [AppImage](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_0.9.43_amd64_x86_64.AppImage) · [deb](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_0.9.43_amd64.deb) · [rpm](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student-0.9.43-1.x86_64.rpm)\n- Android: [APK](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_0.9.43_arm64.apk)\n\n## Merged PRs\n\n- [#106](https://github.com/helixnow/deep-student/pull/106) feat: FTP cloud storage, quarantine batch operations, and global data cleanup\n- [#107](https://github.com/helixnow/deep-student/pull/107) feat: auto assign models on API key configuration\n- [#108](https://github.com/helixnow/deep-student/pull/108) feat(cloud-storage): add insecure connection warning for WebDAV and S3\n- [#110](https://github.com/helixnow/deep-student/pull/110) fix(anki,skills): unify mobile page header navigation config\n- [#111](https://github.com/helixnow/deep-student/pull/111) Fix/auto assign models\n- [#112](https://github.com/helixnow/deep-student/pull/112) Feat/sync ftp功能迁移到rustls\n- [#114](https://github.com/helixnow/deep-student/pull/114) Add ToolPack parallel executor\n- [#115](https://github.com/helixnow/deep-student/pull/115) Harden ToolPack edge handling and regressions\n- [#117](https://github.com/helixnow/deep-student/pull/117) Phase 4: windowed loading for markdown editor\n- [#124](https://github.com/helixnow/deep-student/pull/124) feat: merge os into main for experimental release\n\n## Full Changelog\n\nhttps://github.com/helixnow/deep-student/compare/v0.9.42...v0.9.43\n\n---\n\n<details>\n<summary><b>中文版 · 查看中文发布说明</b></summary>\n\n# Deep Student v0.9.43 发布说明\n\n**v0.9.43 是学习 OS 合入主线后的第一个里程碑版本。** 自 0.9.42（2026-06-30）以来累计 **1123 次提交、变更 3382 个文件（净增约 78.7 万行）**：0.9.42 仅是一次发布构建稳定性修复，而 0.9.43 带来了完整的学习工作台、Agent 运行时、云同步体系与多端体验的全面升级。\n\n## 重点贡献\n\n### 🤖 AI 工作台与 Agent 运行时\n- 全新「学习工作台」：笔记、知识导图、Anki、题库、效率工具等以应用窗口统一组织，支持多窗口、自定义壁纸、快捷键与原生材质\n- Agent 运行时全面强化：ToolPack 并行工具执行、异步子 Agent 唤醒、只读会话、恢复流程与工具权限加固\n- 新增「快速助手」窗口，随时唤起轻量问答\n- 集成自带浏览器与 Codex 账号管理，加固会话、导航策略与接管流程\n\n### 💬 AI 对话\n- 会话内**消息全文搜索**，命中片段直接跳转\n- 工具活动**时间线重构**：紧凑分组、扫掠动画，AI 操作过程一目了然\n- 会话管理重构：侧边栏去重、折叠态新建会话、标题内联编辑\n- 配置 API Key 时**自动分配可用模型**（可按供应商/能力路由）\n- 官方供应商显示**账户余额徽章**（如 DeepSeek）\n- 流式渲染、来源引用与自动滚动行为优化\n\n### ☁️ 数据管理与云同步\n- 新增 **FTP/FTPS 云存储**（实验性）\n- WebDAV / S3 明文连接**安全警告**\n- **同步隔离区**：无法安全应用的云端变更先隔离，不阻塞后续同步，排查后可重试或丢弃\n- 备份/恢复、冲突检测、迁移安全护栏与存储层加固\n\n### 📚 学习内容应用\n- **笔记**：标签系统、AI 跟随、PDF/媒体预览、Markdown 编辑器窗口化加载\n- **知识导图**：布局引擎、导图/大纲双视图、批量原子编辑、导入工作流\n- **Anki 与闪卡**：APKG 导出、FSRS 间隔复习、模板编辑器、结构化题型与统计图表\n- **题库**：练习模式增强、错题追踪、管理视图统一\n- **待办与番茄钟**：任务详情重构、番茄统计同步、自动化工作台\n- **翻译与作文批改**：流式工作台端到端重构、候选管线、内联批改设置\n\n### 🎨 界面、主题与品牌\n- 全新应用图标与启动画面（明/暗 shimmer 品牌）\n- macOS 原生明暗外观随系统同步\n- 新增明亮粉强调色，统一标题栏与原生材质\n- 移动端设置升级为全屏 Sheet 与双列卡片网格，导航/输入栏统一重构\n- 全局响应式、无障碍与性能打磨（窗口拖拽、列表渲染等热点优化）\n\n### 📱 多端与发布工程\n- 移动端全屏编辑器、导航、设置路由重构\n- Windows / macOS / Linux / Android 发布管线重构为**可复用工作流**，构建更稳定\n- 扩展生态：技能市场（community marketplace）、受管扩展与 iLink Bot 集成、MCP 接入、JSON Schema 组合关键字支持\n\n## 与 0.9.42 的主要差异\n\n| 维度 | 0.9.42 | 0.9.43 |\n| --- | --- | --- |\n| 定位 | 发布构建稳定性修复 | 学习 OS 里程碑大版本 |\n| 提交规模 | 少量构建修复 | 1123 次提交 / 3382 个文件 |\n| 学习工作台 | 无 | 全新多窗口工作台与快速助手 |\n| Agent 能力 | 基础工具执行 | ToolPack 并行、子 Agent、只读会话、恢复流程 |\n| 对话检索 | 无全文搜索 | 消息全文搜索 + 工具时间线 |\n| 模型配置 | 手动分配 | API Key 自动分配 + 余额徽章 |\n| 云同步 | WebDAV / S3 | 新增 FTP/FTPS + 同步隔离区 + 明文安全警告 |\n| Anki/闪卡 | 基础制卡 | APKG 导出、FSRS、模板编辑器、统计图表 |\n| 发布管线 | 平台各跑一套 | 可复用多平台工作流，构建更稳定 |\n\n## 下载\n\n- Windows：[安装包](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_0.9.43_x64-setup.exe)\n- macOS Apple Silicon：[DMG](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_0.9.43_aarch64.dmg) · [更新包](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_aarch64.app.tar.gz)\n- macOS Intel：[DMG](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_0.9.43_x64.dmg) · [更新包](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_x86_64.app.tar.gz)\n- Linux：[AppImage](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_0.9.43_amd64_x86_64.AppImage) · [deb](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_0.9.43_amd64.deb) · [rpm](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student-0.9.43-1.x86_64.rpm)\n- Android：[APK](https://download.deepstudent.cn/releases/v0.9.43/Deep.Student_0.9.43_arm64.apk)\n\n## 完整变更日志\n\nhttps://github.com/helixnow/deep-student/compare/v0.9.42...v0.9.43\n\n</details>"
+  },
+  {
+    "id": 346680402,
+    "version": "v0.9.42",
+    "publishedAt": "2026-06-30T07:47:45Z",
+    "prerelease": false,
+    "name": "v0.9.42",
+    "body": "## What's Changed\n* fix: stabilize Windows and Android release builds by @PaomianPomix in https://github.com/helixnow/deep-student/pull/120\n* chore(main): release 0.9.42 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/121\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.41...v0.9.42"
+  },
+  {
+    "id": 346626530,
+    "version": "v0.9.41",
+    "publishedAt": "2026-06-30T05:00:20Z",
+    "prerelease": false,
+    "name": "v0.9.41",
+    "body": "## What's Changed\n* ci: extend Android build timeout from 70m to 120m to prevent prematur… by @PaomianPomix in https://github.com/helixnow/deep-student/pull/86\n* feat:add save botton to siliconflow section by @PaomianPomix in https://github.com/helixnow/deep-student/pull/87\n* fix: add RECORD_AUDIO permission for Android manifest by @PaomianPomix in https://github.com/helixnow/deep-student/pull/89\n* chore: merge nightly into main by @PaomianPomix in https://github.com/helixnow/deep-student/pull/118\n* chore(main): release 0.9.41 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/119\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.40...v0.9.41"
+  },
+  {
+    "id": 329947355,
+    "version": "v0.9.40",
+    "publishedAt": "2026-05-27T06:10:42Z",
+    "prerelease": false,
+    "name": "v0.9.40",
+    "body": "## What's Changed\n* feat: sync latest nightly into main for 0.9.40 by @BA7MLV in https://github.com/helixnow/deep-student/pull/84\n* chore(main): release 0.9.40 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/85\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.39...v0.9.40"
+  },
+  {
+    "id": 328802649,
+    "version": "v0.9.39",
+    "publishedAt": "2026-05-25T10:37:53Z",
+    "prerelease": false,
+    "name": "v0.9.39",
+    "body": "## What's Changed\n* chore: merge nightly into main by @BA7MLV in https://github.com/helixnow/deep-student/pull/79\n* fix(ci): split sync regression targets across jobs by @BA7MLV in https://github.com/helixnow/deep-student/pull/80\n* chore(main): release 0.9.39 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/81\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.38...v0.9.39"
+  },
+  {
+    "id": 328500380,
+    "version": "v0.9.38",
+    "publishedAt": "2026-05-24T12:37:31Z",
+    "prerelease": false,
+    "name": "v0.9.38",
+    "body": "## What's Changed\n* fix: add @lobehub/ui dependency (white screen hotfix) by @BA7MLV in https://github.com/helixnow/deep-student/pull/74\n* chore(main): release 0.9.38 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/75\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.37...v0.9.38"
+  },
+  {
+    "id": 328476324,
+    "version": "v0.9.37",
+    "publishedAt": "2026-05-24T09:40:49Z",
+    "prerelease": false,
+    "name": "v0.9.37",
+    "body": "## What's Changed\n* fix(release): add --legacy-peer-deps to npm ci by @BA7MLV in https://github.com/helixnow/deep-student/pull/69\n* fix(rebuild): add --legacy-peer-deps to npm ci by @BA7MLV in https://github.com/helixnow/deep-student/pull/71\n* fix: pin @lobehub/icons to 5.6.0 (white screen hotfix) by @BA7MLV in https://github.com/helixnow/deep-student/pull/73\n* chore(main): release 0.9.37 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/70\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.36...v0.9.37"
+  },
+  {
+    "id": 328449051,
+    "version": "v0.9.36",
+    "publishedAt": "2026-05-24T06:17:43Z",
+    "prerelease": false,
+    "name": "v0.9.36",
+    "body": "## What's Changed\n* fix: 修正在学习资源内题库中答题结束的祝贺弹窗在移动端的错误位置 by @northgreen in https://github.com/helixnow/deep-student/pull/51\n* release(experimental): merge nightly study-ui-migration → main by @BA7MLV in https://github.com/helixnow/deep-student/pull/67\n* chore(main): release 0.9.36 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/52\n\n## New Contributors\n* @BA7MLV made their first contribution in https://github.com/helixnow/deep-student/pull/67\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.35...v0.9.36"
+  },
+  {
+    "id": 296931955,
+    "version": "v0.9.35",
+    "publishedAt": "2026-03-14T01:49:26Z",
+    "prerelease": false,
+    "name": "v0.9.35",
+    "body": "## What's Changed\n* chore(main): release 0.9.35 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/50\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.34...v0.9.35"
+  },
+  {
+    "id": 294601786,
+    "version": "v0.9.34",
+    "publishedAt": "2026-03-09T09:09:57Z",
+    "prerelease": false,
+    "name": "v0.9.34",
+    "body": "## What's Changed\n* chore(main): release 0.9.34 by @github-actions[bot] in https://github.com/helixnow/deep-student/pull/48\n\n\n**Full Changelog**: https://github.com/helixnow/deep-student/compare/v0.9.33...v0.9.34"
+  },
+  {
+    "id": 294428065,
+    "version": "v0.9.33",
+    "publishedAt": "2026-03-08T16:51:48Z",
+    "prerelease": false,
+    "name": "v0.9.33",
+    "body": ""
+  },
+  {
+    "id": 294222724,
+    "version": "v0.9.32",
+    "publishedAt": "2026-03-07T09:52:36Z",
+    "prerelease": false,
+    "name": "v0.9.32",
+    "body": ""
+  },
+  {
+    "id": 293533626,
+    "version": "v0.9.31",
+    "publishedAt": "2026-03-05T14:41:23Z",
+    "prerelease": false,
+    "name": "v0.9.31",
+    "body": "## [0.9.31](https://github.com/helixnow/deep-student/compare/v0.9.30...v0.9.31) (2026-03-05)\n\n\n### Features\n\n* **workflows:** add hotfix workflow for Linux release assets and improve sync reliability ([4b7a71f](https://github.com/helixnow/deep-student/commit/4b7a71fbdc42fec4adc872c86b874713161e6739))\n\n\n### Bug Fixes\n\n* **chat:** change SessionCard height from fixed to min-height ([cbb156d](https://github.com/helixnow/deep-student/commit/cbb156d89011d51c550762aac35bf142aff725ae))"
+  },
+  {
+    "id": 292592805,
+    "version": "v0.9.30",
+    "publishedAt": "2026-03-03T15:19:12Z",
+    "prerelease": false,
+    "name": "v0.9.30",
+    "body": "## [0.9.30](https://github.com/helixnow/deep-student/compare/v0.9.29...v0.9.30) (2026-03-03)\n\n\n### Features\n\n* add build support for linux ([#41](https://github.com/helixnow/deep-student/issues/41)) ([1d253f2](https://github.com/helixnow/deep-student/commit/1d253f25e78aaf7f3c906943bd30e332059ab4a1))\n* **memory:** implement write idempotency and enhance data integrity ([bb18278](https://github.com/helixnow/deep-student/commit/bb1827852b4018fd51de1c3bd78f6368447413d0))\n* **vfs:** mark resource as pending after successful unit sync ([77c24f1](https://github.com/helixnow/deep-student/commit/77c24f1218f402e0290b3de5bc8f199d0ebb3454))\n\n\n### Bug Fixes\n\n* add execute right for build_linux_all.sh ([1d253f2](https://github.com/helixnow/deep-student/commit/1d253f25e78aaf7f3c906943bd30e332059ab4a1))"
+  },
+  {
+    "id": 292152489,
+    "version": "v0.9.29",
+    "publishedAt": "2026-03-02T16:34:05Z",
+    "prerelease": false,
+    "name": "v0.9.29",
+    "body": "## [0.9.29](https://github.com/helixnow/deep-student/compare/v0.9.28...v0.9.29) (2026-03-02)\n\n\n### Features\n\n* **session-management:** introduce session management tools and enhance request handling ([8d26ddb](https://github.com/helixnow/deep-student/commit/8d26ddb4eea67203a6fe18d595bc12b8d6014215))\n\n\n### Bug Fixes\n\n* **chat-v2:** enforce explicit model resolution for multimodal injection ([be308bf](https://github.com/helixnow/deep-student/commit/be308bf67f0eeb7a3bc14cbf4ef23e7874428434))"
+  },
+  {
+    "id": 292060132,
+    "version": "v0.9.28",
+    "publishedAt": "2026-03-02T12:51:49Z",
+    "prerelease": false,
+    "name": "v0.9.28",
+    "body": "## [0.9.28](https://github.com/helixnow/deep-student/compare/v0.9.27...v0.9.28) (2026-03-02)\n\n\n### Features\n\n* add development scripts for Android environment setup ([ab2953f](https://github.com/helixnow/deep-student/commit/ab2953f4bd35ea1ba657154063ff72bf5dcd4d27))\n* **ankiCards:** enhance event handling and error reporting ([6f2642c](https://github.com/helixnow/deep-student/commit/6f2642c428e1dd2512559f1bb14b6faa20a097ba))\n* **debug:** implement debug log persistence and filtering options ([fa8f4c9](https://github.com/helixnow/deep-student/commit/fa8f4c9fc99f98ff082890a37beb51ffecbcea5f))\n* **exam:** enhance exam XML generation and qbank tools ([fc80777](https://github.com/helixnow/deep-student/commit/fc8077744d99fe66d420552401a69753d6d1b4c6))\n\n\n### Bug Fixes\n\n* **android-files:** support virtual URI import export flows ([58c4234](https://github.com/helixnow/deep-student/commit/58c4234762a9fa1eec6c7b3f0672069384c1c646))"
+  },
+  {
+    "id": 291815458,
+    "version": "v0.9.27",
+    "publishedAt": "2026-03-01T16:23:10Z",
+    "prerelease": false,
+    "name": "v0.9.27",
+    "body": "## [0.9.27](https://github.com/helixnow/deep-student/compare/v0.9.26...v0.9.27) (2026-03-01)\n\n\n### Features\n\n* enhance Anki card handling with action locks, pagination, and improved error handling ([bf5f2bd](https://github.com/helixnow/deep-student/commit/bf5f2bd189750f8bd971486fce6ea5673323ec21))\n* enhance file name handling and import error reporting ([c167b25](https://github.com/helixnow/deep-student/commit/c167b253ee06637c9752ab8437bc30b6d6f9a801))\n* implement resource export system with format-specific adapters ([ed6f8f8](https://github.com/helixnow/deep-student/commit/ed6f8f834025b6e5356708948c05556c43c60f1e))\n* standardize Tauri v2 parameter naming to camelCase for automatic snake_case mapping ([64f541c](https://github.com/helixnow/deep-student/commit/64f541cbd6d81ce4e03134727678cdcb4362380f))"
+  },
+  {
+    "id": 291795601,
+    "version": "v0.9.26",
+    "publishedAt": "2026-03-01T13:35:54Z",
+    "prerelease": false,
+    "name": "v0.9.26",
+    "body": "## [0.9.26](https://github.com/helixnow/deep-student/compare/v0.9.25...v0.9.26) (2026-03-01)\n\n\n### Features\n\n* enhance bidirectional sync with download-first strategy and improved conflict handling ([4fb78e3](https://github.com/helixnow/deep-student/commit/4fb78e30737575bdbfafab6c24d432b6939754e0))\n* enhance file handling with new extraction utilities ([be86d16](https://github.com/helixnow/deep-student/commit/be86d166798455d99cd142808f1c676c4f9cd1a5))\n* fix tool call handling and user message deduplication in chat history ([6b38748](https://github.com/helixnow/deep-student/commit/6b3874895b00d1a15dc3d7d87fd0d3fc9f5fe2ff))\n\n\n### Bug Fixes\n\n* use adapter-transformed request body for LLM request logging ([a93ed02](https://github.com/helixnow/deep-student/commit/a93ed02f9e45c52352035628273196623894cac9))"
+  },
+  {
+    "id": 291764272,
+    "version": "v0.9.25",
+    "publishedAt": "2026-03-01T08:34:13Z",
+    "prerelease": false,
+    "name": "v0.9.25",
+    "body": "## [0.9.25](https://github.com/helixnow/deep-student/compare/v0.9.24...v0.9.25) (2026-03-01)\n\n\n### Features\n\n* add GitHub Actions workflow for rebuilding Android APK ([1285e99](https://github.com/helixnow/deep-student/commit/1285e99643d8f26d61ef2e91d91e11a502e8bd75))\n* add image payload parsing and handling utilities ([a16033e](https://github.com/helixnow/deep-student/commit/a16033ef6a27041d11de2a743a5c74f91a013079))\n* enhance memory management with new relation and tagging features ([d7dc855](https://github.com/helixnow/deep-student/commit/d7dc8559ee47cdc253a9f71dbe2998808cf774ad))\n* enhance model capability registry and update related scripts ([9caea57](https://github.com/helixnow/deep-student/commit/9caea57694f947c92abca1d5bd02cd4eb24c1697))\n* enhance sync functionality with merge strategy and timestamp parsing ([274a81e](https://github.com/helixnow/deep-student/commit/274a81ec49a88803d22fd6be6be40d184f813d76))\n* implement content search and session tagging system ([cb846b5](https://github.com/helixnow/deep-student/commit/cb846b51741e4fad7ce31d4dfcc0224eba94ff50))\n* implement CORS-compliant fetch function for mobile platforms in useAppUpdater ([8206224](https://github.com/helixnow/deep-student/commit/8206224ebae1a6efc9afa0689d7559be7c2cb46a))\n\n\n### Bug Fixes\n\n* update model capabilities and context token limits ([545d645](https://github.com/helixnow/deep-student/commit/545d64551045f305139be231fa6621cbc4897a5e))"
+  },
+  {
+    "id": 291444545,
+    "version": "v0.9.24",
+    "publishedAt": "2026-02-27T17:19:25Z",
+    "prerelease": false,
+    "name": "v0.9.24",
+    "body": "## [0.9.24](https://github.com/helixnow/deep-student/compare/v0.9.23...v0.9.24) (2026-02-27)\n\n\n### Features\n\n* add ChatAnki integration test plugin for automated testing ([fc20b15](https://github.com/helixnow/deep-student/commit/fc20b15f47590cfe3a21dc813821f16125596b0d))\n* add memory audit log functionality and enhance memory management ([24cb17b](https://github.com/helixnow/deep-student/commit/24cb17ba77e7f37b30506cd6bae10457a27e7f16))\n* enhance image preview handling and improve NoteContentView layout ([ffe392b](https://github.com/helixnow/deep-student/commit/ffe392bd44da32a28dd9f5725b335dc3bad6492c))\n* implement auto-extract frequency settings for memory management ([69a5990](https://github.com/helixnow/deep-student/commit/69a59905f934cad14416c86571ab4fb20f49193f))\n* implement automatic migration for GLM-4.1V to GLM-4.6V model ([2d194d9](https://github.com/helixnow/deep-student/commit/2d194d9b35598a1146f418901d02594aa4ff5123))\n* introduce release channel management and update README ([4c47987](https://github.com/helixnow/deep-student/commit/4c4798752fa69436f9e16939d015ea2495cc4045))\n* update OCR model configurations and enhance engine selection logic ([30097ec](https://github.com/helixnow/deep-student/commit/30097ecdb58b9cb24cb3bc03bf32c6b9f55dea7d))"
+  },
+  {
+    "id": 291255391,
+    "version": "v0.9.23",
+    "publishedAt": "2026-02-27T07:56:41Z",
+    "prerelease": false,
+    "name": "v0.9.23",
+    "body": "## [0.9.23](https://github.com/helixnow/deep-student/compare/v0.9.22...v0.9.23) (2026-02-27)\n\n\n### Bug Fixes\n\n* handle release-please comment failure on locked PRs ([6df5ff8](https://github.com/helixnow/deep-student/commit/6df5ff895eb80e93157e58f82355821ebf29c494))\n* resolve TypeScript errors in i18n fallbackLng and IndexStatusView ([00a438a](https://github.com/helixnow/deep-student/commit/00a438a597816de462e51c6e1ab8e58a65e91951))"
+  },
+  {
+    "id": 291247995,
+    "version": "v0.9.22",
+    "publishedAt": "2026-02-27T07:25:55Z",
+    "prerelease": false,
+    "name": "v0.9.22",
+    "body": "## [0.9.22](https://github.com/helixnow/deep-student/compare/v0.9.21...v0.9.22) (2026-02-27)\n\n\n### Features\n\n* add rebuild-release workflow for manual tag rebuilding ([3d28fec](https://github.com/helixnow/deep-student/commit/3d28fec4f6c5fefb794fef3ed2bf2e016a436fb4))"
+  },
+  {
+    "id": 291209561,
+    "version": "v0.9.21",
+    "publishedAt": "2026-02-27T04:49:31Z",
+    "prerelease": false,
+    "name": "v0.9.21",
+    "body": "## [0.9.21](https://github.com/helixnow/deep-student/compare/v0.9.20...v0.9.21) (2026-02-26)\n\n\n### Features\n\n* enhance memory management with auto extraction and category management ([0b5d8fb](https://github.com/helixnow/deep-student/commit/0b5d8fb83158b2811d696852cb6fc7bd07446ace))\n* enhance memory management with new settings and export functionality ([2b48b71](https://github.com/helixnow/deep-student/commit/2b48b71e3c33e14ec85fb6f8396d4bdca04dbf18))\n* enhance MemoryView with batch selection and editing capabilities ([788147e](https://github.com/helixnow/deep-student/commit/788147e992bdd368b465253308920c7e78eb1402))\n* enhance Smart Memory with self-evolving profile and auto-extraction features ([c29005a](https://github.com/helixnow/deep-student/commit/c29005af5e17da3c985bc99e9e510acdddb9d8c5))\n* enhance web search tool with dynamic engine injection ([66b5902](https://github.com/helixnow/deep-student/commit/66b590205b828a47f0b449f3b2bd0a608bd6e960))\n\n\n### Bug Fixes\n\n* correct SQL LIKE pattern escape syntax in note query ([8d96e08](https://github.com/helixnow/deep-student/commit/8d96e08bc5bc5cca947e58f7446db68049a7dc2d))\n* increase MCP cache max size for improved performance ([7896e76](https://github.com/helixnow/deep-student/commit/7896e76b09d87ed534041e48d43bd31b08be1cd9))\n* prevent action buttons from overlapping session title during edit ([5278d4b](https://github.com/helixnow/deep-student/commit/5278d4beacef6dfa1e63aa85619a490132bf804f))"
+  },
+  {
+    "id": 290711759,
+    "version": "v0.9.20",
+    "publishedAt": "2026-02-26T04:26:48Z",
+    "prerelease": false,
+    "name": "v0.9.20",
+    "body": "## [0.9.20](https://github.com/helixnow/deep-student/compare/v0.9.19...v0.9.20) (2026-02-25)\n\n\n### Features\n\n* add DOCX VLM direct extraction path with streaming and checkpoint recovery ([2ee580f](https://github.com/helixnow/deep-student/commit/2ee580fd8f8465e9a6b867bc505a3e71f38f1fd4))\n* add native DOCX import with embedded image support ([304d940](https://github.com/helixnow/deep-student/commit/304d940663577171f8542db8b86e869f2f1274c4))\n\n\n### Bug Fixes\n\n* improve question import quality and blob path resolution ([aeb5608](https://github.com/helixnow/deep-student/commit/aeb5608115795efbbc99539878d2109ba2f29348))\n* update links in README_EN.md for Quick Start and User Guide ([f4611a5](https://github.com/helixnow/deep-student/commit/f4611a5e61463fc88642d30763774b4213e16659))"
+  },
+  {
+    "id": 290274815,
+    "version": "v0.9.19",
+    "publishedAt": "2026-02-25T10:58:10Z",
+    "prerelease": false,
+    "name": "v0.9.19",
+    "body": "## [0.9.19](https://github.com/helixnow/deep-student/compare/v0.9.18...v0.9.19) (2026-02-25)\n\n\n### Bug Fixes\n\n* add fallback logic for empty Anki back field and replace custom scrollbars with CustomScrollArea ([341c9dc](https://github.com/helixnow/deep-student/commit/341c9dc6be4553dff604b9192f8a5bbf92714961))\n* prevent duplicate user messages in history and improve IME handling across platforms ([f903bd1](https://github.com/helixnow/deep-student/commit/f903bd18794722fbab566ae932e146cf54428143))\n* standardize snippet container heights using Tailwind spacing units ([5fe902d](https://github.com/helixnow/deep-student/commit/5fe902d0e60991ebe4aa1a80b597963220995833))\n* update SiliconFlow website URLs in ApisTab and builtin_vendors ([aa2ad0d](https://github.com/helixnow/deep-student/commit/aa2ad0dcb6325b647d0ffbecd08b2047d5ec41c7))"
+  },
+  {
+    "id": 290157307,
+    "version": "v0.9.18",
+    "publishedAt": "2026-02-25T04:26:03Z",
+    "prerelease": false,
+    "name": "v0.9.18",
+    "body": "Deep Student v0.9.18"
+  },
+  {
+    "id": 289392114,
+    "version": "v0.9.17",
+    "publishedAt": "2026-02-23T12:19:05Z",
+    "prerelease": false,
+    "name": "v0.9.17",
+    "body": "## [0.9.17](https://github.com/helixnow/deep-student/compare/v0.9.16...v0.9.17) (2026-02-23)\n\n\n### Features\n\n* enhance SiliconFlowSection with new OCR model and improve backup functionality ([f94fef3](https://github.com/helixnow/deep-student/commit/f94fef323f4fdf536bdc4bc02a7628b839a7d97b))\n\n\n### Bug Fixes\n\n* enhance error handling and performance optimizations in Chat V2 ([bbaf9ec](https://github.com/helixnow/deep-student/commit/bbaf9ec19b92ef8ce5bc9ee240b6d39b9fd26392))\n* gate desktop_dir/picture_dir with #[cfg(desktop)] for Android build ([512768f](https://github.com/helixnow/deep-student/commit/512768f1e1fd7b3d0e9bbf866a471f71ad438b50))\n* **gemini:** add thought_signature support for Gemini 3 tool calling and enforce role alternation ([aa82ff0](https://github.com/helixnow/deep-student/commit/aa82ff0d7fdefa14d54f12b7565db3b0d7069a10))\n* **gemini:** force v1beta for Gemini 3 models and convert unprotected functionCalls to text ([cd35419](https://github.com/helixnow/deep-student/commit/cd35419616fb2b92996438ae08e302f0ef78ece1))\n* **memory:** enforce atomic fact storage and prevent knowledge/content leakage ([dab0c78](https://github.com/helixnow/deep-student/commit/dab0c78383d79b1f4fe3951b6b4b63e54423c48d))"
+  },
+  {
+    "id": 289162099,
+    "version": "v0.9.16",
+    "publishedAt": "2026-02-22T16:48:09Z",
+    "prerelease": false,
+    "name": "v0.9.16",
+    "body": "## [0.9.16](https://github.com/helixnow/deep-student/compare/v0.9.15...v0.9.16) (2026-02-22)\n\n\n### Features\n\n* **chat-v2:** add disable_tool_whitelist option to bypass skill whitelist restrictions ([830d1eb](https://github.com/helixnow/deep-student/commit/830d1eb815a8e8bd1386064d06aa97a3e6c04d04))\n* 题目集导入断点续导（checkpoint resume） ([6ef1333](https://github.com/helixnow/deep-student/commit/6ef1333e92f6977c6f072223e66ae0a7227a4045))\n\n\n### Bug Fixes\n\n* address verified P0/P1 issues from code audit ([0dca38e](https://github.com/helixnow/deep-student/commit/0dca38e5761c670a4f5d6681f0a50dadb283239a))\n* **chat-v2:** ensure active skills content is always passed to backend for synthetic load_skills injection ([0f791c0](https://github.com/helixnow/deep-student/commit/0f791c074fb7fdaf87c7e39a50747df2531beafc))\n* **mcp:** audit compliance fixes - timeout alignment, connection state tracking, and DRY refactor ([4fbb093](https://github.com/helixnow/deep-student/commit/4fbb093ef85ea0fdd0e19e43bc44d9316dac0147))\n* **mcp:** sanitize tool names for OpenAI API compatibility and improve memory retrieval ranking ([2bf3d9f](https://github.com/helixnow/deep-student/commit/2bf3d9fd34fed8d569dc0b666e7244c5c1e186cb))\n* **web-search:** remove engine/force_engine from schema and add silent fallback for unconfigured engines ([e136ef8](https://github.com/helixnow/deep-student/commit/e136ef8206c9bcc3c933cd0a8c635d70f2cfc407))"
+  },
+  {
+    "id": 288991609,
+    "version": "v0.9.15",
+    "publishedAt": "2026-02-21T13:26:57Z",
+    "prerelease": false,
+    "name": "v0.9.15",
+    "body": "## [0.9.15](https://github.com/helixnow/deep-student/compare/v0.9.14...v0.9.15) (2026-02-21)\n\n\n### Features\n\n* **mindmap:** add rich text formatting toolbar and emoji picker, improve node styling and export ([36981fb](https://github.com/helixnow/deep-student/commit/36981fbe1ee5578355128f7d26c69ae106c5cfbf))\n\n\n### Bug Fixes\n\n* **essay-grading:** replace description Input with textarea for multi-line mode descriptions ([881bd5e](https://github.com/helixnow/deep-student/commit/881bd5e97c72c4cc82b85e1e2ea302d4b70b00fe))"
+  },
+  {
+    "id": 288785546,
+    "version": "v0.9.14",
+    "publishedAt": "2026-02-20T16:13:20Z",
+    "prerelease": false,
+    "name": "v0.9.14",
+    "body": "## [0.9.14](https://github.com/helixnow/deep-student/compare/v0.9.13...v0.9.14) (2026-02-20)\n\n\n### Features\n\n* **chat-v2:** add session branching and group pinned resources support ([82f359c](https://github.com/helixnow/deep-student/commit/82f359cb9ad3ca77cca01a2082f37b5c4ff747ce))\n* **chat-v2:** use dedicated chat_title_model for summary generation with fallback chain ([eb5e14d](https://github.com/helixnow/deep-student/commit/eb5e14d425a49606373de786e8dc6c27fded302b))\n* **cloud-sync:** add real-time upload/download progress events and workspace database backup support ([8a2b496](https://github.com/helixnow/deep-student/commit/8a2b496ab3b6c84a59327fce896c721d9545c8c4))\n* **essay-grading:** refine grading mode rubrics and implement progressive hedging for OCR fallback ([40f2664](https://github.com/helixnow/deep-student/commit/40f2664c44f3be55fab52c54f6ca69737c8c13fb))\n* **ocr:** add FreeOCR fallback chain with circuit breaker and streamline grading mode prompts ([6777d50](https://github.com/helixnow/deep-student/commit/6777d501aa9820d599701faea26114e70608209f))\n* **settings:** add vendor model batch import and refactor essay grading settings panel ([b282fdb](https://github.com/helixnow/deep-student/commit/b282fdb451db75717f83e6f4614aa20ab8df310c))\n* **sync:** add workspace database and VFS blob file-level cloud sync support ([bccce85](https://github.com/helixnow/deep-student/commit/bccce85b2cee4c4a8147364874ee549c05e4ec94))\n* **vfs:** filter deleted/inactive resources in index status queries and add question filtering in exam uploader ([1665d05](https://github.com/helixnow/deep-student/commit/1665d0512a5d2fa0bc93c0fb71142cae3adbac08))\n\n\n### Bug Fixes\n\n* **android:** replace navigator.clipboard with tauri-plugin-clipboard-manager ([d410dc2](https://github.com/helixnow/deep-student/commit/d410dc2eb08b5f3b1cfff06cdec329f3688ade5d))\n* **chat-v2:** fix continue message error handling and builtin model badge display logic ([2b20f3a](https://github.com/helixnow/deep-student/commit/2b20f3a705e014a7ba9422b7ea1c1ec4b1827225))\n* **chat-v2:** reorder session branching DB writes to satisfy FK constraints and refactor resource picker UI ([185137c](https://github.com/helixnow/deep-student/commit/185137c1bf9177e44bc3fb88acc588c00705a4ed))\n* merge duplicate clipboardUtils import in useMindMapClipboard ([fd71294](https://github.com/helixnow/deep-student/commit/fd712942470c2ece3ab6a877d0e8f0ea68df4764))"
+  },
+  {
+    "id": 287773994,
+    "version": "v0.9.13",
+    "publishedAt": "2026-02-18T16:41:28Z",
+    "prerelease": false,
+    "name": "v0.9.13",
+    "body": "## [0.9.13](https://github.com/helixnow/deep-student/compare/v0.9.12...v0.9.13) (2026-02-18)\n\n\n### Features\n\n* add multi-tab support with LRU eviction, fix cross-tab event pollution, and enhance LaTeX rendering ([8af002c](https://github.com/helixnow/deep-student/commit/8af002cc7d29e53092f70d1441be006597cea394))\n* enhance tool handling, sleep wake logic, and crypto key backup/restore ([a477bca](https://github.com/helixnow/deep-student/commit/a477bca302fb8d487a5e43a64b56aaad9450651f))\n* **indexing:** 一键索引自动对预处理未完成的教材/PDF文件执行OCR ([83560f7](https://github.com/helixnow/deep-student/commit/83560f7968b7957fe70be62e955a48f4565cfdcc))\n\n\n### Performance Improvements\n\n* **vfs:** optimize index status query with CTE aggregation and add performance indexes ([07c6e5e](https://github.com/helixnow/deep-student/commit/07c6e5ea479bf9b0f888642572693755d4e17530))"
+  },
+  {
+    "id": 287628473,
+    "version": "v0.9.12",
+    "publishedAt": "2026-02-18T10:49:15Z",
+    "prerelease": false,
+    "name": "v0.9.12",
+    "body": "## [0.9.12](https://github.com/helixnow/deep-student/compare/v0.9.11...v0.9.12) (2026-02-18)\n\n\n### Features\n\n* add backup cancellation support and fix attachment base64 detection ([18bbc22](https://github.com/helixnow/deep-student/commit/18bbc223f3f06e6c447f6b6cd2e5de7a00e8932d))"
+  },
+  {
+    "id": 287352224,
+    "version": "v0.9.11",
+    "publishedAt": "2026-02-17T17:32:54Z",
+    "prerelease": false,
+    "name": "v0.9.11",
+    "body": "## [0.9.11](https://github.com/helixnow/deep-student/compare/v0.9.10...v0.9.11) (2026-02-17)\n\n\n### Features\n\n* enhance progress tracking for backup/restore/import operations with detailed error reporting ([9fb24a4](https://github.com/helixnow/deep-student/commit/9fb24a41147ebdb2ee38819f0821ac8e76894bd6))"
+  },
+  {
+    "id": 287210704,
+    "version": "v0.9.10",
+    "publishedAt": "2026-02-17T11:30:56Z",
+    "prerelease": false,
+    "name": "v0.9.10",
+    "body": "## [0.9.10](https://github.com/000haoji/deep-student/compare/v0.9.9...v0.9.10) (2026-02-17)\n\n\n### Features\n\n* mobile dual download links (R2 mirror + GitHub) ([c9c8f6d](https://github.com/000haoji/deep-student/commit/c9c8f6dc583cf01b652a6b0c5378dcbdc0e41125))\n* prioritize R2 mirror for auto-update source ([7e479c8](https://github.com/000haoji/deep-student/commit/7e479c8955bbc820afbfa424472a81cd48138185))\n* source image crop, search snippets, remove question_parsing_model ([d41f6c0](https://github.com/000haoji/deep-student/commit/d41f6c09ff6c503194264f6da3048397a4e9877f))\n\n\n### Bug Fixes\n\n* add --remote flag to wrangler r2 commands ([f7068ef](https://github.com/000haoji/deep-student/commit/f7068ef2911443a4325d98a1c7798cdbfd7b8cc2))\n* **backup:** configure git user for annotated snapshot tags in bare repo ([6bc2fb4](https://github.com/000haoji/deep-student/commit/6bc2fb4c6d7735623a2e0deaaf7c023b19b7c09d))\n* **ci:** prevent dependabot major bumps + precise semver extraction ([b6396bc](https://github.com/000haoji/deep-student/commit/b6396bc73d2a9c7a9d5d61d785d7934e34565bb4))\n* critical review fixes for R2 upload in release workflow ([5f616dc](https://github.com/000haoji/deep-student/commit/5f616dc69929005ca8d4a856f64347826501ac1d))\n* **release:** disable component-prefixed tags + robust version extraction ([f4bafa4](https://github.com/000haoji/deep-student/commit/f4bafa4822e19881f6c12167d7aa5df60b2cb0d6))\n* switch to rclone for R2 upload (native Cloudflare provider) ([d3aebda](https://github.com/000haoji/deep-student/commit/d3aebdab15fc33108c54e1d0ec46e50fdcfb59b6))\n* switch to wrangler CLI for R2 upload (bypass S3 TLS issue) ([0272c39](https://github.com/000haoji/deep-student/commit/0272c3963b7d012b3e8500b88f2b8271c8cb3961))\n* **updater:** robust version extraction from tag_name for Android ([4be6c1f](https://github.com/000haoji/deep-student/commit/4be6c1fde614fb44b0d9e3a2bad332e86dfacd80))\n* use GitHub API for R2 version cleanup (wrangler has no list command) ([41cedb4](https://github.com/000haoji/deep-student/commit/41cedb4c0d68d82e8dd425308194d6c78c8703f1))\n* use path-style addressing for R2 S3 compatibility ([c26433d](https://github.com/000haoji/deep-student/commit/c26433db37c04ae5ac7f1e13c542a9c3d5d7dfe1))\n\n\n### Performance Improvements\n\n* add cache-control headers and proper content-types for R2 uploads ([333d96d](https://github.com/000haoji/deep-student/commit/333d96dd73b903ead76a07182a43c94bda277617))"
+  },
+  {
+    "id": 287090628,
+    "version": "v0.9.9",
+    "publishedAt": "2026-02-17T05:47:04Z",
+    "prerelease": false,
+    "name": "v0.9.9",
+    "body": "Deep Student v0.9.9 更新\n\n### 新功能\n- DOCX/PPTX/XLSX 完整读写编辑工具\n- 对话框组件迁移至 NotionDialog\n\n### 修复\n- 修复 jsonschema 0.42 API 兼容\n- 修复 Android 构建 OpenSSL 依赖问题\n\n\n## What's Changed\n* chore(deps): bump jsonschema from 0.18.3 to 0.42.0 in /src-tauri by @dependabot[bot] in https://github.com/000haoji/deep-student/pull/18\n* chore(main): release deep-student 0.9.8 by @github-actions[bot] in https://github.com/000haoji/deep-student/pull/9\n* chore(main): release deep-student 0.9.9 by @github-actions[bot] in https://github.com/000haoji/deep-student/pull/19\n\n## New Contributors\n* @dependabot[bot] made their first contribution in https://github.com/000haoji/deep-student/pull/18\n* @github-actions[bot] made their first contribution in https://github.com/000haoji/deep-student/pull/9\n\n**Full Changelog**: https://github.com/000haoji/deep-student/compare/v0.9.7...v0.9.9"
+  },
+  {
+    "id": 287062153,
+    "version": "deep-student-v0.9.9",
+    "publishedAt": "2026-02-17T03:35:36Z",
+    "prerelease": true,
+    "name": "deep-student: v0.9.9",
+    "body": "## [0.9.9](https://github.com/000haoji/deep-student/compare/deep-student-v0.9.8...deep-student-v0.9.9) (2026-02-17)\n\n\n### Bug Fixes\n\n* **android:** disable ppt-rs default features to avoid openssl-sys ([6a3acc7](https://github.com/000haoji/deep-student/commit/6a3acc7c278c3a839849e6d4b46a24895067c1ca))"
+  },
+  {
+    "id": 287058562,
+    "version": "deep-student-v0.9.8",
+    "publishedAt": "2026-02-17T03:07:49Z",
+    "prerelease": true,
+    "name": "deep-student: v0.9.8",
+    "body": "## [0.9.8](https://github.com/000haoji/deep-student/compare/deep-student-v0.9.7...deep-student-v0.9.8) (2026-02-17)\n\n\n### Features\n\n* add academic search tool with arXiv + OpenAlex integration ([1ae5c24](https://github.com/000haoji/deep-student/commit/1ae5c24534afe33addc0980801bde18869b79e4a))\n* add Android build to release workflow + bump VERSION_CODE_BASE to 13000 ([54c0d22](https://github.com/000haoji/deep-student/commit/54c0d22407b305c32df90a9848225637f4c9fe4f))\n* add attachment pipeline automated test plugin ([371e5c5](https://github.com/000haoji/deep-student/commit/371e5c5a6f830475cffb70f65480c2c17153495b))\n* add database maintenance mode + fix Windows file lock (OS error 32) during restore ([7023510](https://github.com/000haoji/deep-student/commit/7023510b76afcb23149ba0271e9c020c102c9608))\n* add orphan OCR engine cleanup + improve file save UX + fix test engine selection ([b080582](https://github.com/000haoji/deep-student/commit/b08058212f4cb360ba87bf96dd41721eb772fc37))\n* add paper save + citation formatting tools with VFS integration ([176aae2](https://github.com/000haoji/deep-student/commit/176aae2b49fd03b3d6ed0a4c636fa08e644e5aaf))\n* cross-platform pdfium fixes + system OCR adapters + platform-specific resource bundling ([ea87e01](https://github.com/000haoji/deep-student/commit/ea87e015a84e1da8c5ed32b9679de0d7298f9db1))\n* improve mobile UI layout + migrate template buttons to NotionButton ([afd62b4](https://github.com/000haoji/deep-student/commit/afd62b4bb278f8790ff9918e0080e6d8cc36939f))\n* integrate release-please for automated release management ([69db429](https://github.com/000haoji/deep-student/commit/69db42973bf69849e730f25a61d80129a3b767ce))\n* **tools:** add DOCX document read/write tool executor + Excel/PowerPoint dependencies ([2a7546a](https://github.com/000haoji/deep-student/commit/2a7546a942b55d8bbf163f6e22ea9239d1baf988))\n* **tools:** add PPTX/XLSX tool executors with full read/write capabilities ([d3f6bc5](https://github.com/000haoji/deep-student/commit/d3f6bc52d5899a7def675f16adb815bd08536421))\n\n\n### Bug Fixes\n\n* add empty string clearing for group fields + validate group existence + cleanup vector indices on delete/purge ([754da80](https://github.com/000haoji/deep-student/commit/754da807a666d8cf4fe80a901638aa2f3c66999d))\n* add generate-version.mjs to all platform builds + update committed version ([2f0cfec](https://github.com/000haoji/deep-student/commit/2f0cfec870d15e29f1ef2ec4082b13ba2109ddc1))\n* add process:default capability + harden semver comparison ([78bff18](https://github.com/000haoji/deep-student/commit/78bff1854e0a2c4b1fb8d3373b986013e2885b09))\n* add protoc install for macOS (brew) and Windows (choco) in release builds ([69e67f0](https://github.com/000haoji/deep-student/commit/69e67f0113f99ba9410de90d1ef32966d128b085))\n* bump VERSION_CODE_BASE to 10000 + Node 22 + memory fix for release builds ([8143f02](https://github.com/000haoji/deep-student/commit/8143f02c424ddf2c59973fea27c97e15f8837662))\n* copy custom Android icons after tauri android init in CI ([f69ab56](https://github.com/000haoji/deep-student/commit/f69ab56cb6a45d9d15247c23ea7a13c4725a52a2))\n* **deps:** migrate json_validator to jsonschema 0.42 API ([a044d95](https://github.com/000haoji/deep-student/commit/a044d95869a2b3f714693a67b18792139101aed4))\n* downgrade pdfium to 7350 + add diagnostic command + repair stale PDF cache + harden ready_modes validation ([92a317c](https://github.com/000haoji/deep-student/commit/92a317c8d6c6c82019d596a38ee3d6df0fa974c2))\n* enable createUpdaterArtifacts for Tauri v2 updater ([6ca2e5c](https://github.com/000haoji/deep-student/commit/6ca2e5c0410fddc07f91e09d7c581113b845cd52))\n* harden migration backup validation + auto-backfill PDF processing status + improve test plugin model handling ([1e23842](https://github.com/000haoji/deep-student/commit/1e238422f6def557b8b1b498a156eed8b51a3ed4))\n* improve tool call argument parsing + add paper save fallback handling + add purge safety checks ([bf94e37](https://github.com/000haoji/deep-student/commit/bf94e3753fbed6c48450424e286d3da629fde6d2))\n* improve tool schema parameter formats to reduce LLM confusion ([2b24b1e](https://github.com/000haoji/deep-student/commit/2b24b1ea7248ac25849f3b3db233b0475059957d))\n* mobile updater uses semver comparison instead of string inequality ([612c250](https://github.com/000haoji/deep-student/commit/612c25033d623d1eb4a8aef83fe306ee061491d5))\n* platform-aware auto-updater for all platforms ([29651ad](https://github.com/000haoji/deep-student/commit/29651ad3c1d58232d50b452fbb6d0e4740e04d7c))\n* release workflow critical fixes ([0c3b404](https://github.com/000haoji/deep-student/commit/0c3b404b599af69b5b4cee7ed7a1b1e4c22ae650))\n* remove custom OCR prompts + harden attachment test plugin ([7c3e43d](https://github.com/000haoji/deep-student/commit/7c3e43de723620d35675e75b39ab10d03b709727))\n* remove default Tauri drawables + restrict mobile.json to mobile platforms ([ca43bb3](https://github.com/000haoji/deep-student/commit/ca43bb3aa1560e1fc95424cd2d06c93a0ff12993))\n* remove Gemini OpenAI compat mode special handling + add OCR diagnostic logging ([5063706](https://github.com/000haoji/deep-student/commit/50637067311e65a5ea173a4e57ddae0db2e3ca0b))\n* rename macOS .app.tar.gz with arch suffix to prevent overwrite ([a7936cb](https://github.com/000haoji/deep-student/commit/a7936cb77bb6807481371f20be0f7d05a238ac04))\n* resolve TypeScript type errors in attachment audit logging ([499a41b](https://github.com/000haoji/deep-student/commit/499a41b5af3d8a34769a6b77cd9db37c5f22b1db))\n* **restore:** 恢复备份写入非活跃插槽，避免 Windows OS error 32 ([af6c11f](https://github.com/000haoji/deep-student/commit/af6c11f89a51f47d88035172f83bf0a9f63f44e5))\n* restrict desktop capabilities to desktop platforms + misc improvements ([6772c17](https://github.com/000haoji/deep-student/commit/6772c17932d553c8908acc562a8d2e81eaeac817))\n* show 'already up to date' feedback after manual update check ([e7b27fe](https://github.com/000haoji/deep-student/commit/e7b27fe2ccb6c44a3f3f6796f761895ec45e9e98))\n* use arduino/setup-protoc, fail-fast false, remove redundant frontend build ([1ddf626](https://github.com/000haoji/deep-student/commit/1ddf6268e583e8a9bbda4afd26458ed28d335f34))"
+  },
+  {
+    "id": 286720072,
+    "version": "v0.9.7",
+    "publishedAt": "2026-02-16T07:54:03Z",
+    "prerelease": false,
+    "name": "v0.9.7",
+    "body": "**Full Changelog**: https://github.com/000haoji/deep-student/compare/v0.9.6...v0.9.7"
+  },
+  {
+    "id": 286570159,
+    "version": "v0.9.6",
+    "publishedAt": "2026-02-15T18:25:37Z",
+    "prerelease": false,
+    "name": "v0.9.6",
+    "body": "**Full Changelog**: https://github.com/000haoji/deep-student/compare/v0.9.5...v0.9.6"
+  },
+  {
+    "id": 286526412,
+    "version": "v0.9.5",
+    "publishedAt": "2026-02-15T12:17:30Z",
+    "prerelease": false,
+    "name": "v0.9.5",
+    "body": "**Full Changelog**: https://github.com/000haoji/deep-student/compare/v0.9.4...v0.9.5"
+  },
+  {
+    "id": 286412074,
+    "version": "v0.9.4",
+    "publishedAt": "2026-02-14T18:13:15Z",
+    "prerelease": false,
+    "name": "v0.9.4",
+    "body": "**Full Changelog**: https://github.com/000haoji/deep-student/compare/v0.9.3...v0.9.4"
+  },
+  {
+    "id": 286384732,
+    "version": "v0.9.3",
+    "publishedAt": "2026-02-14T14:29:14Z",
+    "prerelease": false,
+    "name": "v0.9.3",
+    "body": "**Full Changelog**: https://github.com/000haoji/deep-student/compare/v0.9.2...v0.9.3"
+  },
+  {
+    "id": 286066682,
+    "version": "v0.9.2",
+    "publishedAt": "2026-02-13T16:30:41Z",
+    "prerelease": false,
+    "name": "v0.9.2",
+    "body": "**Full Changelog**: https://github.com/000haoji/deep-student/commits/v0.9.2\n\n**Full Changelog**: https://github.com/000haoji/deep-student/commits/v0.9.2\n\n**Full Changelog**: https://github.com/000haoji/deep-student/commits/v0.9.2\n\n**Full Changelog**: https://github.com/000haoji/deep-student/commits/v0.9.2\n\n**Full Changelog**: https://github.com/000haoji/deep-student/commits/v0.9.2"
+  },
+  {
+    "id": 226067293,
+    "version": "test",
+    "publishedAt": "2025-06-18T06:44:17Z",
+    "prerelease": true,
+    "name": "test1",
+    "body": "公开测试版，存在BUG。"
+  }
+]

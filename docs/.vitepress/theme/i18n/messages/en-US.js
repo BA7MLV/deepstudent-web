@@ -14,6 +14,17 @@
 import { desktopFolders } from './desktop-folders.js'
 
 export default {
+  brand: {
+    title: 'Brand assets',
+    archive: 'Download',
+    lockup: 'Logo', mark: 'Symbol',
+    black: 'Black', white: 'White',
+    variant: '{asset} · {color}',
+    light: 'Light', dark: 'Dark',
+    colors: { paper: 'Paper', ink: 'Body text', muted: 'Secondary text', action: 'Primary button', mark: 'Logo' },
+    copy: 'Copy {role} color in {theme} mode: {hex}',
+    failed: 'Copy failed. Select and copy {hex} manually.'
+  },
   releaseFaq: {
     question: 'Which release should I use?',
     answer: 'Use the stable version for daily study. A preview can be older than the stable version. Check the release date and back up your data before switching. Avoid opening newer data with older builds.',
@@ -134,7 +145,7 @@ export default {
   home: {
     hero: {
       title: 'Study Agent Workbench',
-      lede: ['Turn notes into quizzes and flashcards.', 'Open source · Local first'],
+      lede: ['Turn notes into quizzes and flashcards.', 'Open source, local first'],
       download: 'Download',
       quickStart: 'Quick start'
     },

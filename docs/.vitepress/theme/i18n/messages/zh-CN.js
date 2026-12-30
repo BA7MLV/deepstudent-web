@@ -12,6 +12,17 @@
 import { desktopFolders } from './desktop-folders.js'
 
 export default {
+  brand: {
+    title: '品牌资源',
+    archive: '下载',
+    lockup: '组合标', mark: '图形标',
+    black: '黑色', white: '白色',
+    variant: '{asset} · {color}',
+    light: '浅色', dark: '深色',
+    colors: { paper: '纸面', ink: '正文', muted: '辅助文字', action: '主按钮', mark: '标志' },
+    copy: '复制{theme}模式的{role}色值 {hex}',
+    failed: '复制失败，请手动复制 {hex}'
+  },
   releaseFaq: {
     question: '稳定版和测试版怎么选？',
     answer: '日常学习请用稳定版。测试版用于提前试用功能，可能比当前稳定版更早。切换前请核对版本和发布日期，先导出完整备份，避免用旧版本打开新版数据。',
@@ -138,7 +149,7 @@ export default {
   home: {
     hero: {
       title: '学习智能体工作台',
-      lede: ['把讲义变成笔记、练习和闪卡。', '开源 · 本地优先'],
+      lede: ['把讲义变成笔记、练习和闪卡。', '开源，本地优先'],
       download: '下载',
       quickStart: '快速上手'
     },
@@ -185,7 +196,7 @@ export default {
         waiting: '点开预览，体验学习桌面。',
         loading: '正在打开学习桌面…',
         delayed: '学习桌面暂未就绪，可以重试。',
-        try: '试用',
+        try: '体验',
         start: '打开学习桌面',
         hint: '边看解题过程，边用闪卡检验自己记住了多少。',
         narrowStep: { title: '找到闪卡', body: '点顶部的向右箭头，移到对话旁的闪卡窗口。' },

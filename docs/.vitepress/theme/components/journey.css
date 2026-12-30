@@ -1,7 +1,7 @@
 .home-apple {
-  --paper: #fbfaf6;
-  --ink: #242521;
-  --muted: #474944;
+  --paper: var(--ds-paper);
+  --ink: var(--ds-ink);
+  --muted: var(--ds-muted);
   --section-gap: 64px;
   overflow-x: clip;
   color: var(--ink);
@@ -12,13 +12,9 @@
 @supports (padding: round(nearest, 1vw, 4px)) {
   .home-apple { --section-gap: round(nearest, clamp(44px, 6vw, 96px), 4px); }
 }
-.dark .home-apple {
-  --paper: #191a1d;
-  --ink: #faf8f2;
-  --muted: #c6c5be;
-}
-.journey { width: var(--journey-width); max-width: 1120px; margin-inline: auto; }
-.lp-hero { max-width: var(--hero-max-width); margin-inline: auto; }
+.journey { width: var(--journey-width); max-width: var(--hero-max-width); margin-inline: auto; }
+/* 首屏与板块共用同一条内容栏，标题的左右边缘才对得上（顶栏 logo 读的是同一组变量） */
+.lp-hero { width: 100%; max-width: none; margin-inline: 0; }
 .horizon {
   position: relative;
   isolation: isolate;
@@ -58,13 +54,21 @@
   font-size: clamp(15px, 1.15vw, 16px);
   font-weight: 550;
 }
+/*
+ * 首屏的「快速上手」只留一行灰字：key.css 的文字档默认给标签挂细下划线，
+ * 这里在首屏内收掉（含悬停），箭头右移与字色变深已经够读作可点。
+ */
+.lp-hero__actions .key--text .key__label,
+.lp-hero__actions .key--text:hover .key__label {
+  text-decoration: none;
+}
 .journey a:hover:not(.get-app, .key, .preview-link) { text-decoration: underline; text-underline-offset: .22em; }
 .landscape {
   position: absolute;
   z-index: -1;
-  /* 右沿对齐视口，左沿跟随居中的文案栏。 */
+  /* 右沿对齐视口，左沿跟随居中的内容栏。 */
   inset: calc(-1 * var(--vp-nav-height)) calc(50% - 50vw) -22% 40%;
-  pointer-events: none;
+  user-select: none;
   --sky-left: linear-gradient(to right, transparent 4%, #0001 9%, #000 33%);
   mask-image:
     var(--sky-left),
@@ -73,6 +77,7 @@
   mask-composite: intersect;
 }
 .landscape img {
+  pointer-events: none;
   display: block;
   width: 100%;
   height: 100%;
@@ -107,15 +112,79 @@
   font-size: clamp(30px, 3.6vw, 48px);
   margin-bottom: clamp(20px, 4svh, 48px);
 }
+.gallery-frame {
+  position: relative;
+  --veil: clamp(24px, 3.2vw, 56px);
+}
 .gallery-window {
+  position: relative;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scroll-snap-stop: always;
   scrollbar-width: thin;
+  /* 卡片在边缘不是被「切一刀」，而是沿渐隐带淡出。
+   * 两条渐隐带各自跟着「这一侧还有没有内容」张开，最左边时第一张卡是完整的。 */
+  --fade-l: 0px;
+  --fade-r: 0px;
+  mask-image: linear-gradient(to right,
+    transparent 0,
+    #000 var(--fade-l),
+    #000 calc(100% - var(--fade-r)),
+    transparent 100%);
+  scroll-padding-inline: var(--veil);
+}
+.gallery-window[data-veil-start='on'] { --fade-l: var(--veil); }
+.gallery-window[data-veil-end='on'] { --fade-r: var(--veil); }
+
+/* 两侧的渐进模糊：两层不同强度的 backdrop 叠在一起，
+ * 最外侧糊、往内逐级变清，形成「渐隐」而不是一道硬边。
+ * 放在滚动容器外面（.gallery-frame），滚动内容不会把它带走。
+ * 只加模糊、不遮色，卡片本身还是原来的颜色。 */
+.gallery-veil {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: var(--veil);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s ease;
+  /* 与滚动容器的 mask 同一条曲线：两层叠在一起时过渡是连续的 */
+  mask-image: linear-gradient(to right, #000, transparent);
+}
+.gallery-veil::before,
+.gallery-veil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+/* 外圈弱模糊，覆盖整个渐隐带 */
+.gallery-veil::before {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+/* 贴着边缘的强模糊，只占最外面一小段 */
+.gallery-veil::after {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.gallery-veil--start { left: 0; }
+.gallery-veil--end { right: 0; mask-image: linear-gradient(to left, #000, transparent); }
+.gallery-veil--start::after { mask-image: linear-gradient(to right, #000 22%, transparent 70%); }
+.gallery-veil--end::after { mask-image: linear-gradient(to left, #000 22%, transparent 70%); }
+/* 只在有内容被滚出去的一侧显示模糊（状态记在滚动容器上，渐隐层在它的父元素里） */
+.gallery-frame:has(.gallery-window[data-veil-start='on']) .gallery-veil--start,
+.gallery-frame:has(.gallery-window[data-veil-end='on']) .gallery-veil--end {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-veil { transition: none; }
 }
 .gallery-track {
   position: relative;
   display: flex;
-  gap: clamp(14px, 1.7vw, 24px);
+  /* 卡与卡之间多留一点气口：原来 14–24px 在定宽内容栏里贴得太紧 */
+  gap: clamp(20px, 2.2vw, 32px);
   width: max-content;
   padding-block: 4px;
 }
@@ -181,20 +250,25 @@
   background: linear-gradient(145deg,
     color-mix(in srgb, var(--accent) 15%, var(--vp-c-bg)),
     color-mix(in srgb, var(--accent) 8%, var(--vp-c-bg)));
-}
-.chapter:has(#shot-mindmap) { --accent: #9486c8; }
+}.chapter:has(#shot-mindmap) { --accent: #9486c8; }
 .chapter:has(#shot-review) { --accent: #46a588; }
 .chapter:has(#shot-quiz) { --accent: #dc944b; }
 .chapter:has(#shot-anki) { --accent: #6389da; }
 .chapter:has(#shot-reading) { --accent: #ce7d74; }
 .chapter h3 {
-  margin: clamp(12px, 2svh, 20px) 6px 6px;
+  margin: clamp(14px, 2.2svh, 22px) 8px 8px;
   font-weight: 650;
   letter-spacing: -.025em;
   line-height: 1.25;
 }
 .chapter p {
-  margin-inline: 6px;
+  margin-inline: 8px;
+  /* 说明只给两行高度并留出席位：卡片被压缩时宁可省略，也不截半行字 */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   color: var(--muted);
   font-size: clamp(15px, 1.2vw, 17px);
   line-height: 1.5;
@@ -272,6 +346,8 @@
   }
 }
 .journey h2 {
+  width: fit-content;
+  max-width: 100%;
   position: relative;
   isolation: isolate;
   font-size: clamp(23px, 2.1vw, 32px);
@@ -293,6 +369,75 @@
 }
 #desktop-title::after { background-position: center; }
 #faq-title::after { background-position: bottom; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  /* 按下时聚拢，松开后散开。独立于跟随指针的星芒。 */
+  .landscape::before, .journey h2::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    left: var(--burst-x, 50%);
+    top: var(--burst-y, 50%);
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    font-size: 1em;
+    box-shadow:
+      -1.2em -1.6em 1px #ffbb68, .3em -1.3em 0 #fff2cf,
+      1.6em -1em 0 1px #95dff5, 1.2em .2em 1px #ffad5c,
+      1.4em 1.5em 0 #fff1bd, -.2em 1.6em 0 1px #bba0f9,
+      -1.5em .9em 1px #ffb16b, -1.8em -.3em 0 #8bcfde;
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(24deg);
+    transition: transform 720ms cubic-bezier(.15, .7, .25, 1), opacity 540ms 90ms;
+  }
+  .landscape::before { font-size: clamp(32px, 5vw, 76px); }
+  .landscape:active::before, .journey h2:active::before {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(.24);
+    transition: none;
+  }
+  .landscape img { transition: translate 650ms cubic-bezier(.22, 1, .36, 1); }
+  .landscape::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    left: var(--star-x, 50%);
+    top: var(--star-y, 50%);
+    width: 150px;
+    height: 150px;
+    translate: -50% -50%;
+    background:
+      radial-gradient(ellipse 2px 19px, white, transparent),
+      radial-gradient(ellipse 15px 2px, white, transparent),
+      radial-gradient(circle, #fff6d6 2px, #ffc37588 6px, #ffe3ad26 32px, transparent 70px);
+    opacity: 0;
+    scale: .55;
+    transition: opacity 500ms, scale 650ms;
+  }
+  .landscape:active img { translate: var(--drift, 0 0); }
+  .landscape:active::after { opacity: 1; scale: 1.4; transition-duration: 60ms; }
+  .journey h2::after {
+    pointer-events: auto;
+    transform-origin: 72% 50%;
+    transition: translate 320ms ease-out, transform 500ms cubic-bezier(.22, 1, .36, 1), filter 400ms;
+  }
+  .journey h2:active::after {
+    translate: var(--drift, 0 0);
+    transform: scale(1.22) rotate(8deg);
+    filter: brightness(1.35) saturate(1.3);
+    transition-duration: 80ms;
+  }
+  @media (hover: hover) {
+    .landscape:hover img { translate: var(--drift, 0 0); }
+    .landscape:hover:not(:active)::after { opacity: .9; scale: 1; transition-duration: 180ms; }
+    .journey h2:hover:not(:active)::after {
+      translate: var(--drift, 0 0);
+      transform: scale(1.12) rotate(var(--tilt, -5deg));
+      filter: brightness(1.15) saturate(1.25);
+    }
+  }
+}
 @media (forced-colors: active) {
   .journey h2::after { content: none; }
 }
