@@ -4,7 +4,7 @@
  * 演示镜像一重拍海报（见 AppShell.vue 顶部注释），
  * 或者首屏标题 / 副标改了，照着跑一遍即可，不用回忆当初的排版和尺寸。
  *
- *   docs/public/img/og-2026-12-study[-en].png            1200×630 中英文分享卡（og:image / twitter:image）
+ *   docs/public/img/og-2026-12-journey[-en].png             1200×630 中英文分享卡（og:image / twitter:image）
  *   docs/public/img/example/软件主页图-<宽>.webp    带窗壳的界面图，640 / 960 / 1280 / 1600 四档
  *
  * 取值的理由：
@@ -31,7 +31,7 @@ import en from '../docs/.vitepress/theme/i18n/messages/en-US.js'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PUBLIC = join(ROOT, 'docs/public')
 const POSTER = (suffix) => join(PUBLIC, `demo-poster${suffix}.webp`)
-const OG_OUT = (suffix) => join(PUBLIC, `img/og-2026-12-study${suffix}.png`)
+const OG_OUT = (suffix) => join(PUBLIC, `img/og-2026-12-journey${suffix}.png`)
 const MAIN_OUT = (width) => join(PUBLIC, `img/example/软件主页图-${width}.webp`)
 const MAIN_WIDTHS = [640, 960, 1280, 1600]
 
@@ -130,7 +130,7 @@ for (const [locale, words] of Object.entries({ zh, en })) {
   console.log(`[share] ${OG_OUT(suffix)}`)
 
   // 保留中文示例图原有的四档公开地址。
-  if (locale !== 'zh') continue
+  if (locale !== 'zh' || args.includes('--og-only')) continue
   const mainPage = join(work, 'main.html')
   const mainPng = join(work, 'main@2x.png')
   await writeFile(mainPage, mainHtml(posterUrl))

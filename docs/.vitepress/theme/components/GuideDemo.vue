@@ -44,7 +44,10 @@ const activeMode = computed(() => {
 
 const isPhone = computed(() => activeMode.value === 'mobile')
 const mounted = ref(false)
-onMounted(() => { mounted.value = true })
+onMounted(() => {
+  mounted.value = true
+  window.dispatchEvent(new CustomEvent('ds-docs-zoom-refresh'))
+})
 const size = computed(() => guideShotSizes[activeMode.value])
 const title = computed(() => entry.value?.title || page.value?.title || '')
 

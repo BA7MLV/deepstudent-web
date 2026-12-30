@@ -28,6 +28,8 @@ const template = (name) => {
 
 const home = template('HomePage')
 const shell = template('AppShell')
+const desktop = template('DesktopDemo')
+const landscape = template('DesktopLandscape')
 const download = template('HomeDownload')
 const emptyDecoration = { render: () => null }
 
@@ -43,14 +45,28 @@ const shellOnly = (locale = 'zh-CN') => {
       t,
       locale,
       isDark: false,
+      timedOut: false,
+      mounted: false,
       measured: false,
       showFrame: false,
       loading: true,
       canEmbed: false,
-      previewStatus: t('appShell.waiting')
+      previewStatus: ''
     })
   })
 }
+
+test('landing pages keep the workbench headline and two-line lede', () => {
+  assert.equal(messages['zh-CN'].home.hero.title, '学习智能体工作台')
+  assert.deepEqual(messages['zh-CN'].home.hero.lede, [
+    '把讲义变成笔记、练习和闪卡。',
+    '开源 · 本地优先'
+  ])
+  assert.equal(messages['en-US'].home.hero.title, 'Study Agent Workbench')
+  for (const words of Object.values(messages)) {
+    assert.equal(words.home.hero.lede.length, 2, '副标固定两行')
+  }
+})
 
 for (const [locale, words] of Object.entries(messages)) {
   test(`${locale} landing SSR includes visible hero, actions and an informative preview`, async () => {
@@ -59,26 +75,9 @@ for (const [locale, words] of Object.entries(messages)) {
     const app = createSSRApp({
       ssrRender: home.ssrRender,
       setup: () => ({
-        t, tm, locale,
-        heroEl: null,
-        demoEl: null,
-        GITHUB_URL: 'https://github.com/helixnow/deep-student',
-        starsLabel: words.home.stars.idle,
-        direction: 1,
-        displayedScene: 0,
-        activeScene: 0,
-        scenes: words.home.features.scenes,
-        currentScene: words.home.features.scenes[0],
-        agent: words.home.agent.items,
-        media: words.home.media.items,
-        mobile: words.home.mobile.items,
-        extend: words.home.extend.items,
-        privacy: words.home.privacy.items,
-        SHOW_VOICES: false,
-        faqs: words.home.faq.items,
-        openFaq: 0,
-        // 用真的判定，别在这里拿桩糊过去 —— SSR 输出里那个类就是它算出来的
-        optical: (text) => (needsOpticalCenter(text) ? 'lp-optical' : undefined),
+        t, tm, locale, preview: null, canPreview: false, failedApp: null,
+        tasks: words.home.desktop.tasks,
+        chapters: words.home.features.scenes,
       }),
     })
     app.component('AppShell', {
@@ -87,41 +86,40 @@ for (const [locale, words] of Object.entries(messages)) {
         t,
         locale,
         isDark: false,
+        timedOut: false,
+        mounted: false,
         measured: false,
         showFrame: false,
         loading: true,
         canEmbed: false,
-        previewStatus: words.appShell.waiting,
+        previewStatus: '',
       }),
     })
     app.component('HomeDownload', {
       ssrRender: download.ssrRender,
       setup: () => ({
         t,
-        options: Object.keys(words.home.hero.downloadOptions).map((key) => ({
-          key,
-          asset: { name: `${key}.bin`, url: `https://files.test/${key}`, sizeBytes: 1024 },
-        })),
-        key: '',
-        icon: 'download',
-        label: words.home.hero.download,
-        href: '/download',
-        fileName: '',
-        open: false,
-        formatSize: (bytes) => `${bytes} B`,
-        isExternalLink: (url, hasDownload) => !hasDownload && /^https?:\/\//.test(url),
-        toggle: () => {},
-        pick: () => {},
+        locale,
+      }),
+    })
+    app.component('DesktopLandscape', {
+      ssrRender: landscape.ssrRender,
+      setup: () => ({ t, near: false, failed: false }),
+    })
+    app.component('DesktopDemo', {
+      ssrRender: desktop.ssrRender,
+      props: ['art', 'alt'],
+      setup: () => ({
+        t, canEmbed: false, mounted: false, viewerOpen: false, showFrame: false,
+        timedOut: false, status: '', steps: words.home.desktop.live.steps, pannable: false,
+        loading: true, screenStyle: {}, openViewer: () => {},
       }),
     })
     for (const component of [
-      'HeroStarfield',
-      'StepFlow',
-      'DlIcon',
-      'DesktopDemo',
+      'DownloadIcon',
+      'DemoSplit',
       'FeatureShot',
-      'HomeApps',
-      'HomePhoneDemo',
+      'ScenePreview',
     ]) {
       app.component(component, emptyDecoration)
     }
@@ -129,30 +127,55 @@ for (const [locale, words] of Object.entries(messages)) {
     // SSR runs without mount hooks: no browser frame can make the hero visible here.
     const html = await renderToString(app)
     const escapeHtml = (text) => text.replaceAll('&', '&amp;')
-    assert.match(html, /class="t-stagger is-shown [^"]*"/)
     assert.match(html, /<h1[^>]*>[^<]+<\/h1>/)
     assert.ok(html.includes(words.home.hero.title))
     assert.match(html, /href="\/download"/)
     // 服务端认不出设备：按钮一律指向下载页，不替用户选包、也不带 download 属性
     assert.ok(html.includes(words.home.hero.download))
     assert.doesNotMatch(html, /\sdownload="/)
-    // 版本清单是自写面板、默认收起 —— 展开态属于客户端才知道的事，SSR 里不能先画出来
-    assert.match(html, /<button[^>]*aria-expanded="false"/)
-    assert.ok(html.includes(words.home.hero.switchDownload))
+    assert.equal(html.match(/href="\/download"/g)?.length, 1)
+    for (const chapter of words.home.features.scenes) {
+      assert.ok(html.includes(`href="${chapter.link}"`))
+      assert.ok(html.includes(escapeHtml(chapter.tab)))
+      assert.ok(html.includes(`src="/apps/${chapter.icon ?? chapter.app}.svg"`))
+      assert.ok(readFileSync(new URL(`../docs/public/apps/${chapter.icon ?? chapter.app}.svg`, import.meta.url)).length)
+      assert.ok(html.includes(escapeHtml(chapter.caption)))
+    }
+    for (const task of words.home.desktop.tasks) {
+      assert.ok(html.includes(escapeHtml(task.text)))
+      assert.ok(html.includes(`href="${task.link}"`))
+    }
+    const faq = html.match(/<section id="faq"[\s\S]*?<\/section>/)[0]
+    const panels = [...faq.matchAll(/<details name="home-faq">([\s\S]*?)<\/details>/g)]
+    assert.equal(panels.length, 6)
+    assert.equal(panels.length, words.home.faq.items.length)
+    words.home.faq.items.forEach(({ q, a, link, label }, index) => {
+      const panel = panels[index][1]
+      assert.ok(panel.includes(`<summary>${escapeHtml(q)}</summary>`))
+      assert.ok(panel.includes(`<p>${escapeHtml(a)}</p>`), '在本页直接展示答案')
+      assert.ok(panel.includes(`href="${link}">${escapeHtml(label)}</a>`))
+    })
+    assert.equal(faq.match(/<code>/g)?.length, 3)
+    assert.ok(faq.includes(`href="${words.links.support}">${words.home.faq.moreLink}</a>`))
+    for (const line of words.home.hero.lede) assert.ok(html.includes(escapeHtml(line)))
     assert.doesNotMatch(html, /home-download__menu/)
     assert.ok(html.includes(`href="${words.links.quickStart}"`), `缺少快速上手链接：${words.links.quickStart}`)
-    assert.ok(html.includes(escapeHtml(words.home.hero.note)), 'Hero 零顾虑提示未出现在 SSR 中')
-    assert.ok(html.includes(escapeHtml(words.home.cta.title)), '底部 CTA 标题未出现在 SSR 中')
-    assert.ok(html.includes(escapeHtml(words.home.cta.lede)), '底部 CTA 导语未出现在 SSR 中')
-    assert.ok(html.includes(words.appShell.previewTitle))
-    assert.ok(html.includes(words.appShell.previewDescription))
-    assert.ok(html.includes(words.appShell.waiting))
-    assert.match(html, /id="demo"/)
-    // 居中标题若以全角标点收尾，SSR 里就得带上视觉校正的类（爬虫看到的与用户看到的一致）。
-    // 只查功能区那个标题：其它区块的标题要么左对齐、要么文案不带标点，判不准就不是漏。
-    if (needsOpticalCenter(words.home.features.title)) {
-      assert.match(html, /class="[^"]*\blp-optical\b[^"]*"/, '居中标题缺了视觉校正的类')
-    }
+    assert.doesNotMatch(html, /预设演示|Scripted demo/)
+    const hero = html.match(/<section class="lp-hero">[\s\S]*?<\/section>/)[0]
+    const skies = [...hero.matchAll(/(?:srcset|src)="(\/img\/[^"]+\.webp)"/g)]
+    assert.equal(new Set(skies.map(match => match[1])).size, 3)
+    for (const [, src] of skies) assert.ok(readFileSync(new URL(`../docs/public${src}`, import.meta.url)).length)
+    assert.match(hero, /class="landscape"[\s\S]*id="demo"/)
+    assert.doesNotMatch(hero, /class="(?:lens|photon|disk|near-stars|middle-stars)"/)
+    assert.match(html, /<\/section>\s*<div id="features"/, '演示窗之后直接展示功能')
+    assert.equal(html.match(/class="chapter"/g)?.length, 6)
+    assert.match(html, /id="desktop-landscape"[^>]*aria-hidden="true"/)
+    assert.match(html, /loading="lazy"[^>]*src="\/demo\/wallpapers\/study-os\/mountain-mist.webp"/)
+    assert.ok(html.includes(`data-text="${escapeHtml(words.home.desktop.live.hint)}"`))
+    assert.match(html, /id="desktop"/)
+    assert.ok(html.includes(words.home.desktop.title))
+    assert.ok(html.includes(`href="${words.home.desktop.link}"`))
+    assert.doesNotMatch(html, /class="desktop-actions"/)
     // 壳内先铺真实界面截图，所以首屏 HTML 里有图，而不是等 JS 再画
     const expectedPoster = locale === 'en-US' ? '/demo-poster-en.webp' : '/demo-poster.webp'
     assert.match(html, new RegExp(`<img[^>]+src="${expectedPoster.replace('.', '\\.')}"[^>]+alt="[^"]+"`))
@@ -173,7 +196,7 @@ test('hero ships every poster variant so no layout is left without a real screen
     }
     // 深浅色各配一张，靠 prefers-color-scheme 选，不额外发请求
     assert.match(html, /media="\(prefers-color-scheme: dark\)"/)
-    assert.match(html, /media="\(max-width: 639px\) and \(prefers-color-scheme: dark\)"/)
+    assert.match(html, /media="\(max-width: 767px\) and \(prefers-color-scheme: dark\)"/)
     // 截图铺在 iframe 那一块上，铺满内屏
     assert.match(html, /class="sh__poster"/)
     // 替代文字要说清这张图是什么（截图与实时演示是同一个界面）
@@ -188,26 +211,14 @@ test('landing visibility does not depend on mounted state or transparent window 
   assert.doesNotMatch(rise, /opacity\s*:\s*0/)
 })
 
-/*
- * 演示窗下方的图注：只在「画面不会再动」时开口。
- * 删掉的是「正在载入…」那一档 —— 壳里铺的本来就是真实界面截图（不是骨架屏），
- * 画面从头到尾没有一秒是空的，这句状态只是把眼前已有的东西重复一遍。
- * 标题与说明那句要留着（并且居中）：那是对这张演示的一句话解释，
- * 出问题的两种（超时 / 嵌不进来）与它们的「重新载入」出口也必须留着 ——
- * 那两种情况画面会一直停在截图上，不给按钮用户就只能干看着。
- */
-test('演示窗的图注只在画面不会再动时说话', () => {
-  assert.doesNotMatch(shell.descriptor.scriptSetup.content, /appShell\.loading/)
-  for (const state of ['appShell.delayed', 'appShell.unavailable', 'appShell.waiting']) {
-    assert.match(shell.descriptor.scriptSetup.content, new RegExp(state.replace('.', '\\.')))
-  }
-  // 手动开始 / 重试的按钮还在，图注的 flex 行才留得住
-  assert.match(shell.descriptor.template.content, /@click="startDemo/)
-  for (const words of Object.values(messages)) {
-    assert.equal('loading' in words.appShell, false, '「正在载入」的文案还留在消息表里')
-    // 说明那句不许被顺手删掉 —— 它是这张演示唯一的一句解释
-    assert.ok(words.appShell.previewDescription?.trim(), '图注说明的文案不在消息表里')
-  }
+test('预览保留演示说明，只有明确操作才加载应用', () => {
+  assert.doesNotMatch(shell.descriptor.scriptSetup.content, /afterPageLoad|observeNearViewport/)
+  assert.doesNotMatch(shell.descriptor.template.content, /@pointerenter|@focusin/)
+  const caption = shell.descriptor.template.content.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/)[1]
+  assert.match(caption, /<button\s+v-if="canEmbed && !showFrame"[^>]*@click="startDemo\(\)"/)
+  assert.match(shell.descriptor.template.content, /class="sh__tap"[^>]*@click="startDemo\(\)"/)
+  assert.match(shell.descriptor.template.content, /v-if="timedOut".*?@click="startDemo\(\)"/)
+  assert.match(caption, /:aria-label="t\('appShell.start'\)"/)
 })
 
 /*
@@ -219,10 +230,10 @@ test('居中标题的视觉校正只认末尾的全角标点', () => {
     assert.equal(needsOpticalCenter(text), true, `漏判：${text}`)
   }
   // 逗号、顿号的墨迹同样偏左下，只要收尾就要校正 —— 「…就够了，」这种也认。
-  assert.equal(needsOpticalCenter('只专注学习本身就够了，'), true, '漏判（逗号收尾）')
+  assert.equal(needsOpticalCenter('只专注学习本身，'), true, '漏判（逗号收尾）')
   // 断行写在文案里（`\n` + pre-line）：末行以标点收尾，字符串末尾却是换行符。
-  // 判定必须剥掉换行才认得出来 —— 首屏标题和手机/网课那两栏都靠这一条。
-  for (const text of ['电脑上整理，\n手机上接着学。', '只专注学习本身就够了，\n剩下的都交给我。']) {
+  // 判定必须剥掉换行才认得出来 —— 手机/网课那两栏的标题都靠这一条。
+  for (const text of ['电脑上整理，\n手机上接着学。', '从收资料到复习，\n每一步都有对应的应用。']) {
     assert.equal(needsOpticalCenter(text), true, `漏判（换行收尾）：${JSON.stringify(text)}`)
   }
   for (const text of [

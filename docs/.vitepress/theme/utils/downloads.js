@@ -15,8 +15,6 @@ export { detectPlatform } from './download-device.js'
 
 export const release = data
 
-const platforms = data?.platforms ?? {}
-
 /** 安装包体积，一位小数；拿不到就返回空串（由调用方决定要不要占位） */
 export const formatSize = (sizeBytes) => {
   if (!sizeBytes || Number.isNaN(sizeBytes)) return ''
@@ -53,7 +51,7 @@ export const formatDate = (isoDate) => {
  */
 const row = (key, os, arch, note, asset) => ({ key, os, arch, note, asset })
 
-const DESKTOP_ROWS = [
+const desktopRows = (platforms) => [
   row('mac-arm', 'macOS', 'Apple Silicon', 'M 系列芯片的 Mac', platforms.macArm64),
   row('mac-x64', 'macOS', 'Intel', 'Intel 芯片的 Mac', platforms.macX64),
   row('win-x64', 'Windows', 'x64', 'Windows 11，或 Windows 10 22H2 及以上', platforms.windowsX64),
@@ -62,14 +60,15 @@ const DESKTOP_ROWS = [
   row('linux-rpm', 'Linux', 'rpm', 'Fedora、openSUSE 等', platforms.linuxRpm)
 ]
 
-const MOBILE_ROWS = [
+const mobileRows = (platforms) => [
   row('android-arm64', 'Android', 'ARM64', '下载 APK 直接安装，不需要应用商店', platforms.androidArm64)
 ]
 
-const GROUPS = { desktop: DESKTOP_ROWS, mobile: MOBILE_ROWS }
+const GROUPS = { desktop: desktopRows, mobile: mobileRows }
 
 /** 取某一组里真正有安装包的行 */
-export const buildRows = (group) => (GROUPS[group] ?? []).filter((item) => Boolean(item?.asset?.url))
+export const buildRows = (group, version = release) =>
+  (GROUPS[group]?.(version?.platforms ?? {}) ?? []).filter(item => item.asset?.url)
 
 /**
  * 推荐位要展示什么。
@@ -91,6 +90,7 @@ const action = (key, text, asset) => ({
 
 export const buildRecommendation = () => {
   const platform = detectPlatform()
+  const platforms = release.platforms ?? {}
 
   const macArm = platforms.macArm64
   const macX64 = platforms.macX64

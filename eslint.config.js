@@ -5,6 +5,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig([
   globalIgnores([
     'dist',
+    'test-results/journey',
     '.worktrees',
     '.claude',
     'Claude',
@@ -42,6 +43,11 @@ export default defineConfig([
         document: 'readonly',
       },
     },
+  },
+  {
+    // Playwright 脚本由 Node 运行，evaluate 和 addInitScript 的回调在浏览器执行。
+    files: ['perf/bench/*.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
     files: ['tests/**/*.{js,mjs}'],

@@ -1,8 +1,9 @@
 ---
 layout: home
-title: DeepStudent｜An open-source, local-first AI learning workbench
+navbar: false
+title: DeepStudent｜Study Agent Workbench
 titleTemplate: false
-description: DeepStudent is an open-source, local-first AI learning workbench. Ask questions about textbooks, web pages and lectures, turn notes into flashcards and practice in one app.
+description: DeepStudent is an open-source, local-first study agent workbench. Point it at textbooks, lectures or web pages and it turns them into notes, practice and flashcards.
 markdownStyles: false
 footer: false
 ---

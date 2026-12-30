@@ -11,7 +11,8 @@ const component = (t, name, exports, {
 } = {}) => {
   const filename = new URL(`../docs/.vitepress/theme/components/${name}.vue`, import.meta.url)
   const { descriptor } = parse(readFileSync(filename, 'utf8'))
-  const source = descriptor.scriptSetup.content
+  const shared = readFileSync(new URL('../docs/.vitepress/theme/lib/use-demo-frame.js', import.meta.url), 'utf8')
+  const source = (shared.replace('export function', 'function') + '\n' + descriptor.scriptSetup.content)
     .replace(/^import .*\n/gm, '')
     .replaceAll('import.meta.env.VITE_DEMO_URL', 'DEMO_URL')
   const mounted = []
@@ -50,6 +51,7 @@ const component = (t, name, exports, {
     featureShot: (shot, dark, loc) => `${loc === 'en-US' ? '/features/en' : '/features'}/${shot}-${dark ? 'dark' : 'light'}.webp`,
     performance: { now: () => now },
     defineProps: () => ({ src: '', anchor: null, blocker: null, ...props }),
+    defineEmits: () => () => {},
     useData: () => ({ isDark }),
     useI18n: () => ({ t: (key) => key, locale }),
     onMounted: (callback) => mounted.push(callback),
@@ -76,6 +78,7 @@ const component = (t, name, exports, {
     context,
     { filename: filename.pathname }
   ))
+  api.onMessage = event => window.listeners.get('message')?.(event)
   const unmount = () => {
     if (disposed) return
     disposed = true
@@ -104,8 +107,8 @@ const component = (t, name, exports, {
 }
 
 const shell = (t, options) => component(t, 'AppShell', [
-  'frameSrc', 'frameKey', 'frameEl', 'setFrame', 'startDemo', 'onMessage', 'onFrameLoad',
-  'loading', 'timedOut', 'showFrame', 'previewStatus',
+  'frameSrc', 'frameKey', 'frameEl', 'setFrame', 'startDemo', 'onFrameLoad',
+  'loading', 'timedOut', 'showFrame', 'previewStatus', 'windowEl',
 ], options)
 
 const frame = (name) => markRaw({
@@ -118,6 +121,66 @@ const ready = (source, origin = 'https://site.test') => ({
   source: source.contentWindow,
   origin,
   data: { type: 'demo-shell-ready' },
+})
+
+test('打开与切换预览都自动启动当前应用，只接受对应的就绪消息，失败后可以重试', (t) => {
+  const env = component(t, 'ScenePreview', [
+    'viewer', 'select', 'frameSrc', 'setFrame', 'startDemo', 'loading', 'showFrame', 'timedOut',
+  ], {
+    props: { items: [{ app: 'chat' }, { app: 'mindmap' }], initial: 1 },
+    demoUrl: 'https://demo.test/shell.html',
+  })
+  const { api } = env
+  let revealed = false
+  api.viewer.value = {
+    showModal() {},
+    querySelector(selector) {
+      assert.equal(selector, '[aria-pressed="true"]')
+      return { scrollIntoView() { revealed = true } }
+    }
+  }
+  env.locale.value = 'en-US'
+  env.isDark.value = true
+  assert.equal(api.showFrame.value, false)
+  env.mount()
+  assert.equal(revealed, true)
+  assert.equal(api.showFrame.value, true)
+  assert.equal(api.loading.value, true)
+  assert.equal(env.timers.size, 1)
+  const url = new URL(api.frameSrc.value)
+  assert.equal(url.origin + url.pathname, 'https://site.test/demo/app.html')
+  assert.deepEqual(Object.fromEntries(url.searchParams), { app: 'mindmap', theme: 'dark', lang: 'en' })
+  const first = frame('first')
+  api.setFrame(first)
+  api.select(1)
+  api.select(0)
+  assert.equal(api.showFrame.value, true)
+  assert.equal(env.timers.size, 1)
+  assert.deepEqual(env.tracked.map(([, props]) => props.trigger), ['mindmap', 'chat'])
+  assert.equal(new URL(api.frameSrc.value).searchParams.get('app'), 'chat')
+
+  const second = frame('second')
+  const message = (source, app = 'chat', type = 'demo-app-ready') => ({
+    ...ready(source), data: { type, app },
+  })
+  api.setFrame(second)
+  api.onMessage(ready(second))
+  api.onMessage(message(first))
+  api.onMessage(message(second, 'mindmap'))
+  api.onMessage({ ...message(second), origin: 'https://unrelated.test' })
+  assert.equal(api.loading.value, true)
+  api.onMessage(message(second, 'chat', 'demo-app-error'))
+  assert.equal(api.timedOut.value, true)
+  assert.ok(api.startDemo())
+  const retry = frame('retry')
+  api.setFrame(retry)
+  api.onMessage(message(second))
+  assert.equal(api.loading.value, true)
+  api.onMessage(message(retry))
+  assert.equal(api.loading.value, false)
+  env.unmount()
+  assert.equal(env.timers.size, 0)
+  assert.equal(env.window.listeners.size, 0)
 })
 
 test('demo URL overrides both themes without losing query values or fragments', async (t) => {
@@ -270,7 +333,7 @@ test('cross-origin load fallback ignores a retiring frame and safely handles acc
   assert.equal([...env.timers.values()].some(({ delay }) => delay === 600), false)
 
   const currentFrame = markRaw({
-    contentWindow: {},
+    contentWindow: { postMessage() {} },
     get contentDocument() { throw new Error('SecurityError') },
   })
   env.api.setFrame(currentFrame)
@@ -281,30 +344,45 @@ test('cross-origin load fallback ignores a retiring frame and safely handles acc
   assert.equal(env.api.loading.value, false)
 })
 
-test('caption speaks only while the demo is not live, and never swallows a retry', (t) => {
+test('触屏上首屏只按需原位启动，离开页面后不再响应旧消息', (t) => {
+  const env = shell(t, {
+    media: true,
+    observeNearViewport(_, deliver) {
+      deliver(true)
+      return () => {}
+    },
+  })
+  env.mount()
+  env.afterLoad()
+  assert.equal(env.api.showFrame.value, false)
+  let focused = false
+  env.api.windowEl.value = markRaw({
+    focus({ preventScroll }) { focused = preventScroll },
+    parentElement: { scrollIntoView() { assert.fail('启动演示不应强制翻页') } }
+  })
+  env.api.startDemo()
+  assert.equal(focused, true)
+  assert.equal(env.api.showFrame.value, true)
+  const live = frame('touch')
+  env.api.setFrame(live)
+  env.unmount()
+  env.api.onMessage(ready(live))
+  assert.deepEqual(live.contentWindow.posted, [])
+  assert.equal(env.api.showFrame.value, false)
+  assert.equal(env.timers.size, 0)
+})
+
+test('caption announces loading, clears once ready and exposes a retry after timeout', t => {
   const env = shell(t)
   env.mount()
-
-  // 还没开始：得解释「为什么不动」，并给一个立刻开始的口子
-  assert.equal(env.api.previewStatus.value, 'appShell.waiting')
-
-  env.api.startDemo()
-  // 正在载入：**不出声**。壳里铺的就是真实界面截图（不是骨架屏），
-  // 画面从头到尾没有一秒是空的，报一句「正在载入」只是把眼前已有的东西重复一遍。
   assert.equal(env.api.previewStatus.value, '')
-
-  // 真应用就绪 = 用户看得见点得着，再报一次「已载入」纯属噪音，整行消失
+  env.api.startDemo()
+  assert.equal(env.api.previewStatus.value, 'appShell.opening')
   const live = frame('live')
   env.api.setFrame(live)
   env.api.onMessage(ready(live))
   assert.equal(env.api.previewStatus.value, '')
 
-  // 演示已经活着时再点开始是个空操作，不该把这行又变回「正在载入」
-  env.api.startDemo()
-  assert.equal(env.api.previewStatus.value, '')
-
-  // 另一条路径：一直没就绪 → 超时。这行必须出声，
-  // 不然「重新载入」按钮凭空浮在图注右边，没有上下文
   const slow = shell(t)
   slow.mount()
   slow.api.startDemo()
@@ -317,36 +395,29 @@ test('caption speaks only while the demo is not live, and never swallows a retry
   const template = parse(
     readFileSync(new URL('../docs/.vitepress/theme/components/AppShell.vue', import.meta.url), 'utf8')
   ).descriptor.template.content
-  assert.match(template, /<p v-if="previewStatus" class="sh__caption-actions">/)
+  assert.match(template, /<span v-if="previewStatus" role="status">/)
 })
 
-/** 学习桌面那一节：media 是 LIVE_QUERY（宽屏 + 鼠标）的结果 */
 const desktop = (t, options = {}) => component(t, 'DesktopDemo', [
-  'posterNear', 'stageEl', 'viewerSrc',
-  'frameSrc', 'setFrame', 'startDemo', 'onMessage', 'loading', 'showFrame', 'status', 'stageSize', 'screenStyle', 'keepWindowFocus',
+  'viewer', 'viewerOpen', 'openViewer', 'resetViewer', 'stageEl', 'pannable',
+  'frameSrc', 'setFrame', 'startDemo', 'loading', 'showFrame', 'status', 'stageSize', 'screenStyle', 'keepWindowFocus',
 ], { media: true, props: { art: 'workbench', alt: '' }, ...options })
 
-test('the desktop backdrop waits for the stage and does not launch the live demo', async (t) => {
-  const stage = markRaw({ clientWidth: 1368, clientHeight: 780 })
-  let intersect
-  let stopped = false
-  const env = desktop(t, {
-    observeNearViewport(element, callback, margin) {
-      assert.equal(element, stage)
-      assert.ok(margin > 0)
-      intersect = callback
-      return () => { stopped = true }
-    }
-  })
-  env.api.stageEl.value = stage
+test('desktop waits for an explicit action and releases its frame and timeout on close', (t) => {
+  const env = desktop(t)
+  let opened = false
+  env.api.viewer.value = markRaw({ showModal() { opened = true } })
+  env.api.stageEl.value = markRaw({ clientWidth: 1368, clientHeight: 780 })
   env.mount()
-  await nextTick()
-  intersect(false)
-  assert.equal(env.api.posterNear.value, false)
-  intersect(true)
-  await nextTick()
-  assert.equal(env.api.posterNear.value, true)
-  assert.equal(stopped, true)
+  env.afterLoad()
+  assert.equal(env.api.showFrame.value, false)
+  env.api.openViewer()
+  assert.ok(opened)
+  assert.equal(env.api.stageSize.value.width, 1368)
+  assert.equal(env.api.showFrame.value, true)
+  assert.equal(env.timers.size, 1)
+  env.api.resetViewer()
+  assert.equal(env.timers.size, 0)
   assert.equal(env.api.showFrame.value, false)
 })
 
@@ -373,17 +444,22 @@ test('desktop demo opens the English interface on English pages', async (t) => {
   assert.equal(new URL(env.api.frameSrc.value, 'https://site.test').searchParams.get('lang'), 'en')
 })
 
-test('desktop demo stays a screenshot on touch and narrow screens', (t) => {
+test('窄屏学习桌面在可横向滑动的区域里启动，无需等待图片加载', (t) => {
   const env = desktop(t, { media: false })
   env.mount()
   env.afterLoad()
-  env.api.startDemo('button')
-  assert.equal(env.api.showFrame.value, false)
-  assert.equal(env.api.posterNear.value, false)
-  env.locale.value = 'en-US'
-  env.isDark.value = true
-  assert.equal(env.api.viewerSrc.value, '/features/en/workbench-dark.webp')
-  // 截图就是成品，图注不提载入
+  env.api.viewer.value = markRaw({ showModal() {} })
+  env.api.stageEl.value = markRaw({
+    clientWidth: 896, clientHeight: 560, parentElement: { clientWidth: 390 },
+  })
+  env.api.openViewer()
+  assert.equal(env.api.viewerOpen.value, true)
+  assert.equal(env.api.showFrame.value, true)
+  assert.equal(env.api.pannable.value, true)
+  const live = frame('touch')
+  env.api.setFrame(live)
+  env.api.onMessage(ready(live))
+  assert.equal(env.api.loading.value, false)
   assert.equal(env.api.status.value, '')
 })
 
@@ -462,54 +538,78 @@ test('desktop demo renders 1:1 on common stages, shrinks narrow or short ones an
   assert.deepEqual(style(2400, 1200), { width: '1920px', height: '960px', transform: 'scale(1.25)' })
 })
 
-test('starfield pauses and resumes normally but late callbacks cannot restart it after unmount', async (t) => {
-  const anchor = { offsetHeight: 100, getBoundingClientRect: () => ({ top: 0, bottom: 100 }) }
-  const env = component(t, 'HeroStarfield', ['hostEl', 'canvasEl'], { props: { anchor } })
-  env.api.hostEl.value = markRaw({
-    clientWidth: 100,
-    clientHeight: 118,
-    style: { setProperty() {} },
-    offsetTop: 0,
-    offsetParent: null,
-  })
-  env.api.canvasEl.value = markRaw({
-    getContext: () => ({
-      createImageData: (width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }),
-      putImageData() {},
-    }),
-  })
+test('unsafe demo sources never create a frame, timer or message listener', t => {
+  for (const demoUrl of ['http://demo.test/', 'data:text/html,hello', 'https://[']) {
+    const env = shell(t, { demoUrl })
+    env.mount()
+    env.api.startDemo()
+    assert.equal(env.api.previewStatus.value, 'appShell.unavailable')
+    assert.equal(env.api.showFrame.value, false)
+    assert.equal(env.window.listeners.has('message'), false)
+    assert.equal(env.timers.size, 0)
+  }
+})
+
+test('a late ready can recover a timeout but activates only once', t => {
+  const env = shell(t)
   env.mount()
-  env.frame()
-  env.frame()
-  assert.equal(env.frames.size, 0, 'the initial starfield is static')
+  env.api.startDemo()
+  const live = frame('slow')
+  env.api.setFrame(live)
+  env.timeout(15000)
+  env.api.onMessage(ready(live))
+  env.api.onMessage(ready(live))
+  assert.equal(env.api.loading.value, false)
+  assert.equal(env.api.timedOut.value, false)
+  assert.equal(live.contentWindow.posted.length, 1)
+  assert.equal(env.window.listeners.has('message'), false)
+})
+
+test('a wide viewport stays on the poster until activated, even after resize', t => {
+  const env = shell(t, { observeNearViewport(_, deliver) { deliver(true); return () => {} } })
+  env.mount()
   env.afterLoad()
-  assert.equal(env.frames.size, 1)
+  for (const narrow of [true, false]) {
+    env.motionQuery.matches = narrow
+    env.motionQuery.listeners.get('change')()
+    assert.equal(env.api.showFrame.value, false)
+  }
+  assert.equal(env.timers.size, 0)
+  assert.equal(env.tracked.length, 0)
+  env.api.startDemo()
+  assert.equal(env.api.showFrame.value, true)
+})
 
-  const onIntersect = env.observers.at(-1).callback
-  const onVisibility = env.document.listeners.get('visibilitychange')
-  const onMotion = env.motionQuery.listeners.get('change')
-  onIntersect([{ isIntersecting: false }])
-  assert.equal(env.frames.size, 0)
-  onIntersect([{ isIntersecting: true }])
-  assert.equal(env.frames.size, 1)
-  env.document.hidden = true
-  onVisibility()
-  assert.equal(env.frames.size, 0)
-  env.document.hidden = false
-  onVisibility()
-  assert.equal(env.frames.size, 1)
-  await onMotion({ matches: true })
-  assert.equal(env.frames.size, 0)
-  await onMotion({ matches: false })
-  assert.equal(env.frames.size, 1)
-
+test('changing the demo layout releases its iframe and cancels pending callbacks', t => {
+  const env = shell(t)
+  env.mount()
+  env.api.startDemo()
+  const live = frame('wide')
+  env.api.setFrame(live)
+  assert.equal(env.api.showFrame.value, true)
+  env.motionQuery.matches = true
+  env.motionQuery.listeners.get('change')()
+  env.api.onMessage(ready(live))
+  assert.equal(env.api.showFrame.value, false)
+  assert.equal(env.timers.size, 0)
+  assert.equal(live.contentWindow.posted.length, 0)
   env.unmount()
-  assert.equal(env.frames.size, 0)
-  onIntersect([{ isIntersecting: true }])
-  onVisibility()
-  assert.equal(env.frames.size, 0, 'already queued callbacks must not revive the loop')
-  env.frame()
-  assert.equal(env.frames.size, 0)
-  assert.equal(env.document.listeners.has('visibilitychange'), false)
-  assert.equal(env.motionQuery.listeners.has('change'), false)
+  assert.equal(env.window.listeners.size, 0)
+  assert.equal(env.document.listeners.size, 0)
+})
+
+test('a queued close from the last dialog session cannot tear down the current frame', t => {
+  const env = desktop(t)
+  const viewer = markRaw({ open: false, showModal() { this.open = true } })
+  env.api.viewer.value = viewer
+  env.mount()
+  env.api.openViewer()
+  viewer.open = false
+  env.api.resetViewer()
+  env.api.openViewer()
+  env.api.resetViewer()
+  assert.equal(env.api.showFrame.value, true)
+  env.unmount()
+  assert.equal(env.timers.size, 0)
+  assert.equal(env.window.listeners.size, 0)
 })

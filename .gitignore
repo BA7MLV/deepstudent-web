@@ -58,3 +58,6 @@ docs/.vitepress/config.js.timestamp-*.mjs
 perf/bench/benchmark-*.json
 perf/bench/baseline-audit.json
 perf/bench/audit-first-build.json
+
+# 本地浏览器回归截图（perf/bench/visit.mjs）
+/test-results/journey/

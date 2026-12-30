@@ -1,8 +1,8 @@
 # DeepStudent
 
-> DeepStudent 是开源、本地优先的 AI 学习工作台。学习者可以在同一张桌面上阅读教材、浏览网页、查看带字幕的课程，调用学习 Agent 整理笔记、画思维导图、出题和制作闪卡。
+> DeepStudent 是开源、本地优先的学习智能体工作台。学习者可以在同一张桌面上阅读教材、浏览网页、查看带字幕的课程，让智能体把讲义变成笔记、练习与闪卡。
 
-DeepStudent is an open-source, local-first AI learning workbench. The [English homepage](https://deepstudent.cn/en/), [Quick Start](https://deepstudent.cn/en/start) and [six English guide chapters](https://deepstudent.cn/en/user-guide/) cover the main workflows. The full Chinese guide has 21 chapters.
+DeepStudent is an open-source, local-first study agent workbench that turns course materials into notes, practice and flashcards. The [English homepage](https://deepstudent.cn/en/), [Quick Start](https://deepstudent.cn/en/start) and [six English guide chapters](https://deepstudent.cn/en/user-guide/) cover the main workflows. The full Chinese guide has 21 chapters.
 
 ## 产品与使用边界
 
@@ -30,6 +30,8 @@ DeepStudent is an open-source, local-first AI learning workbench. The [English h
 - [架构与开发者文档](https://deepstudent.cn/developers)：Electron 45 / Capacitor 8.6 / WebUI & PWA / Cordis 4 双内核插件架构、本地开发构建命令与主仓库技术文档索引。
 - [支持](https://deepstudent.cn/support)：社区、问题反馈与联系邮箱。
 - [关于 DeepStudent](https://deepstudent.cn/about)：项目定位、系统组成、开源仓库与联系方式。
+- [更新日志](https://deepstudent.cn/changelog) 逐版查看新功能、改进和修复。
+- [Changelog](https://deepstudent.cn/en/changelog) Highlights and fixes by release.
 - [项目历程](https://deepstudent.cn/timeline)：从 Python 原型到 v0.20 架构代际跨越的演进里程碑；当前发布信息请看 Releases。
 
 ## 主要功能指南

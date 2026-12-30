@@ -2,37 +2,52 @@
 prev: false
 next: false
 editLink: false
-description: 下载 DeepStudent：macOS（Apple Silicon / Intel）、Windows、Linux（AppImage / deb）与 Android 安装包，以及自托管 WebUI & PWA 指引，提供 GitHub Releases 与 Cloudflare 镜像双通道。
+description: 下载 DeepStudent 稳定版或测试版，查看 macOS、Windows、Linux 与 Android 安装包、自托管 WebUI 和 PWA 指引及下载常见问题。
 ---
 
 <script setup>
+import { ref, computed } from 'vue'
+import previews from './.vitepress/data/preview.json'
 import CopyLine from './.vitepress/theme/components/CopyLine.vue'
 import DownloadFaq from './.vitepress/theme/components/DownloadFaq.vue'
 import DownloadPick from './.vitepress/theme/components/DownloadPick.vue'
 import DownloadRows from './.vitepress/theme/components/DownloadRows.vue'
-import { formatDate, release } from './.vitepress/theme/utils/downloads.js'
+import { buildRows, formatDate, release } from './.vitepress/theme/utils/downloads.js'
 
-const publishedAt = formatDate(release?.publishedAt)
+const testing = ref(false)
+const selected = computed(() => testing.value ? previews.preview : release)
+const older = computed(() => Date.parse(selected.value?.publishedAt) < Date.parse(release.publishedAt))
 </script>
 
-# 下载
+# 下载与安装
 
-选择适合设备的 DeepStudent 安装包。默认走国内镜像，也可以从 GitHub Releases 下载，两边是同一个文件。
-DeepStudent 免费开源。可连接自己选择的模型，模型服务商可能另外收费。部分截图取自 v0.20.27 开发预览版。以下安装包对应已发布的正式版。
+<div class="release-switch" role="group" aria-label="选择发布版本">
+  <button :aria-pressed="!testing" @click="testing = false">稳定版</button>
+  <button :aria-pressed="testing" @click="testing = true">测试版</button>
+</div>
 
-<p class="dl-version">
-  当前正式版 <strong>{{ release.version }}</strong><template v-if="publishedAt"> · 发布于 <strong>{{ publishedAt }}</strong></template>
-</p>
+<div aria-live="polite">
+  <template v-if="selected">
+    <p class="dl-version"><strong>{{ selected.version }}</strong> · {{ formatDate(selected.publishedAt) }} · <a :href="selected.releaseUrl">发布说明 ↗</a></p>
+    <p v-if="!testing">日常学习推荐稳定版。默认从国内镜像下载，也可以选择 GitHub。</p>
+    <p v-else><strong v-if="older">此测试版早于当前稳定版，不建议降级。</strong>测试版可能不稳定，请先备份学习资料。安装包来自 GitHub。</p>
+  </template>
+  <p v-else>暂无可用的测试版安装包，请选择稳定版。</p>
+</div>
 
-<DownloadPick />
+<DownloadPick v-if="!testing" />
 
 ## 桌面端
 
-<DownloadRows group="desktop" />
+<DownloadRows v-if="buildRows('desktop', selected).length" :key="selected.version" group="desktop" :release="selected" />
+<p v-else>此版本暂无桌面安装包。</p>
 
 ## 移动端
 
-<DownloadRows group="mobile" />
+<DownloadRows v-if="buildRows('mobile', selected).length" :key="'mobile-' + selected.version" group="mobile" :release="selected" />
+<p v-else>此版本暂无移动安装包。</p>
+
+iPhone 和 iPad 暂无官方安装包，可在浏览器中使用[自托管 WebUI 或 PWA](/user-guide/webui-pwa)。
 
 ## 安装说明
 
@@ -102,6 +117,25 @@ DeepStudent 免费开源。可连接自己选择的模型，模型服务商可�
   <li class="dl-notes__item"><strong>iPhone / iPad</strong> —— 可通过浏览器访问自托管 WebUI。原生应用要求 iOS 15 及以上，暂无官方安装包，需用 Xcode 和 Capacitor 从源码构建。</li>
 </ul>
 
-## 常见问题
+## 下载常见问题
 
 <DownloadFaq />
+
+<style scoped>
+.release-switch {
+  display: inline-flex;
+  margin-top: 24px;
+  padding: 4px;
+  background: var(--vp-c-bg-soft);
+  border-radius: 13px;
+}
+.release-switch button {
+  padding: 9px 28px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.release-switch [aria-pressed=true] {
+  background: var(--vp-c-text-1);
+  color: var(--vp-c-bg);
+}
+</style>

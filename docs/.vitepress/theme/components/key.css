@@ -1,0 +1,355 @@
+/*
+ * 触感按键（.key）—— 首屏两枚按钮的材质层，五档由强到弱：
+ * primary / secondary / tertiary / ghost / text。
+ *
+ * 高度和材质按字号缩放，间距与圆角遵循首页 4px 网格。
+ * md 的 u = 1px（14px 字、40px 高、16px 水平内边距）；
+ * lg 的 u = 16/14px（整套材质跟着字一起放大，不会「字大了、投影没变」）。
+ *
+ * 填色的三档共用同一套五层材质，只有数值不同：
+ * 1. 面：180deg 渐变，顶比底亮 6–8%；
+ * 2. 边：比面色底端深一档的 1px 描边；
+ * 3. 顶部高光：inset 0 1u 0；
+ * 4. 底部暗线：inset 0 -1u 0；
+ * 5. 投影两层：贴地的 0 1u 2u + 抬起的 0 4u 10u -3u。
+ *
+ * 第 3、4 层写进按键自己的 box-shadow、而不是伪元素铺一层：inset 阴影跟着
+ * 内圆角走（外半径减描边），所以任何状态下四个角都对得上。
+ *
+ * 按下时第 3、4 层换成「内阴影 + 白色下缘线」，仍是两层 inset ——
+ * 层数不跳（多出来的位置用 inset 0 0 0 transparent 占着），阴影才补间得像
+ * 一颗键被按进纸面，而不是一闪。
+ */
+
+/*
+ * 面色注册成颜色，渐变才会跟着 160ms 的「颜色」时间线补间：
+ * 未注册的自定义属性在 background-image 里是硬切的。
+ * 不支持 @property 的浏览器只是少了这层补间，最终色值不变。
+ */
+@property --key-face-a {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #404859;
+}
+
+@property --key-face-b {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #273042;
+}
+
+.key {
+  /* 尺寸单位：--md 是 1px；--lg 把整套材质等比放大 */
+  --key-u: 1px;
+
+  /* 材质默认什么都不画，由变体赋值 */
+  --key-face-a: transparent;
+  --key-face-b: transparent;
+  --key-hover-a: transparent;
+  --key-hover-b: transparent;
+  --key-down-a: transparent;
+  --key-down-b: transparent;
+  --key-edge: transparent;
+  --key-hi: transparent;
+  --key-lo: transparent;
+  --key-drop-1: transparent;
+  --key-drop-2: transparent;
+  --key-press: transparent;
+  --key-press-line: transparent;
+  --key-fg: var(--lp-text);
+  --key-lift: 0 calc(4 * var(--key-u)) calc(10 * var(--key-u)) calc(-3 * var(--key-u))
+    var(--key-drop-2);
+
+  /* 位移最短、阴影其次、颜色最慢 —— 读起来才是「按下去」，而不是一起淡 */
+  --key-t-transform: 120ms;
+  --key-t-shadow: 140ms;
+  --key-t-color: 160ms;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: calc(40 * var(--key-u));
+  padding: 0 16px;
+  border: calc(1 * var(--key-u)) solid var(--key-edge);
+  border-radius: var(--lp-radius-button);
+  background-image: linear-gradient(180deg, var(--key-face-a) 0%, var(--key-face-b) 100%);
+  color: var(--key-fg);
+  font-size: calc(14 * var(--key-u));
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    inset 0 calc(1 * var(--key-u)) 0 var(--key-hi),
+    inset 0 calc(-1 * var(--key-u)) 0 var(--key-lo),
+    0 calc(1 * var(--key-u)) calc(2 * var(--key-u)) var(--key-drop-1),
+    var(--key-lift);
+  transition:
+    transform var(--key-t-transform) ease,
+    box-shadow var(--key-t-shadow) ease,
+    border-color var(--key-t-color) ease,
+    color var(--key-t-color) ease,
+    --key-face-a var(--key-t-color) ease,
+    --key-face-b var(--key-t-color) ease;
+}
+
+.key--md {
+  --key-u: 1px;
+}
+
+.key--lg {
+  --key-u: calc(16px / 14);
+  padding-inline: 20px;
+}
+
+/* ── 悬停：面亮一档，抬起的那层变高 ── */
+.key:is(.key--primary, .key--secondary, .key--tertiary):hover {
+  --key-face-a: var(--key-hover-a);
+  --key-face-b: var(--key-hover-b);
+  --key-lift: 0 calc(8 * var(--key-u)) calc(16 * var(--key-u)) calc(-5 * var(--key-u))
+    var(--key-drop-2);
+}
+
+/* ── 按下：面翻过来（暗的在上）、外投影塌到贴地、高光变内阴影 ── */
+.key:is(.key--primary, .key--secondary, .key--tertiary):active {
+  --key-face-a: var(--key-down-a);
+  --key-face-b: var(--key-down-b);
+  --key-lift: 0 calc(1 * var(--key-u)) calc(1 * var(--key-u)) 0 var(--key-drop-1);
+  box-shadow:
+    inset 0 calc(1 * var(--key-u)) calc(2 * var(--key-u)) var(--key-press),
+    inset 0 0 0 transparent,
+    0 calc(1 * var(--key-u)) 0 var(--key-press-line),
+    var(--key-lift);
+  transform: translateY(calc(1 * var(--key-u)));
+}
+
+/* ── 五档强弱 ── */
+
+/* primary：近黑石板面，白字，字上压一道暗影把白字「刻」进去 */
+.key--primary {
+  --key-face-a: #404859;
+  --key-face-b: #273042;
+  --key-hover-a: #485164;
+  --key-hover-b: #2f394d;
+  --key-down-a: #273042;
+  --key-down-b: #404859;
+  --key-edge: #12161f;
+  --key-hi: rgb(255 255 255 / 18%);
+  --key-lo: rgb(0 0 0 / 22%);
+  --key-drop-1: rgb(0 0 0 / 18%);
+  --key-drop-2: rgb(0 0 0 / 28%);
+  --key-press: rgb(0 0 0 / 40%);
+  --key-fg: #ffffff;
+  text-shadow: 0 calc(-1 * var(--key-u)) 0 rgb(0 0 0 / 28%);
+}
+
+/* secondary：凸起的白色按键 */
+.key--secondary {
+  --key-face-a: #ffffff;
+  --key-face-b: #f4f5f7;
+  --key-hover-a: #ffffff;
+  --key-hover-b: #f8f9fb;
+  --key-down-a: #f4f5f7;
+  --key-down-b: #ffffff;
+  --key-edge: rgb(15 23 42 / 14%);
+  --key-hi: rgb(255 255 255 / 90%);
+  --key-lo: rgb(0 0 0 / 6%);
+  --key-drop-1: rgb(15 23 42 / 6%);
+  --key-drop-2: rgb(15 23 42 / 9%);
+  --key-press: rgb(15 23 42 / 14%);
+  --key-press-line: rgb(255 255 255 / 90%);
+  --key-fg: #333a46;
+}
+
+/* tertiary：比 secondary 再退一档的软灰键 */
+.key--tertiary {
+  --key-face-a: #f3f4f6;
+  --key-face-b: #e7e9ec;
+  --key-hover-a: #f7f8fa;
+  --key-hover-b: #edeff2;
+  --key-down-a: #e7e9ec;
+  --key-down-b: #f3f4f6;
+  --key-edge: rgb(15 23 42 / 10%);
+  --key-hi: rgb(255 255 255 / 85%);
+  --key-lo: rgb(0 0 0 / 6%);
+  --key-drop-1: rgb(15 23 42 / 5%);
+  --key-drop-2: rgb(15 23 42 / 8%);
+  --key-press: rgb(15 23 42 / 16%);
+  --key-press-line: rgb(255 255 255 / 90%);
+  --key-fg: #333a46;
+}
+
+/* ghost：不按时没有面，悬停浮一层灰，按下是一个凹槽 */
+.key--ghost {
+  --key-edge: transparent;
+  --key-fg: var(--lp-text-2);
+}
+
+.key--ghost:hover {
+  --key-face-a: rgb(15 23 42 / 4%);
+  --key-face-b: rgb(15 23 42 / 6%);
+  --key-fg: var(--lp-text);
+}
+
+.key--ghost:active {
+  --key-face-a: rgb(15 23 42 / 3%);
+  --key-face-b: rgb(15 23 42 / 2%);
+  --key-press: rgb(15 23 42 / 14%);
+  box-shadow:
+    inset 0 calc(1 * var(--key-u)) calc(2 * var(--key-u)) var(--key-press),
+    inset 0 0 0 transparent,
+    0 0 0 transparent,
+    0 0 0 transparent;
+  transform: translateY(calc(1 * var(--key-u)));
+}
+
+/* text：一句带细下划线的灰字，箭头悬停时向右挪一下 */
+.key--text {
+  --key-fg: var(--lp-text-2);
+  height: auto;
+  /* 文字档没有面，垂直内边距只用来撑点击区（约 40u 高） */
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  /* 文字档没有面：整条背景收掉（只清 background-image 还不够，
+   * 底色与其它背景属性也得复位），投影一并收回，只剩一行带下划线的话。 */
+  background: none;
+  box-shadow: none;
+  font-weight: 550;
+}
+
+.key--text:hover {
+  --key-fg: var(--lp-text);
+}
+
+/* 下划线只挂在文字上（.key__label），不跟着箭头一起画 */
+.key--text .key__label {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-thickness: calc(1 * var(--key-u));
+  text-underline-offset: calc(4 * var(--key-u));
+  transition: text-decoration-color var(--key-t-color) ease;
+}
+
+.key--text:hover .key__label {
+  text-decoration-color: currentColor;
+}
+
+.key__arrow {
+  display: inline-block;
+  transition: transform var(--key-t-transform) ease;
+}
+
+.key--text:hover .key__arrow {
+  transform: translateX(calc(3 * var(--key-u)));
+}
+
+/*
+ * 图标也按 u 缩：包一层 .key__icon 是为了压过 DlIcon 自带的固定尺寸
+ * （那边带 scoped 属性选择器，直接选 svg 压不住）。
+ */
+.key .key__icon {
+  display: inline-flex;
+}
+
+.key .key__icon > svg {
+  width: calc(16 * var(--key-u));
+  height: calc(16 * var(--key-u));
+}
+
+.key:focus-visible {
+  /* 与站内既有按钮一致（custom.css 的 .dl-btn / .lp-footer 链接） */
+  outline: 2px solid var(--lp-text);
+  outline-offset: 2px;
+}
+
+.key:disabled,
+.key[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.55;
+  pointer-events: none;
+  transform: none;
+  text-shadow: none;
+}
+
+/*
+ * 深色下把强弱对调一处：石板面在白底上压得住，落到 #191a1d 上就沉进背景
+ * （深色桌面上投影本来也看不见），所以 primary 换成亮键 —— 与站内深色下的
+ * 主按钮（浅灰实心）是同一档关系。secondary / tertiary 仍是暗键，靠顶缘高光
+ * 和底缘暗线读凸起。
+ */
+.dark .key--primary {
+  --key-face-a: #f4f6f9;
+  --key-face-b: #e5e9ef;
+  --key-hover-a: #ffffff;
+  --key-hover-b: #edf0f4;
+  --key-down-a: #e5e9ef;
+  --key-down-b: #f4f6f9;
+  --key-edge: #cdd3dc;
+  --key-hi: rgb(255 255 255 / 95%);
+  --key-lo: rgb(15 23 42 / 6%);
+  --key-drop-1: rgb(0 0 0 / 35%);
+  --key-drop-2: rgb(0 0 0 / 40%);
+  --key-press: rgb(15 23 42 / 14%);
+  --key-press-line: rgb(255 255 255 / 90%);
+  --key-fg: #1a1f27;
+  text-shadow: none;
+}
+
+.dark .key--secondary {
+  --key-face-a: #3b414b;
+  --key-face-b: #2c323b;
+  --key-hover-a: #434a55;
+  --key-hover-b: #333a44;
+  --key-down-a: #2c323b;
+  --key-down-b: #3b414b;
+  --key-edge: #14181f;
+  --key-hi: rgb(255 255 255 / 10%);
+  --key-lo: rgb(0 0 0 / 30%);
+  --key-drop-1: rgb(0 0 0 / 30%);
+  --key-drop-2: rgb(0 0 0 / 36%);
+  --key-press: rgb(0 0 0 / 34%);
+  --key-press-line: rgb(255 255 255 / 8%);
+  --key-fg: #eef1f5;
+}
+
+.dark .key--tertiary {
+  --key-face-a: #2f353d;
+  --key-face-b: #262b33;
+  --key-hover-a: #363d46;
+  --key-hover-b: #2c323b;
+  --key-down-a: #262b33;
+  --key-down-b: #2f353d;
+  --key-edge: rgb(0 0 0 / 45%);
+  --key-hi: rgb(255 255 255 / 8%);
+  --key-lo: rgb(0 0 0 / 30%);
+  --key-drop-1: rgb(0 0 0 / 28%);
+  --key-drop-2: rgb(0 0 0 / 34%);
+  --key-press: rgb(0 0 0 / 34%);
+  --key-press-line: rgb(255 255 255 / 6%);
+  --key-fg: #dfe3e9;
+}
+
+/* ghost / text 的文字色取 --lp-text-2，深浅两套自动跟随，不需要另配 */
+.dark .key--ghost:hover {
+  --key-face-a: rgb(255 255 255 / 4%);
+  --key-face-b: rgb(255 255 255 / 6%);
+  --key-fg: var(--lp-text);
+}
+
+.dark .key--ghost:active {
+  --key-face-a: rgb(255 255 255 / 3%);
+  --key-face-b: rgb(255 255 255 / 2%);
+  --key-press: rgb(0 0 0 / 34%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key,
+  .key__arrow {
+    transition: none;
+  }
+}

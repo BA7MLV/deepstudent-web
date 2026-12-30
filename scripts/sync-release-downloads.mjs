@@ -3,11 +3,12 @@ import { constants } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { buildDownloadsData } from './lib/release-downloads.mjs'
+import { buildDownloadsData, latestPreview } from './lib/release-downloads.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const DOCS_OUTPUT_PATH = resolve(__dirname, '../docs/.vitepress/data/downloads.json')
-const RELEASE_API_URL = 'https://api.github.com/repos/helixnow/deep-student/releases/latest'
+const REPO_API_URL = 'https://api.github.com/repos/helixnow/deep-student'
+const RELEASE_API_URL = REPO_API_URL + '/releases/latest'
 
 async function fileExists(filePath) {
   try {
@@ -18,14 +19,15 @@ async function fileExists(filePath) {
   }
 }
 
-async function writeDownloadsFile(filePath, data) {
+async function writeJsonFile(filePath, data) {
   await mkdir(dirname(filePath), { recursive: true })
   await writeFile(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf-8')
 }
 
-async function fetchLatestRelease() {
+async function fetchGitHub(url = RELEASE_API_URL) {
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN
-  const response = await fetch(RELEASE_API_URL, {
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(15000),
     headers: {
       Accept: 'application/vnd.github+json',
       'User-Agent': 'ds-web-release-sync',
@@ -42,7 +44,7 @@ async function fetchLatestRelease() {
 
 async function syncReleaseDownloads() {
   try {
-    const release = await fetchLatestRelease()
+    const release = await fetchGitHub()
 
     // Some GitHub "latest" releases can be published before assets are uploaded.
     // In that case, keeping the last known-good downloads metadata is better than
@@ -52,7 +54,7 @@ async function syncReleaseDownloads() {
     }
 
     const data = buildDownloadsData(release)
-    await writeDownloadsFile(DOCS_OUTPUT_PATH, data)
+    await writeJsonFile(DOCS_OUTPUT_PATH, data)
     console.log(`[release-sync] Updated ${DOCS_OUTPUT_PATH} (${data.version})`)
     return
   } catch (error) {
@@ -62,7 +64,7 @@ async function syncReleaseDownloads() {
       const cached = JSON.parse(await readFile(DOCS_OUTPUT_PATH, 'utf-8'))
       console.warn(`[release-sync] Failed to fetch latest release, using cached data (${cached.version || 'unknown'}).`)
       console.warn(`[release-sync] Reason: ${error.message}`)
-      await writeDownloadsFile(DOCS_OUTPUT_PATH, cached)
+      await writeJsonFile(DOCS_OUTPUT_PATH, cached)
       return
     }
 
@@ -72,10 +74,33 @@ async function syncReleaseDownloads() {
       assets: []
     })
 
-    await writeDownloadsFile(DOCS_OUTPUT_PATH, fallbackData)
+    await writeJsonFile(DOCS_OUTPUT_PATH, fallbackData)
     console.warn('[release-sync] Failed to fetch latest release and no cache found. Wrote fallback data.')
     console.warn(`[release-sync] Reason: ${error.message}`)
   }
 }
 
-await syncReleaseDownloads()
+async function syncPreview() {
+  const path = resolve(__dirname, '../docs/.vitepress/data/preview.json')
+  try {
+    const releases = await fetchGitHub(RELEASE_API_URL.replace('/latest', '?per_page=100'))
+    const preview = latestPreview(releases)
+    await writeJsonFile(path, { preview })
+  } catch (error) {
+    console.warn(`[release-sync] Preview unavailable: ${error.message}`)
+    if (!(await fileExists(path))) await writeJsonFile(path, { preview: null })
+  }
+}
+
+async function syncStars() {
+  const path = resolve(__dirname, '../docs/.vitepress/data/repo.json')
+  try {
+    const { stargazers_count: stars } = await fetchGitHub(REPO_API_URL)
+    if (!Number.isSafeInteger(stars) || stars < 0) throw new Error('Invalid star count')
+    await writeJsonFile(path, { stars })
+  } catch (error) {
+    console.warn(`[release-sync] Keeping cached GitHub stars: ${error.message}`)
+  }
+}
+
+await Promise.all([syncReleaseDownloads(), syncPreview(), syncStars()])

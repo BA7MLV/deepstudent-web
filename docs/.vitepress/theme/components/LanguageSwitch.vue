@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData, useRoute, useRouter } from 'vitepress'
 import { useI18n } from '../i18n/index.js'
+import { translationsFor } from '../i18n/routes.js'
 
 const props = defineProps({
   /**
@@ -81,7 +82,8 @@ const positionMenu = () => {
   const anchor = rootEl.value
   if (!anchor) return
   const r = anchor.getBoundingClientRect()
-  const gap = 10
+  if (r.top >= window.innerHeight || r.bottom <= 0) return closeMenu()
+  const gap = anchor.closest('.lp-footer') ? 8 : 10
   const h = menuEl.value?.offsetHeight || 80
   const w = menuEl.value?.offsetWidth || 140
   const flipUp = r.bottom + gap + h > window.innerHeight - 8 && r.top - gap - h > 8
@@ -115,39 +117,20 @@ const closeMenu = (refocus = false) => {
 
 const toggle = () => (open.value ? closeMenu() : openMenu())
 
-const TRANSLATED_ROUTE_MAP = {
-  '/': { root: '/', en: '/en/' },
-  '/en/': { root: '/', en: '/en/' },
-  '/start': { root: '/start', en: '/en/start' },
-  '/en/start': { root: '/start', en: '/en/start' },
-  '/user-guide/': { root: '/user-guide/', en: '/en/user-guide/' },
-  '/en/user-guide/': { root: '/user-guide/', en: '/en/user-guide/' },
-  '/user-guide/changes-0-20-27': { root: '/user-guide/changes-0-20-27', en: '/en/user-guide/changes-0-20-27' },
-  '/en/user-guide/changes-0-20-27': { root: '/user-guide/changes-0-20-27', en: '/en/user-guide/changes-0-20-27' },
-}
-
-const normalizeRoutePath = (p) => {
-  const clean = (p || '/').replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')
-  if (clean === '/en') return '/en/'
-  if (clean === '/user-guide' || clean === '/user-guide/') return '/user-guide/'
-  if (clean === '/en/user-guide' || clean === '/en/user-guide/') return '/en/user-guide/'
-  if (clean !== '/' && clean !== '/en/' && clean.endsWith('/')) return clean.slice(0, -1)
-  return clean || '/'
-}
-
 const choose = async (locale) => {
   closeMenu()
   if (!locale?.link || locale.key === currentKey.value) return
 
-  const currentPath = normalizeRoutePath(route.path)
-  const mapped = TRANSLATED_ROUTE_MAP[currentPath]?.[locale.key]
+  const mapped = translationsFor(route.path)?.[locale.key]
   const target = mapped || locale.link
   const isDocSwitch = Boolean(mapped) && target !== '/' && target !== '/en/'
 
   // 落地页保留 hash / 查询串；切文档页时去掉可能不匹配的 hash，保留 search
   const { hash, search } =
     typeof window !== 'undefined' ? window.location : { hash: '', search: '' }
-  await router.go(`${target}${search}${isDocSwitch ? '' : hash}`)
+  // 更新日志两种语言共用版本号锚点。
+  const keepHash = !isDocSwitch || target.endsWith('/changelog')
+  await router.go(`${target}${search}${keepHash ? hash : ''}`)
 }
 
 /**
@@ -209,18 +192,20 @@ const onDocumentPointerDown = (event) => {
   closeMenu()
 }
 
-const onResize = () => {
+const reposition = () => {
   if (open.value) positionMenu()
 }
 
 onMounted(() => {
   document.addEventListener('pointerdown', onDocumentPointerDown)
-  window.addEventListener('resize', onResize)
+  window.addEventListener('resize', reposition)
+  window.addEventListener('scroll', reposition, { passive: true })
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('scroll', reposition)
   document.removeEventListener('pointerdown', onDocumentPointerDown)
-  window.removeEventListener('resize', onResize)
+  window.removeEventListener('resize', reposition)
 })
 
 // 换页后一定收起（这个组件在 SPA 里是同一个实例）
@@ -318,7 +303,7 @@ watch(
 .LangSelect__button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--lp-menu-pad, 6px);
   height: 100%;
   padding: 0;
   border: 0;
@@ -367,7 +352,7 @@ watch(
   box-sizing: border-box;
   min-width: 132px;
   margin: 0;
-  padding: 6px;
+  padding: var(--lp-menu-pad, 6px);
   list-style: none;
   border-radius: var(--sn-radius-panel);
   background: var(--sn-menu-bg);
@@ -378,8 +363,8 @@ watch(
 .LangSelect__item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: var(--lp-menu-pad, 10px);
+  padding: 8px var(--lp-menu-pad, 10px);
   border-radius: var(--sn-radius-ctl);
   font-size: 13px;
   font-weight: 450;

@@ -244,7 +244,7 @@ test('robots exclusions apply to every crawler while public assets remain crawla
 test('English and Chinese guide pages use their own share cards across metadata', () => {
   for (const [relativePath, suffix] of [['start.md', ''], ['en/start.md', '-en']]) {
     const tags = head(makePage({ relativePath }))
-    const expected = `${SITE_URL}img/og-2026-12-study${suffix}.png`
+    const expected = `${SITE_URL}img/og-2026-12-journey${suffix}.png`
     assert.equal(findMeta(tags, 'og:image'), expected)
     assert.equal(findMeta(tags, 'twitter:image'), expected)
     assert.equal(getGraph(tags).find(item => item['@type'] === 'TechArticle').image, expected)

@@ -3,7 +3,6 @@ import DefaultTheme from 'vitepress/theme-without-fonts'
 import { defineAsyncComponent, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import Layout from './Layout.vue'
 import HomePage from './components/HomePage.vue'
-import GuideDemo from './components/GuideDemo.vue'
 import { scheduleAnalytics } from './lib/analytics.js'
 import './custom.css'
 
@@ -23,28 +22,19 @@ export default {
   enhanceApp({ app }) {
     app.component('HomePage', HomePage)
     app.component('MermaidDiagram', defineAsyncComponent(() => import('./components/MermaidDiagram.vue')))
-    // 同步注册：海报在服务端渲染好，异步组件要等它的块下完才水合，网慢时点海报会没反应
-    app.component('GuideDemo', GuideDemo)
+    // 指南截图仍参与 SSR，首页不再加载两种语言的截图清单。
+    app.component('GuideDemo', defineAsyncComponent(() => import('./components/GuideDemo.vue')))
   },
   setup() {
     const route = useRoute()
-    const { isDark, frontmatter } = useData()
+    const { isDark } = useData()
     let zoomInstance = null
-
-    /**
-     * 落地页不显示 VitePress 自带搜索入口（SiteNav 在落地页也不给搜索图标）。
-     * 判据用 frontmatter.layout 而不是 route.path === '/'：
-     * 否则 /en/ 这个同样是落地页的路由会被漏掉，搜索图标会在英文首页冒出来。
-     */
-    const hideSearchOnHome = () => {
-      if (typeof document === 'undefined') return
-      const root = document.documentElement
-      root.classList.toggle('home-no-search', frontmatter.value?.layout === 'home')
-    }
+    let zoomRevision = 0
 
     // 初始化图片缩放功能
     const initZoom = async () => {
       if (typeof document === 'undefined') return
+      const revision = ++zoomRevision
 
       const zoomTargets = [
         '.vp-doc p > img:not(.no-zoom):not([data-no-zoom])',
@@ -61,6 +51,7 @@ export default {
       }
 
       const mediumZoom = await loadMediumZoom()
+      if (revision !== zoomRevision) return
 
       zoomInstance?.detach()
       zoomInstance = mediumZoom(zoomTargets, {
@@ -87,30 +78,18 @@ export default {
       nextTick(() => {
         initZoom()
         updateThemeColor()
-
-        // 立即执行一次
-        hideSearchOnHome()
-
-        // 监听路由变化
-        watch(() => route.path, () => {
-          nextTick(() => {
-            hideSearchOnHome()
-            initZoom()
-          })
-        })
       })
     })
+
+    watch(() => route.path, onZoomRefresh)
 
     onUnmounted(() => {
       if (typeof window !== 'undefined') {
         window.removeEventListener('ds-docs-zoom-refresh', onZoomRefresh)
       }
+      zoomRevision++
       zoomInstance?.detach()
       zoomInstance = null
-
-      if (typeof document !== 'undefined') {
-        document.documentElement.classList.remove('home-no-search')
-      }
     })
 
     // 监听主题变化更新 theme-color

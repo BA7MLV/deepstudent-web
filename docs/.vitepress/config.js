@@ -37,6 +37,7 @@ const guideSidebar = [
     collapsed: false,
     items: [
       { text: '常见问题', link: '/A-Q.md' },
+      { text: '更新日志', link: '/changelog' },
       { text: '项目历程', link: '/timeline.md' },
       { text: '架构与开发者文档', link: '/developers.md' },
       { text: '支持', link: '/support.md' },
@@ -102,7 +103,7 @@ export default defineConfig({
   },
   title: 'DeepStudent',
   titleTemplate: TITLE_TEMPLATE,
-  description: '开源、本地优先的 AI 学习工作台',
+  description: '开源、本地优先的学习智能体工作台',
   base: '/',
   cleanUrls: true,
   // 内部工程计划、仓库规范与演示镜像内部 README 不进入站点、搜索与 sitemap
@@ -127,7 +128,7 @@ export default defineConfig({
         injectLLMHint: false,
         title: 'DeepStudent Documentation',
         description:
-          'DeepStudent is an open-source, local-first AI learning workbench (AGPL-3.0) built on Electron 45, Capacitor 8.6, WebUI & PWA, and Cordis 4, with a study agent that works directly in its apps. Official documentation in Simplified Chinese.',
+          'DeepStudent is an open-source, local-first study agent workbench (AGPL-3.0) built on Electron 45, Capacitor 8.6, WebUI & PWA, and Cordis 4, whose study agent works directly in its apps. Official documentation in Simplified Chinese.',
         details:
           'Study Agent, Generative UI, RAG with citations, notes, mind maps, audio/video learning, exam sets, FSRS-6 flashcards, AI Plugin Workshop (.dstuplugin), Sync V5, and self-hosted WebUI/PWA — all data stored locally by default.'
       })
@@ -149,6 +150,7 @@ export default defineConfig({
     // 顶栏由 theme/components/SiteNav.vue 渲染（Apple 风格浮动胶囊），此处保持一致以备用
     nav: [
       { text: '文档', link: '/what-is-deepstudent.md' },
+      { text: '更新日志', link: '/changelog' },
       { text: '路线图', link: '/timeline.md' },
       { text: 'QA', link: '/A-Q.md' },
       { text: '支持', link: '/support.md' },
@@ -234,6 +236,7 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: 'User Guide', link: '/en/user-guide/' },
+          { text: 'Changelog', link: '/en/changelog' },
           { text: 'Quick Start', link: '/en/start' },
           { text: 'Docs (Chinese)', link: '/what-is-deepstudent' },
           { text: 'Support', link: 'https://github.com/helixnow/deep-student/discussions' },
@@ -267,6 +270,7 @@ export default defineConfig({
               text: 'Links',
               collapsed: false,
               items: [
+                { text: 'Changelog', link: '/en/changelog' },
                 { text: 'Download (GitHub Releases)', link: 'https://github.com/helixnow/deep-student/releases/latest' },
                 { text: 'Support (GitHub Discussions)', link: 'https://github.com/helixnow/deep-student/discussions' }
               ]

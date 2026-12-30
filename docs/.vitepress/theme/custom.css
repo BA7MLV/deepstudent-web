@@ -1,7 +1,11 @@
 @import 'tailwindcss';
+/* 首屏两枚按钮的材质层（.key）：见 components/key.css */
+@import './components/key.css';
 
 /* 独立演示自带样式，不扫描其压缩构建产物来生成官网 utilities。 */
 @source not '../../public/demo';
+/* 设计归档中的旧 React 补丁不参与当前站点的样式生成。 */
+@source not '../../plans';
 
 /* Tailwind v4：dark: 变体跟随 VitePress 的 .dark class（而非系统媒体查询） */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -48,14 +52,6 @@ html.flow-locked {
   --vp-c-brand-soft: rgba(31, 41, 55, 0.12);
   --vp-nav-logo-height: 38px;
 
-  /* transitions-dev — 变量块（tabs sliding / panel reveal / texts reveal / toggle） */
-  /* Tabs sliding */
-  --tabs-dur: 250ms;
-  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --tabs-text-muted: #6e6e73;
-  --tabs-text-active: #1d1d1f;
-  --tabs-bar-bg: #e8e8ed;
-  --tabs-pill-bg: #ffffff;
   /* Shape morph：首页流程卡点开成整页浮层（StepFlow.vue）
    * 等比缩放 + 淡入，从卡片中心长出来。内容全程可见，所以只有一条时间线：
    * 容器 420ms 走完，透明度只给前 200ms（前段就实起来，不留半透明的尾巴）。 */
@@ -63,20 +59,6 @@ html.flow-locked {
   --morph-close-dur: 220ms;
   /* 起步快、收尾长；比 (0.32,0.72,0,1) 温和，不会一眨眼就窜到位 */
   --morph-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Panel reveal */
-  --panel-open-dur: 400ms;
-  --panel-close-dur: 350ms;
-  --panel-translate-y: 100px;
-  --panel-blur: 2px;
-  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Texts reveal */
-  --stagger-dur: 500ms;
-  --stagger-distance: 12px;
-  --stagger-stagger: 40ms;
-  --stagger-blur: 3px;
-  --stagger-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* transitions-dev: text states swap / icon swap / learn more hover */
   --text-swap-dur: 150ms;
   --text-swap-translate-y: 4px;
   --text-swap-blur: 2px;
@@ -85,12 +67,6 @@ html.flow-locked {
   --icon-swap-blur: 2px;
   --icon-swap-start-scale: 0.25;
   --icon-swap-ease: ease-in-out;
-  --learn-shift: 2px;
-  --learn-spread: 8deg;
-  --learn-in: 350ms;
-  --learn-out: 350ms;
-  --learn-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
   /* ── 顶栏（SiteNav）：顶端透明的通栏，滚动后右侧浮出一颗胶囊 ──
    * 页面在顶端时顶栏整条透明（没有任何底色与分界，内容从它下面穿过），
    * 一旦内容滚到顶栏下面，右侧那一丛（导航 + 工具 + 语言 + 下载）才浮成一颗胶囊：
@@ -182,12 +158,6 @@ html.flow-locked {
   --vp-c-brand-2: #ffffff;
   --vp-c-brand-3: #d1d5db;
   --vp-c-brand-soft: rgba(243, 244, 246, 0.14);
-
-  /* Tabs sliding — dark 配色对齐首页分段控件 */
-  --tabs-text-muted: #a1a1a6;
-  --tabs-text-active: #ffffff;
-  --tabs-bar-bg: #2c2c2e;
-  --tabs-pill-bg: #636366;
 
   /* ── 顶栏（SiteNav）：胶囊态的深色版 ──
    * 胶囊不用纯黑：Notion 深色顶栏是 #191919，比正文底(#0a0a0c)略亮一档，
@@ -312,11 +282,6 @@ body {
   }
 }
 
-html.home-no-search .VPNavBar .search,
-html.home-no-search .VPNavBar .VPNavBarSearch {
-  display: none !important;
-}
-
 .medium-zoom-overlay {
   z-index: 9999;
 }
@@ -358,6 +323,49 @@ html.home-no-search .VPNavBar .VPNavBarSearch {
  * 6. 文案本地化 —— 与排版无关，见 i18n 目录。
  */
 
+/* 首页用原生光标，热点分别对齐箭头和指尖。保留截图的放大镜与禁用态。 */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  body:has(#VPContent .home-apple) {
+    cursor: url('./cursors/arrow.svg') 3 2, auto;
+  }
+
+  body:has(#VPContent .home-apple)
+    :is(a[href], summary, [role='option'], button):not(
+      :disabled, [aria-disabled='true'], .dd__preview:not(.dd__preview--live)
+    ) {
+    cursor: url('./cursors/hand.svg') 11 2, pointer;
+  }
+}
+
+/* 语言菜单通过 Teleport 挂到 body，跟随首页切换令牌。 */
+body:has(.home-apple) {
+  --lp-radius-panel: 16px;
+  --lp-radius-button: 12px;
+  --lp-radius-pill: 999px;
+  --lp-menu-pad: 8px;
+  --sn-radius-panel: var(--lp-radius-panel);
+  --sn-radius-ctl: max(4px, calc(var(--sn-radius-panel) - var(--lp-menu-pad)));
+  --sn-radius-btn: var(--sn-radius-ctl);
+}
+
+@supports (corner-shape: superellipse(1.25)) {
+  :where(.home-apple *, .SNav:not(.SNav--doc) *, .lp-footer *,
+    body:has(.home-apple) .LangSelect__menu, body:has(.home-apple) .LangSelect__menu *) {
+    corner-shape: superellipse(1.25);
+  }
+
+  .home-apple .sh__window::after { corner-shape: inherit; }
+
+  .home-apple :is(.sh__touch > *, .sh__lights i, .sh__island,
+    .dd__launch, .dd__message, .dd-viewer__bar button),
+  .home-apple .sh__island::after,
+  .home-apple .sh__safe::after,
+  .SNav:not(.SNav--doc) .SNav__burger span,
+  .lp-qr__open {
+    corner-shape: round;
+  }
+}
+
 /* 首页：Apple 风格字体栈（SF 拉丁 + PingFang 中文） */
 .home-apple {
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro SC', 'PingFang SC',
@@ -396,9 +404,9 @@ html.home-no-search .VPNavBar .VPNavBarSearch {
  * 中文没有词边界，`pretty` 在标题上帮不上忙 —— 断行点由容器宽度决定，
  * 只能靠 `balance` 让浏览器多试几种断法再挑匀的那一种。
  *
- * 首屏标题不在名单里：它是两行口号，断行写在文案里（`\n` + `pre-line`，
- * 见 HomePage.vue 的 .lp-hero__title）。那句注释说得很清楚 —— 中文可在任意字
- * 间断开，`balance` 会把「就够了」拆到两行。它自己那条规则里已经带了 balance。
+ * 首屏标题不在名单里：它的短句断行写在文案里（`\n` + `pre-line`，
+ * 见 HomePage.vue 的 .lp-hero__title）。中文可在任意字间断开，交给 `balance`
+ * 会把一个词组拆到两行。它自己那条规则里已经带了 balance。
  */
 .lp-title,
 .lp-fcard__title,
@@ -430,7 +438,7 @@ html.home-no-search .VPNavBar .VPNavBarSearch {
  *   末行的精确修法是 `hanging-punctuation: allow-end`，但它目前只有 Safari 支持，
  *   而且会让全角句号整个挂出字框、补过头，所以这里不引。
  *
- * 首屏标题虽然是两行，它挂这条不冲突：`.lp-hero__title` 是 `text-align: center`，
+ * 首屏标题若写成两行，挂这条也不冲突：`.lp-hero__title` 是 `text-align: center`，
  * 右移半角对两行是同向的（`pre-line` 的两行各自居中，都往右挪同样的量）。
  */
 .lp-optical {
@@ -497,34 +505,6 @@ html.home-no-search .VPNavBar .VPNavBarSearch {
   color: #f5f5f7;
 }
 
-/* 首页打字机光标 */
-@keyframes home-caret-blink {
-  0%,
-  45% {
-    opacity: 1;
-  }
-  50%,
-  95% {
-    opacity: 0;
-  }
-}
-
-.home-typing-caret {
-  display: inline-block;
-  width: 3px;
-  height: 0.9em;
-  margin-left: 4px;
-  vertical-align: -0.08em;
-  background: currentColor;
-  animation: home-caret-blink 1s step-end infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-typing-caret {
-    animation: none;
-  }
-}
-
 /* ── transitions-dev: text states swap ─────────────────────────── */
 .t-text-swap {
   display: inline-block;
@@ -583,167 +563,34 @@ html.home-no-search .VPNavBar .VPNavBarSearch {
   .t-icon-swap .t-icon { transition: none !important; }
 }
 
-/* ── transitions-dev: learn more hover ─────────────────────────── */
-.t-learn-chevron {
-  display: inline-flex;
-  transform: translateX(0);
-  transition: transform var(--learn-out) var(--learn-ease);
+/* 首页关闭默认导航。自定义顶栏高度不受水合时 .hide-nav 置零的影响。 */
+.SNav:not(.SNav--doc), #VPContent.is-home {
+  --vp-nav-height: 64px;
+  --journey-width: 90%;
+  --hero-max-width: 1040px;
 }
-.t-learn-arm {
-  transform-box: view-box;
-  transform-origin: 10px 8px;
-  vector-effect: non-scaling-stroke;
-  transition: transform var(--learn-out) var(--learn-ease);
+@media (min-width: 1024px) {
+  .SNav:not(.SNav--doc), #VPContent.is-home { --journey-width: 84%; }
 }
-.t-learn:hover .t-learn-chevron { transform: translateX(var(--learn-shift)); transition-duration: var(--learn-in); }
-.t-learn:hover .t-learn-arm { transition-duration: var(--learn-in); }
-.t-learn:hover .t-learn-arm-top { transform: rotate(var(--learn-spread)); }
-.t-learn:hover .t-learn-arm-bot { transform: rotate(calc(var(--learn-spread) * -1)); }
-
-@media (prefers-reduced-motion: reduce) {
-  .t-learn-chevron, .t-learn-arm { transition: none !important; }
+@media (max-width: 767px) {
+  .SNav:not(.SNav--doc), #VPContent.is-home {
+    --journey-width: 92%;
+    --hero-max-width: 480px;
+  }
 }
-
-/* ── transitions-dev: tabs sliding ─────────────────────────────── */
-.t-tabs {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 48px;
-  background: var(--tabs-bar-bg);
-}
-.t-tab {
-  position: relative;
-  appearance: none;
-  border: 0;
-  background: transparent;
-  height: 30px;
-  padding: 4px 12px;
-  color: var(--tabs-text-muted);
-  cursor: pointer;
-  border-radius: 48px;
-  z-index: 1;
-  transition: color var(--tabs-dur) var(--tabs-ease);
-}
-.t-tab:not([aria-selected="true"]):hover,
-.t-tab[aria-selected="true"] {
-  color: var(--tabs-text-active);
-}
-.t-tabs-pill {
-  position: absolute;
-  top: 3px;
-  left: 0;
-  height: 30px;
-  width: 0;
-  background: var(--tabs-pill-bg);
-  border-radius: 48px;
-  transform: translateX(0);
-  transition:
-    transform var(--tabs-dur) var(--tabs-ease),
-    width     var(--tabs-dur) var(--tabs-ease);
-  will-change: transform, width;
-  z-index: 0;
-  pointer-events: none;
+#VPContent.is-home { padding-top: 0; }
+body:has(#VPContent.is-home) { min-width: 0; }
+@media (max-height: 420px) {
+  .SNav:not(.SNav--doc), #VPContent.is-home { --vp-nav-height: 48px; }
 }
 
-/* 放大一档：用在「使用流程」的分步控件上，比功能区 tabs 更当家 */
-.t-tabs--lg {
-  gap: 4px;
-  padding: 4px;
-}
-.t-tabs--lg .t-tab {
-  height: 34px;
-  padding: 4px 18px;
-  font-size: 13px;
-}
-.t-tabs--lg .t-tabs-pill {
-  top: 4px;
-  height: 34px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .t-tabs-pill, .t-tab { transition: none !important; }
-}
-
-/* ── transitions-dev: panel reveal ─────────────────────────────── */
-.t-panel-slide {
-  transform: translateY(var(--panel-translate-y));
-  opacity: 0;
-  filter: blur(var(--panel-blur));
-  pointer-events: none;
-  transition:
-    transform var(--panel-close-dur) var(--panel-ease),
-    opacity   var(--panel-close-dur) var(--panel-ease),
-    filter    var(--panel-close-dur) var(--panel-ease);
-  will-change: transform, opacity, filter;
-}
-.t-panel-slide[data-open="true"] {
-  transform: translateY(0);
-  opacity: 1;
-  filter: blur(0);
-  pointer-events: auto;
-  transition:
-    transform var(--panel-open-dur) var(--panel-ease),
-    opacity   var(--panel-open-dur) var(--panel-ease),
-    filter    var(--panel-open-dur) var(--panel-ease);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .t-panel-slide { transition: none !important; }
-}
-
-/* ── transitions-dev: texts reveal ─────────────────────────────── */
-.t-stagger-line {
-  display: block;
-  opacity: 0;
-  transform: translateY(var(--stagger-distance));
-  filter: blur(var(--stagger-blur));
-  transition:
-    opacity   var(--stagger-dur) var(--stagger-ease),
-    transform var(--stagger-dur) var(--stagger-ease),
-    filter    var(--stagger-dur) var(--stagger-ease);
-  will-change: transform, opacity, filter;
-}
-.t-stagger-line--2 { transition-delay: var(--stagger-stagger); }
-
-.t-stagger.is-shown .t-stagger-line {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
-}
-.t-stagger.is-hiding .t-stagger-line {
-  opacity: 0;
-  transform: translateY(0);
-  filter: blur(0);
-  transition:
-    opacity 200ms ease,
-    transform 0s linear,
-    filter 0s linear;
-  transition-delay: 0s;
-}
-
-/* 首页 Hero 有 5 行，按文档约定用 calc(var(--stagger-stagger) * (N - 1)) 扩展 */
-.t-stagger-line--3 { transition-delay: calc(var(--stagger-stagger) * 2); }
-.t-stagger-line--4 { transition-delay: calc(var(--stagger-stagger) * 3); }
-.t-stagger-line--5 { transition-delay: calc(var(--stagger-stagger) * 4); }
-
-@media (prefers-reduced-motion: reduce) {
-  .t-stagger-line { transition: none !important; }
-}
-
-/* ── transitions-dev: toggle ───────────────────────────────────── */
-/* 语言切换已改成原生下拉（LanguageSwitch.vue），滑动开关的动画就不再需要了；
-   若之后还有别的开关要复用，从 git 历史里取回这段即可。 */
-
-/* ══ 站点顶栏：自定义「顶端透明 → 滚动后浮出胶囊」导航（SiteNav.vue）══
- * 默认导航栏仅隐藏视觉（visibility 而非 display），
+/* 文档页默认导航栏仅隐藏视觉（visibility 而非 display），
  * 这样 VitePress 的搜索弹窗、Cmd/Ctrl+K 快捷键与主题状态仍保持挂载可用，
  * 同时 .VPNav 仍占据 --vp-nav-height 的文档流高度，页面顶部间距不变
  * （自定义顶栏的高度也取同一个变量，两者始终对齐）。
  */
 .VPNav {
+  overflow-x: clip;
   visibility: hidden !important;
   pointer-events: none !important;
 }
@@ -758,8 +605,7 @@ html .VPLocalNav {
  *
  * 紧跟着的 VitePress「菜单 / 大纲」条已经够用 —— 它自带侧边栏入口与页内目录，
  * 上面再叠一条顶栏在 390px 宽的屏上只是白占一屏，还把正文往下推。
- * 落地页不动：那边不渲染 VitePress 的本地导航条，顶栏是唯一的品牌与下载出口，
- * 撤掉整页就没有任何出口了。
+ * 落地页在窄屏下仍保留品牌与菜单。
  *
  * 用 `:has()` 而不是让组件往 `<html>` 上加类：
  *   · 顶栏是 SSR 出来的，`SNav--doc` 随首屏 HTML 一起到，不会闪一下再消失；
@@ -777,7 +623,7 @@ html .VPLocalNav {
  * VitePress 的 ⌘K / Ctrl+K 与主题状态本身仍挂着，外接键盘仍能唤起搜索。
  */
 @media (max-width: 859px) {
-  html:has(.SNav--doc) .SNav--doc {
+  html:has(.SNav--doc):not(:has(.release-log)) .SNav--doc {
     display: none;
   }
 
@@ -827,10 +673,6 @@ html.sn-menu-open body {
   width: 100%;
 }
 
-/* ══ 落地页版式基元（参考 openchamber.dev 的构造）═══════════════════
- * 整页只有两条栅格：A 整宽居中，B 5fr / 7fr 两栏。
- * 区块之间用发丝线分隔，不用整块背景色切段。
- */
 .lp-wrap {
   width: min(100% - 3rem, var(--lp-max));
   margin-inline: auto;
@@ -848,33 +690,6 @@ html.sn-menu-open body {
    * 否则区块标题会被压在顶栏下面（这里留到 --vp-nav-height + 24px 的呼吸）。
    */
   scroll-margin-top: calc(var(--vp-nav-height) + 24px);
-}
-
-/* 区块之间的发丝线分隔，宽度对齐内容而不是整屏通栏 */
-.lp-rule {
-  border-top: 1px solid var(--lp-hair);
-  padding-top: 2.5rem;
-}
-
-.lp-split {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 2rem 5rem;
-  align-items: start;
-}
-
-/* 「手机上」一节：左文右机，手机竖向居中；要点列表比 Agent / 音视频两节紧一点 */
-.lp-mobile {
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  align-items: center;
-}
-
-.lp-mobile .lp-mobile__points {
-  margin: 1.75rem 0 1.5rem;
-}
-
-.lp-mobile__phone {
-  justify-self: center;
 }
 
 .lp-eyebrow {
@@ -914,103 +729,6 @@ html.sn-menu-open body {
 
 .lp-head--center .lp-lede {
   margin-inline: auto;
-}
-
-/* ── 功能场景的图文两栏 ── */
-.lp-col__title {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.5;
-  color: var(--lp-text);
-}
-
-.lp-col__desc {
-  margin: 8px 0 0;
-  font-size: 0.875rem;
-  line-height: 1.7;
-  color: var(--lp-text-2);
-}
-
-/* ── 发丝线堆叠（隐私 / 数据）── */
-.lp-stack {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lp-stack__item {
-  border-top: 1px solid var(--lp-hair);
-  padding: 1.35rem 0;
-}
-
-.lp-stack__item:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.lp-stack__item:last-child {
-  padding-bottom: 0;
-}
-
-/* ── 用户评价 2×2 ── */
-.lp-quotes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 2.75rem;
-}
-
-.lp-quote {
-  margin: 0;
-  border-top: 1px solid var(--lp-hair);
-  padding: 1.75rem 0;
-}
-
-.lp-quote:nth-child(odd) {
-  padding-right: 2.5rem;
-}
-
-.lp-quote:nth-child(even) {
-  border-left: 1px solid var(--lp-hair);
-  padding-left: 2.5rem;
-}
-
-.lp-quote__head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.lp-quote__avatar {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  background: var(--lp-soft);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--lp-text-2);
-}
-
-.lp-quote__handle {
-  font-family: var(--vp-font-family-mono);
-  font-size: 12.5px;
-  color: var(--lp-text-2);
-  text-decoration: none;
-}
-
-a.lp-quote__handle:hover {
-  color: var(--lp-text);
-}
-
-.lp-quote__text {
-  margin: 14px 0 0;
-  font-size: 0.9375rem;
-  line-height: 1.75;
-  color: var(--lp-text);
 }
 
 /* ── FAQ 折叠 ── */
@@ -1078,347 +796,6 @@ a.lp-quote__handle:hover {
   color: var(--lp-text-2);
 }
 
-.lp-faq__more {
-  margin: 1.75rem 0 0;
-  text-align: center;
-  font-size: 0.875rem;
-  color: var(--lp-text-3);
-}
-
-/* ── 胶囊版 FAQ（首页 #faq）──
- * 收起态是**真胶囊**：一行 46px 高、圆角 24px，两端正好是半圆。
- * 展开后答案把行撑到几十上百像素，圆角必须跟着退到 18px —— 同一个 24px
- * 落在 120px 高的块上不再是半圆，而是一道会切到答案的弧。
- * 两级只差 6px，够看出「胶囊松开了」，又不至于塌成方块。
- *
- * 面取 --lp-tile，和功能区轮播卡、页脚卡片同一个浅面；
- * 不描边也不投影，区分靠底色差（口径见 --fc-face 那段）。
- *
- * 五条并排不加分类筛选，也不给分类色点：整站只有一套灰阶
- * （--lp-accent 亮 #1d1d1f / 暗 #f5f5f7），色点会是页面上唯一的饱和像素，
- * 比它要表达的信息还抢眼；而话题本身只有五条，一排筛选胶囊要占的位置
- * 和它省下的滚动差不多。
- */
-.lp-cap {
-  margin-top: 2.75rem;
-}
-
-.lp-cap__item {
-  margin-bottom: 0.5rem;
-  border-radius: 24px;
-  background: var(--lp-tile);
-  overflow: hidden;
-  transition: border-radius 0.34s var(--lp-ease);
-}
-
-.lp-cap__item[data-open='true'] {
-  border-radius: 18px;
-}
-
-.lp-cap__item > h3 {
-  margin: 0;
-}
-
-.lp-cap__btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  width: 100%;
-  padding: 0.85rem 1.35rem;
-  border: 0;
-  background: none;
-  text-align: left;
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.5;
-  color: var(--lp-text);
-  cursor: pointer;
-}
-
-.lp-cap__btn:focus-visible {
-  outline: 2px solid var(--lp-text);
-  outline-offset: -2px;
-  border-radius: inherit;
-}
-
-.lp-cap__chev {
-  flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
-  color: var(--lp-text-3);
-  transition: transform 0.34s var(--lp-ease);
-}
-
-.lp-cap__item[data-open='true'] .lp-cap__chev {
-  transform: rotate(180deg);
-}
-
-.lp-cap__panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.34s var(--lp-ease);
-}
-
-.lp-cap__item[data-open='true'] .lp-cap__panel {
-  grid-template-rows: 1fr;
-}
-
-.lp-cap__inner {
-  overflow: hidden;
-}
-
-.lp-cap__answer {
-  margin: 0;
-  padding: 0 1.35rem 1.15rem;
-  font-size: 0.9375rem;
-  line-height: 1.8;
-  color: var(--lp-text-2);
-}
-
-/* ── 功能区轮播卡（.lp-fcard）──
- * 一张圆角卡：左半是卡面，右半是一张真实界面截图。
- * 切场景 = **整卡飞出飞入**：外包一层 .lp-fstage 做出场/入场的裁剪与位移，
- * 卡片自己不动内部动效（文字、截图都跟着整卡走）。
- *
- * 两列等宽（1fr 1fr），卡高由内容决定：右列截图按百分比定宽、按自身比例定高，
- * 网格行高自动取左右两者的较大值，所以不会出现「文字短了图案就顶出去」。
- */
-/*
- * 推挤切换的舞台。overflow: hidden 负责把被顶出去的旧卡裁掉。
- * 容器宽度**恰好等于卡片宽度**：位移用的是 100%（相对卡宽），
- * 两边但凡多留一点白，旧卡收尾时就会在边上留一条没走完的窄边。
- * 圆角与卡片一致，裁出来的边缘才和卡边贴合。
- */
-.lp-fstage {
-  position: relative;
-  margin-top: 3.5rem;
-  overflow: hidden;
-  border-radius: 20px;
-}
-
-.lp-fcard {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  border-radius: 20px;
-  overflow: hidden; /* 让右半的深色面跟着卡片圆角收边 */
-  background: var(--fc-face);
-}
-
-/*
- * <Transition name="fcard"> 的四组类 —— 一套「推挤」。
- *
- * 两件事必须同时成立，缺一样就推不起来：
- * 1. 位移是 100%（整卡宽）：入场 +100% → 0、出场 0 → −100%，接缝全程为 0 ——
- *    t 时刻旧卡右缘与新卡左缘都落在 (1−t) 处，两张卡严丝合缝地贴着一起走。
- * 2. 进出场共用**同一条曲线、同一个时长**。给它们不同的曲线（比如「出场快、进场慢」），
- *    两张卡中途会走散：一边已经空出一截，另一边还没跟上，看着就变成各飞各的。
- *
- * 没有 opacity：推挤靠的是「顶出去」，卡是被推走的、不是溶解掉的，
- * 加一点淡出都会立刻露馅成「淡出淡入」。
- *
- * 方向由 --fc-dir 取正负，所以「下一个 / 上一个」共用同一套类名。
- *
- * 两张卡会短暂并存，所以离开的那张必须 position: absolute —— 否则两张卡
- * 在文档流里上下排开，容器高度瞬间翻倍、下面整段内容被顶下去。绝对定位后
- * 它的宽度仍是容器宽（= 卡宽），百分比位移才对得上；容器高度则由入场那张撑着。
- */
-.fcard-enter-active,
-.fcard-leave-active {
-  transition: transform var(--fc-dur) var(--fc-ease);
-}
-
-.fcard-leave-active {
-  position: absolute;
-  inset: 0;
-}
-
-.fcard-enter-from {
-  transform: translateX(calc(var(--fc-dir, 1) * 100%));
-}
-
-.fcard-leave-to {
-  transform: translateX(calc(var(--fc-dir, 1) * -100%));
-}
-
-.lp-fcard__body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  padding: clamp(2.25rem, 4.2vw, 3.5rem);
-}
-
-.lp-fcard__title {
-  margin: 0;
-  max-width: 14em;
-  font-size: clamp(1.625rem, 3.2vw, 2.375rem);
-  font-weight: 600;
-  line-height: 1.18;
-  letter-spacing: -0.025em;
-  color: var(--lp-text);
-}
-
-/*
- * 正文只有一档：主张（lead）与细节（desc）同级。
- * 给 desc 降到 15px / --lp-text-3 时，左半会同时出现「标题 / 17px / 15px」三种文字状态；
- * 统一成 1rem / --lp-text-2 之后整块只剩标题和正文两种层级。
- */
-.lp-fcard__lead,
-.lp-fcard__desc {
-  margin: 0.6rem 0 0;
-  max-width: 26em;
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--lp-text-2);
-}
-
-.lp-fcard__lead {
-  margin-top: 1.3rem;
-}
-
-.lp-fcard__link,
-.lp-desk__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-top: 1.85rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--lp-link);
-  text-decoration: none;
-}
-
-.lp-fcard__link .t-learn-chevron svg,
-.lp-desk__link .t-learn-chevron svg {
-  width: 16px;
-  height: 16px;
-}
-
-.lp-fcard__link:hover,
-.lp-desk__link:hover {
-  text-decoration: underline;
-}
-
-/* ── 学习桌面：标题区下面一整块桌面（DesktopDemo.vue，自己跳出 .lp-wrap 占页面宽度的 95%） ── */
-/* 手机上标题一行放不下时两行对半分，别把「开。」单独甩到第二行 */
-.lp-desk .lp-title {
-  text-wrap: balance;
-}
-
-.lp-desk__link {
-  margin-top: 1rem;
-}
-
-/*
- * 右半：截图像一扇浮在卡面上的窗 —— 圆角、一道发丝边和很淡的投影。
- * 截图自己的底色跟着主题（浅色白、深色深灰），描边让它在同色的卡面上也有边界
- */
-.lp-fcard__stage {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  padding: clamp(1.5rem, 3vw, 2.5rem);
-}
-
-.lp-fcard__shot {
-  width: min(100%, 520px);
-  overflow: hidden;
-  border: 1px solid var(--lp-hair);
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 10px 28px rgba(0, 0, 0, 0.08);
-}
-
-/* ── 卡片下的圆点 + 左右箭头 ──
- * 圆点即 tab（role="tab"），所以间距按参考图来：9px 的点 + 16px gap = 25px 中心距。
- * ::after 把命中区撑到 25px 见方 —— 手指点得到，圆点本身又不变大。
- */
-.lp-fnav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-top: 1.75rem;
-}
-
-.lp-fdots {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.lp-fdot {
-  position: relative;
-  width: 9px;
-  height: 9px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--fc-dot);
-  cursor: pointer;
-  transition: background var(--tabs-dur) var(--tabs-ease);
-}
-
-.lp-fdot::after {
-  content: '';
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-}
-
-.lp-fdot:hover {
-  background: var(--fc-dot-hover);
-}
-
-.lp-fdot[aria-selected='true'] {
-  background: var(--fc-dot-on);
-}
-
-.lp-fdot:focus-visible {
-  outline: 2px solid var(--fc-dot-on);
-  outline-offset: 3px;
-}
-
-.lp-farrows {
-  display: flex;
-  gap: 10px;
-}
-
-.lp-farrow {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--fc-arrow-bg);
-  color: var(--fc-arrow-fg);
-  cursor: pointer;
-  transition:
-    background 0.2s var(--lp-ease),
-    transform 0.2s var(--lp-ease);
-}
-
-.lp-farrow svg {
-  width: 16px;
-  height: 16px;
-}
-
-.lp-farrow:hover {
-  background: var(--fc-arrow-bg-hover);
-}
-
-.lp-farrow:active {
-  transform: scale(0.94);
-}
-
-.lp-farrow:focus-visible {
-  outline: 2px solid var(--fc-arrow-fg);
-  outline-offset: 2px;
-}
-
 /* ── 页脚：整条浅灰、品牌字、一条发丝线、底下一行 ──
  * 按 Apple 收：浅灰铺满整条，和上面的白底分开，不再用线去切内容。
  * 线只切在品牌字和版权行之间。右边是四枚图标，不写群号和邮箱地址。
@@ -1443,7 +820,8 @@ a.lp-quote__handle:hover {
 }
 
 .lp-footer__inner {
-  padding-top: clamp(3rem, 6vw, 4.25rem);
+  padding-top: 48px;
+  padding-top: round(nearest, clamp(48px, 6vw, 68px), 4px);
 }
 
 .lp-footer__brand {
@@ -1466,7 +844,7 @@ a.lp-quote__handle:hover {
   justify-content: space-between;
   gap: 1.5rem 2rem;
   margin-top: 14px;
-  padding-top: 14px;
+  padding-top: 16px;
   border-top: 1px solid var(--lp-hair);
   font-size: 12px;
   font-weight: 400;
@@ -1477,8 +855,9 @@ a.lp-quote__handle:hover {
 
 .lp-footer__links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1495,7 +874,7 @@ a.lp-quote__handle:hover {
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: var(--sn-radius-ctl);
   color: var(--lp-text-3);
   transition: color 0.2s ease;
 }
@@ -1566,8 +945,9 @@ a.lp-quote__handle:hover {
   align-items: center;
   gap: 8px;
   width: 184px;
-  padding: 12px;
-  border-radius: 14px;
+  --qr-pad: 12px;
+  padding: var(--qr-pad);
+  border-radius: var(--lp-radius-panel);
   background: #fff;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.07);
 
@@ -1587,7 +967,7 @@ a.lp-quote__handle:hover {
   display: block;
   width: 160px;
   height: 160px;
-  border-radius: 6px;
+  border-radius: max(4px, calc(var(--lp-radius-panel) - var(--qr-pad)));
 }
 
 .lp-qr__hint {
@@ -1637,8 +1017,19 @@ a.lp-quote__handle:hover {
     z-index: 60;
   }
 
+  /* 关闭时让原生懒加载跳过固定在屏幕中央的二维码。 */
+  .lp-footer__item:not(.is-open) .lp-qr { display: none; }
+  .lp-qr__img {
+    width: min(160px, 65vw, max(96px, 94dvh - 110px));
+    height: auto;
+    aspect-ratio: 1;
+    flex: none;
+  }
+  .lp-qr__hint { text-align: center; white-space: normal; }
   .lp-qr__card {
-    width: 220px;
+    width: min(220px, 94vw);
+    max-height: 94dvh;
+    overflow-y: auto;
     transform: translate(-50%, -50%) scale(0.88);
     transform-origin: 50% 50%;
   }
@@ -1683,82 +1074,17 @@ a.lp-quote__handle:hover {
 }
 
 @media (max-width: 900px) {
-  .lp-split {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.75rem;
-  }
-
-  .lp-cols {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-  }
-
-  .lp-quotes {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .lp-quote:nth-child(odd) {
-    padding-right: 0;
-  }
-
-  .lp-quote:nth-child(even) {
-    border-left: 0;
-    padding-left: 0;
-  }
-
   .lp-faq__answer {
     padding-right: 1rem;
   }
 
-  /* 轮播卡塌成单列：文案在上、截图在下。 */
-  .lp-fcard {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .lp-fcard__stage {
-    padding: 2rem 1.5rem 2.25rem;
-  }
 }
 
 @media (max-width: 520px) {
   .lp-footer__bottom {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.85rem;
-  }
-
-  /* 手机上条目占满屏宽，圆角与内边距都收一档，别让留白吃掉正文 */
-  .lp-cap__item {
-    border-radius: 20px;
-  }
-
-  .lp-cap__item[data-open='true'] {
-    border-radius: 16px;
-  }
-
-  .lp-cap__btn,
-  .lp-cap__answer {
-    padding-left: 1.1rem;
-    padding-right: 1.1rem;
-  }
-
-  /* 手机上卡片占满屏宽，圆角与内边距都收一档，别让留白吃掉正文 */
-  .lp-fstage,
-  .lp-fcard {
-    border-radius: 16px;
-  }
-
-  .lp-fcard__body {
-    padding: 1.75rem 1.5rem 1.5rem;
-  }
-
-  .lp-fcard__stage {
-    padding: 1.5rem 1.25rem 1.75rem;
-  }
-
-  .lp-farrow {
-    width: 32px;
-    height: 32px;
+    gap: 12px;
   }
 }
 
@@ -2172,18 +1498,8 @@ a.lp-quote__handle:hover {
   .vp-doc .dl-copy__btn,
   .lp-faq__panel,
   .lp-faq__chev,
-  .lp-cap__item,
-  .lp-cap__panel,
-  .lp-cap__chev,
   .lp-qr__follow,
-  .lp-qr__card,
-  .lp-fdot,
-  .lp-farrow {
-    transition: none;
-  }
-
-  .fcard-enter-active,
-  .fcard-leave-active {
+  .lp-qr__card {
     transition: none;
   }
 }

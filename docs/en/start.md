@@ -7,7 +7,7 @@ description: Install DeepStudent, open your first document, ask a question with 
 
 > Start with one PDF from a course you’re taking. By the end you’ll have a note or flashcard you can check against the original page.
 
-The [current release](https://github.com/helixnow/deep-student/releases/latest) is **v0.20.27**. The screenshots show the **v0.20.27 development preview**. Steps recorded before release are marked below.
+Screenshots show the **v0.20.27 development preview**. Your version may look different.
 
 ## Install and open DeepStudent
 

@@ -1,5 +1,7 @@
-import zhCN from './zh-CN.js'
-import enUS from './en-US.js'
+import zhCN, { catalog as zhCatalog } from './zh-CN.js'
+import enUS, { catalog as enCatalog } from './en-US.js'
+
+export const catalog = { 'zh-CN': zhCatalog, 'en-US': enCatalog }
 
 /**
  * 默认语言，也是找不到翻译时的回退目标；与 config.js 里 locales.root.lang 一致。

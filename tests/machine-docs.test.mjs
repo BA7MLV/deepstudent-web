@@ -121,21 +121,24 @@ test('missing or duplicated download sections fail instead of appending inconsis
   assert.throws(() => renderDownloadMarkdown(fixture('{{ release.version }}')), /interpolation unresolved/)
 })
 
-test('buildEnd updates both component pages and their bundle chapters from the same SSR content', async () => {
+test('buildEnd updates component pages and their bundle chapters from the same SSR content', async () => {
   const outDir = await mkdtemp(join(tmpdir(), 'ds-machine-docs-'))
   try {
     await Promise.all([
       writeFile(join(outDir, 'download.html'), fixture('v10.0.0')),
       writeFile(join(outDir, 'support.html'), supportFixture),
+      writeFile(join(outDir, 'changelog.html'),
+        '<main class="release-log"><h1>更新日志</h1><ol><li>v1.2.3<time>2026-12-01</time></li></ol></main>'),
       writeFile(join(outDir, 'download.md'), '# incomplete'),
       writeFile(join(outDir, 'support.md'), '# incomplete'),
-      writeFile(join(outDir, 'llms-full.txt'), first + download + support + last)
+      writeFile(join(outDir, 'llms-full.txt'), first + download + support + '---\nurl: https://deepstudent.cn/changelog.md\n---\n\n' + last)
     ])
     await finalizeMachineDocs({ outDir })
     const markdown = await readFile(join(outDir, 'download.md'), 'utf8')
     const supportMarkdown = await readFile(join(outDir, 'support.md'), 'utf8')
     const bundle = await readFile(join(outDir, 'llms-full.txt'), 'utf8')
     assert.match(markdown, /v10.0.0/)
+    assert.ok(bundle.includes('v1.2.3 2026-12-01'))
     assert.ok(bundle.includes(markdown.trim()))
     assert.ok(bundle.includes(supportMarkdown.trim()))
     assert.match(supportMarkdown, /310134919/)

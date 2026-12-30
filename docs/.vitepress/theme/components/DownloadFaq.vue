@@ -7,8 +7,11 @@
  * 那边管使用问题，这里管拿不到、装不上。
  */
 import { ref } from 'vue'
+import { useI18n } from '../i18n/index.js'
 
+const { t } = useI18n()
 const items = [
+  { q: t('releaseFaq.question'), a: t('releaseFaq.answer') },
   {
     q: '下载完 macOS 提示「已损坏」或「无法验证开发者」，打不开。',
     a: '请核对下载来源和芯片型号，从官网下载页或 GitHub Releases 重新下载对应版本。如果系统仍无法验证，请暂停安装，向支持团队提供系统版本、安装包名称和提示原文。'
@@ -23,7 +26,7 @@ const items = [
   },
   {
     q: '下载很慢，或者中途断了。',
-    a: '「下载」按钮默认走国内镜像（Cloudflare），旁边的「GitHub」是同一版本的同名文件，两条通道互为备份。哪条慢就换另一条；所在网络访问 GitHub 更顺的话，直接点 GitHub 即可。'
+    a: t('releaseFaq.slow')
   },
   {
     q: 'Windows 提示「Windows 已保护你的电脑」。',

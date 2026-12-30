@@ -1,7 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import messages, { FALLBACK_LOCALE } from '../docs/.vitepress/theme/i18n/messages/index.js'
+import core, { catalog, FALLBACK_LOCALE } from '../docs/.vitepress/theme/i18n/messages/index.js'
+
+const messages = Object.fromEntries(Object.entries(core).map(([locale, words]) =>
+  [locale, { ...words, catalog: catalog[locale] }]
+))
 
 /**
  * i18n 消息表的防退化测试。

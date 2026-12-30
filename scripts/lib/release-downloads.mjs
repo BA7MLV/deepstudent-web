@@ -31,6 +31,19 @@ function findAsset(assets, patterns, tagName) {
   return null
 }
 
+export function latestPreview(releases) {
+  for (const release of releases.filter(r => r.prerelease && !r.draft)
+    .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))) {
+    const data = buildDownloadsData(release)
+    const packages = Object.values(data.platforms).filter(Boolean)
+    if (!packages.length) continue
+    // 预发布不保证同步到国内镜像。
+    for (const asset of packages) asset.mirrorUrl = null
+    return data
+  }
+  return null
+}
+
 export function buildDownloadsData(release) {
   const assets = Array.isArray(release?.assets) ? release.assets : []
   const tagName = release?.tag_name || null

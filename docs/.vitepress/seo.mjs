@@ -1,4 +1,5 @@
-import messages from './theme/i18n/messages/index.js'
+import { catalog } from './theme/i18n/messages/index.js'
+import { translatedPairs } from './theme/i18n/routes.js'
 
 export const SITE_ORIGIN = 'https://deepstudent.cn'
 export const SITE_URL = `${SITE_ORIGIN}/`
@@ -7,21 +8,15 @@ export const TITLE_TEMPLATE = ':title｜DeepStudent'
 
 const REPOSITORY_URL = 'https://github.com/helixnow/deep-student'
 /** 由 scripts/gen-share-images.mjs 生成；换图必须换文件名，各平台按 URL 缓存分享图 */
-const shareImage = (locale) => `${SITE_ORIGIN}/img/og-2026-12-study${locale === 'en-US' ? '-en' : ''}.png`
+const shareImage = (locale) => `${SITE_ORIGIN}/img/og-2026-12-journey${locale === 'en-US' ? '-en' : ''}.png`
 const SCHEMA_ID = 'deepstudent-schema'
 const DEFAULT_DESCRIPTION = {
   'zh-CN':
-    'DeepStudent 官方文档：了解开源、本地优先的 AI 学习工作台，配置模型服务，使用学习 Agent、笔记、思维导图、题目集与闪卡。',
+    'DeepStudent 官方文档：了解开源、本地优先的学习智能体工作台，配置模型服务，使用学习智能体、笔记、思维导图、题目集与闪卡。',
   'en-US':
-    'DeepStudent is an open-source, local-first AI learning workbench whose study agent works in notes, mind maps, exam sets and flashcards.'
+    'DeepStudent is an open-source, local-first study agent workbench whose agent works in notes, mind maps, exam sets and flashcards.'
 }
 const LANDING_PATHS = new Set(['index.md', 'en/index.md'])
-const TRANSLATED_PAIRS = [
-  { zh: 'index.md', en: 'en/index.md' },
-  { zh: 'start.md', en: 'en/start.md' },
-  { zh: 'user-guide/index.md', en: 'en/user-guide/index.md' },
-  { zh: 'user-guide/changes-0-20-27.md', en: 'en/user-guide/changes-0-20-27.md' }
-]
 const GUIDE_INDEX = 'user-guide/index.md'
 const EN_GUIDE_INDEX = 'en/user-guide/index.md'
 
@@ -135,7 +130,7 @@ function createGraph(pageData, { pageUrl, pageTitle, description, locale, isLand
       applicationCategory: 'EducationalApplication',
       operatingSystem: 'macOS, Windows, Linux, Android, Web',
       // 和首页「全部应用」同一份清单，搜索引擎和 AI 摘要能直接读到有哪些模块
-      featureList: messages[locale].home.apps.items.map((app) => app.name),
+      featureList: catalog[locale].home.apps.items.map((app) => app.name),
       license: `${REPOSITORY_URL}/blob/main/LICENSE`,
       downloadUrl: getPageUrl('download.md'),
       sameAs: [REPOSITORY_URL],
@@ -201,7 +196,7 @@ export function applyPageSeo(pageData) {
   const description = pageData.frontmatter.description || pageData.description ||
     DEFAULT_DESCRIPTION[locale]
   pageData.description = description
-  const translatedPair = TRANSLATED_PAIRS.find(
+  const translatedPair = translatedPairs.find(
     (pair) => pair.zh === pageData.relativePath || pair.en === pageData.relativePath
   )
   const alternates = translatedPair ? [

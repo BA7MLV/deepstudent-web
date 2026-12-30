@@ -1,5 +1,6 @@
 <script setup>
 import { useI18n } from '../i18n/index.js'
+import { catalog } from '../i18n/messages/index.js'
 import { needsOpticalCenter } from '../utils/optical-center.js'
 
 /**
@@ -7,7 +8,7 @@ import { needsOpticalCenter } from '../utils/optical-center.js'
  * 图标是产品自己那套插画（主仓库 src/features/workbench/icons/app-icons/，拷在 docs/public/apps/），
  * 应用和文案都在 i18n 的 home.apps 里；底下一行是没有独立应用、但值得一提的能力。
  */
-const { t, tm } = useI18n()
+const { t, tm } = useI18n(catalog)
 </script>
 
 <template>

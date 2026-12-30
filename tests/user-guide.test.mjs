@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 
 import messages from '../docs/.vitepress/theme/i18n/messages/index.js'
+import { translationsFor } from '../docs/.vitepress/theme/i18n/routes.js'
 import {
   CHAPTERS,
   EN_CHAPTERS,
@@ -80,8 +81,13 @@ test('links into the guide resolve to real pages', () => {
     }
   }
   for (const [locale, words] of Object.entries(messages)) {
-    for (const scene of words.home.features.scenes) {
-      if (!pageExists(scene.link)) broken.push(`${locale} 功能区「${scene.tab}」→ ${scene.link}`)
+    const { features, desktop, faq } = words.home
+    for (const { link } of [...features.scenes, desktop, ...desktop.tasks, ...faq.items]) {
+      if (!pageExists(link)) broken.push(`${locale} → ${link}`)
+      assert.equal(link.startsWith('/en/'), locale === 'en-US', `${locale} 指向了其他语言：${link}`)
+    }
+    for (const { icon } of desktop.tasks) {
+      assert.ok(existsSync(new URL(`public/apps/${icon}.svg`, DOCS)), `缺少应用图标：${icon}`)
     }
   }
   assert.deepEqual(broken, [])
@@ -194,9 +200,13 @@ test('English chapter 06 emits next: false and /user-guide/ pair is synced acros
   const siteNav = readFileSync(new URL('.vitepress/theme/components/SiteNav.vue', DOCS), 'utf8')
   const langSwitch = readFileSync(new URL('.vitepress/theme/components/LanguageSwitch.vue', DOCS), 'utf8')
   const auditScript = readFileSync(new URL('../scripts/audit-site.mjs', import.meta.url), 'utf8')
-  assert.match(siteNav, /'\/user-guide\/'[\s\S]*'\/en\/user-guide\/'/)
-  assert.match(langSwitch, /'\/user-guide\/':\s*\{\s*root:\s*'\/user-guide\/',\s*en:\s*'\/en\/user-guide\/'\s*\}/)
-  assert.match(langSwitch, /'\/en\/user-guide\/':\s*\{\s*root:\s*'\/user-guide\/',\s*en:\s*'\/en\/user-guide\/'\s*\}/)
+  for (const component of [siteNav, langSwitch]) assert.match(component, /translationsFor\(route.path\)/)
+  for (const path of ['/user-guide/', '/en/user-guide', '/en/user-guide/index.html']) {
+    assert.deepEqual(translationsFor(path), { root: '/user-guide/', en: '/en/user-guide/' })
+  }
+  assert.equal(translationsFor('/user-guide/chat'), undefined)
+  assert.equal(translationsFor('/en/start.html').root, '/start')
+  assert.equal(translationsFor('/index.html').en, '/en/')
   assert.match(auditScript, /\['user-guide\/index\.html',\s*'en\/user-guide\/index\.html'\]/)
 })
 

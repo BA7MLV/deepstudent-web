@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useData } from 'vitepress'
 import { useI18n } from '../i18n/index.js'
 import { SOCIAL_ICONS } from '../utils/social-icons.js'
+import LanguageSwitch from './LanguageSwitch.vue'
 
 /**
  * 落地页页脚，按 Apple 收成三样东西：
@@ -133,7 +134,10 @@ onUnmounted(() => {
 <template>
   <footer class="lp-footer" :lang="lang">
     <div class="lp-wrap lp-footer__inner">
-      <a class="lp-footer__brand" :href="t('links.home')">DeepStudent</a>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <a class="lp-footer__brand" :href="t('links.home')">DeepStudent</a>
+        <LanguageSwitch bare />
+      </div>
 
       <div class="lp-footer__bottom">
         <span>{{ t('footer.copyright') }}</span>

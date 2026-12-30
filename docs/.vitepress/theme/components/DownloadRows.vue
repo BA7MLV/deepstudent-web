@@ -16,16 +16,17 @@ import DlIcon from './DlIcon.vue'
 import { useI18n } from '../i18n/index.js'
 import { track } from '../lib/analytics.js'
 import { backupUrl, primaryUrl } from '../utils/download-channel.js'
-import { buildRows, formatSize, release } from '../utils/downloads.js'
+import { buildRows, formatSize } from '../utils/downloads.js'
 
 const props = defineProps({
+  release: { type: Object, required: true },
   /** 'desktop' | 'mobile' */
   group: { type: String, required: true }
 })
 
 const { locale } = useI18n()
 
-const rows = computed(() => buildRows(props.group).map((item) => {
+const rows = computed(() => buildRows(props.group, props.release).map((item) => {
   const backup = backupUrl(item.asset, locale.value)
   return {
     ...item,
@@ -48,7 +49,7 @@ const onClick = (item, backup = false) => {
     channel: url === item.asset.url ? 'github' : 'mirror',
     from: backup ? 'row-backup' : 'row',
     locale: locale.value,
-    version: release?.version ?? ''
+    version: props.release.version
   })
   window.setTimeout(() => {
     if (active.value === key) active.value = ''

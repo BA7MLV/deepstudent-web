@@ -1,7 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { buildDownloadsData } from '../scripts/lib/release-downloads.mjs'
+import { buildDownloadsData, latestPreview } from '../scripts/lib/release-downloads.mjs'
+
+test('preview uses the newest published prerelease with packages, without assuming a mirror', () => {
+  const sample = {
+    prerelease: true, published_at: '2026-10-01', tag_name: 'v1-beta',
+    assets: [{ name: 'app_arm64.apk', browser_download_url: 'https://example.org/app_arm64.apk' }]
+  }
+  const newer = { ...sample, published_at: '2026-11-01', tag_name: 'v2-beta' }
+  const excluded = [{ ...newer, draft: true }, { ...newer, prerelease: false }, { ...newer, assets: [] }]
+  assert.equal(latestPreview(excluded), null)
+  assert.equal(latestPreview([sample, newer]).version, 'v2-beta')
+  const preview = latestPreview([...excluded, sample])
+  assert.equal(preview.version, 'v1-beta')
+  assert.equal(preview.platforms.androidArm64.mirrorUrl, null)
+  assert.equal(preview.platforms.macArm64, null)
+})
 
 test('buildDownloadsData maps release assets and metadata', () => {
   const release = {

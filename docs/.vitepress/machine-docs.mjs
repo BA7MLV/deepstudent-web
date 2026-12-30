@@ -4,9 +4,9 @@ import { ErrorCodes, parse } from '@vue/compiler-dom'
 import { getPageUrl } from './seo.mjs'
 
 const DOWNLOAD_URL = getPageUrl('download.md')
-const COMPONENT_PAGES = ['download.md', 'support.md']
+const COMPONENT_PAGES = ['download.md', 'support.md', 'changelog.md']
 const SKIP_TAGS = new Set(['script', 'style', 'svg', 'template'])
-const SKIP_CLASSES = new Set(['header-anchor', 'dl-pick', 'dl-copy__btn'])
+const SKIP_CLASSES = new Set(['release-controls', 'header-anchor', 'dl-pick', 'dl-copy__btn'])
 
 function attribute(node, name) {
   return node.props?.find((prop) => prop.type === 6 && prop.name === name)?.value?.content
@@ -132,6 +132,7 @@ function renderNode(node, pageUrl) {
     }).join('\n') + '\n\n'
   }
   if (node.tag === 'p') return `\n\n${content.trim()}\n\n`
+  if (node.tag === 'time') return ' ' + content
   if (node.tag === 'span') return ` ${content}`
   return content
 }
@@ -151,7 +152,7 @@ export function renderMachineMarkdown(html, relativePath) {
     }
   })
   const main = findElement(tree, (node) => node.tag === 'main')
-  const document = main && findElement(main, (node) => hasClass(node, 'vp-doc'))
+  const document = main && findElement(main, (node) => hasClass(node, 'vp-doc') || hasClass(node, 'release-log'))
   if (!document) throw new Error(`Cannot generate ${relativePath}: rendered .vp-doc content is missing`)
   const heading = findElement(document, (node) => node.tag === 'h1')
   const description = findElement(tree, (node) =>

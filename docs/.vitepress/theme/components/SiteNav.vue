@@ -2,6 +2,8 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, useRoute } from 'vitepress'
 import { useI18n } from '../i18n/index.js'
+import { translationsFor } from '../i18n/routes.js'
+import RepoLink from './RepoLink.vue'
 import LanguageSwitch from './LanguageSwitch.vue'
 
 const { isDark, frontmatter, lang } = useData()
@@ -9,51 +11,10 @@ const route = useRoute()
 const { t } = useI18n()
 const isEnglish = computed(() => lang.value === 'en-US' || (route.path || '').startsWith('/en/'))
 
-/**
- * 顶栏导航：**顶端透明、滚动后右侧浮出一颗胶囊**（左=品牌，右=导航与工具）。
- *
- * **落地页和文档页是两套 header**，按页面类型切换：
- *
- * · 落地页（`frontmatter.layout === 'home'`）：导航只留「文档 / 支持」两个出口；
- *   右侧只有「语言 + 下载」，搜索与主题工具不出现。
- * · 文档页：导航是路由（文档 / 路线图 / QA / 支持）；
- *   右侧是「搜索 + 主题 + 下载」，工具回到文档该有的样子。
- *
- * 版式有三处借鉴 notion.com：
- * 1. **导航在右**：左侧只留品牌，导航与工具、语言、下载并成右侧一丛
- *    （`justify-content: space-between` 两端撑开，左侧只有 logo）；
- * 2. **导航是朴素文字**：没有胶囊底、没有图标，靠字重而不是底色区分当前页；
- * 3. **右侧是「文字控件 + 圆角矩形实心按钮」**：按钮 8px 圆角，不是全圆胶囊。
- * 另外顶栏在页面顶端整条透明，滚动后右侧那一丛才浮成一颗胶囊
- * （品牌标始终不给底）—— 做法与取舍见 <style>。
- *
- * 语言开关只在存在互译版本的页面出现（两处引用都带 `v-if="isTranslatedPage"`）：
- * 首页、快速上手、指南总览与更新说明有对应的翻译页。其余章节的两种语言目录不同。
- *
- * 导航数据、工具栏是两个变体，改一边不会牵动另一边。
- * 文档搜索的 ⌘K / Ctrl+K 由 VitePress 全局注册，落地页没有搜索图标也不影响文档页。
- * < 860px：右侧一丛收敛为「三个横线」，点击展开面板（面板里保留主题切换）。
- *
- * 备注：落地页各 section 仍带 id（flow / features / privacy / faq，定义在 HomePage.vue），
- * 顶栏已经不用它们，但 `/#faq` 这类深链仍然有效（`.lp-block` 上留了 scroll-margin-top）。
- */
+// 首页的语言切换放在 SiteFooter；有互译的文档仍在顶栏切换。
 const isLanding = computed(() => frontmatter.value?.layout === 'home')
 
-const TRANSLATED_ROUTES = new Set([
-  '/', '/en/', '/start', '/en/start', '/user-guide/', '/en/user-guide/',
-  '/user-guide/changes-0-20-27', '/en/user-guide/changes-0-20-27'
-])
-
-const normalizeTranslatedPath = (p) => {
-  const clean = (p || '/').replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')
-  if (clean === '/en') return '/en/'
-  if (clean === '/user-guide' || clean === '/user-guide/') return '/user-guide/'
-  if (clean === '/en/user-guide' || clean === '/en/user-guide/') return '/en/user-guide/'
-  if (clean !== '/' && clean !== '/en/' && clean.endsWith('/')) return clean.slice(0, -1)
-  return clean || '/'
-}
-
-const isTranslatedPage = computed(() => TRANSLATED_ROUTES.has(normalizeTranslatedPath(route.path)))
+const isTranslatedPage = computed(() => !isLanding.value && !!translationsFor(route.path))
 
 const isExternal = (href) => /^https?:\/\//.test(href || '')
 
@@ -67,15 +28,15 @@ const NAV_DOCS = [
   { key: 'docs', href: '/what-is-deepstudent', enHref: '/en/user-guide/', match: ['/what-is-deepstudent', '/start', '/en/start', '/user-guide', '/en/user-guide', '/guide', '/about', '/developers'] },
   { key: 'roadmap', href: '/timeline', match: ['/timeline'] },
   { key: 'qa', href: '/A-Q', match: ['/A-Q'] },
+  { key: 'changelog', href: '/changelog', enHref: '/en/changelog', match: ['/changelog', '/en/changelog'] },
   { key: 'support', hrefKey: 'links.support', match: ['/support'] },
 ]
 
-/**
- * 落地页导航：只留两个出口（不出现页内锚点、路线图、QA）。
- * 英文页的文档出口指向英文用户指南（/en/user-guide/），支持页走 GitHub Discussions。
- */
 const NAV_LANDING = [
+  { key: 'features', href: '#features' },
+  { key: 'desktop', href: '#desktop' },
   { key: 'docs', href: '/what-is-deepstudent', enHref: '/en/user-guide/' },
+  { key: 'changelog', href: '/changelog', enHref: '/en/changelog', match: ['/changelog', '/en/changelog'] },
   { key: 'support', hrefKey: 'links.support' },
 ]
 
@@ -119,7 +80,7 @@ const onScroll = () => {
   if (!scrollRaf) scrollRaf = requestAnimationFrame(readScroll)
 }
 
-/** 搜索 / 主题入口只在文档页出现：落地页右侧保持「语言 + 下载」 */
+/** 文档页显示搜索和主题，首页显示仓库入口。 */
 const showTools = computed(() => !isLanding.value)
 
 /** 唤起 VitePress 内置本地搜索（组件仍在挂载，仅视觉隐藏） */
@@ -148,6 +109,8 @@ const closeMenu = () => {
   menuOpen.value = false
 }
 
+let desktopQuery
+
 watch(
   () => route.path,
   () => closeMenu()
@@ -163,12 +126,15 @@ watch(menuOpen, (open) => {
 })
 
 onMounted(() => {
+  desktopQuery = window.matchMedia('(min-width: 860px)')
+  desktopQuery.addEventListener('change', closeMenu)
   window.addEventListener('keydown', onKeydown)
   readScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
 })
 
 onUnmounted(() => {
+  desktopQuery?.removeEventListener('change', closeMenu)
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('scroll', onScroll)
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
@@ -186,7 +152,7 @@ onUnmounted(() => {
   -->
   <header class="SNav" :class="{ 'is-scrolled': scrolled, 'SNav--doc': !isLanding }">
     <div class="SNav__bar">
-      <!-- 左：品牌（PC 端只留图形标，与 Notion 一致；窄屏没有导航可让，补上字标） -->
+      <!-- 首页始终显示品牌名，文档宽屏只留图标。 -->
       <a class="SNav__brand" :href="t('links.home')" aria-label="DeepStudent">
         <!--
           黑白标：路径数据取自主仓库 helixnow/deep-student 的 public/logo-black.svg。
@@ -214,7 +180,6 @@ onUnmounted(() => {
         <span class="SNav__name">DeepStudent</span>
       </a>
 
-      <!-- 中：导航。两侧 flex: 0 0 auto，这里 flex: 1 占满剩余空间，把导航推到右侧 -->
       <div class="SNav__actions">
         <nav class="SNav__links" :aria-label="t('nav.primary')">
           <a
@@ -229,10 +194,6 @@ onUnmounted(() => {
           >{{ link.text }}</a>
         </nav>
 
-        <!--
-          文档页 =「搜索 + 主题 + 语言 + 下载」；
-          落地页只有「语言 + 下载」，工具不出现（见 showTools）。
-        -->
         <div class="SNav__desktop">
           <template v-if="showTools">
             <button
@@ -274,8 +235,10 @@ onUnmounted(() => {
             语言开关只在有互译版本的页面出现，
             其余仍只有中文的文档页隐藏该控件，避免切语言后跳离当前阅读页。
           -->
+          <RepoLink v-if="isLanding" />
           <LanguageSwitch v-if="isTranslatedPage" bare />
           <a
+            v-if="!isLanding"
             class="SNav__cta"
             :href="downloadHref"
             :target="isExternal(downloadHref) ? '_blank' : undefined"
@@ -317,6 +280,7 @@ onUnmounted(() => {
           >{{ link.text }}</a>
         </nav>
         <div class="SNav__sheet-foot">
+          <RepoLink v-if="isLanding" />
           <LanguageSwitch v-if="isTranslatedPage" />
           <button
             class="SNav__icon"
@@ -338,6 +302,7 @@ onUnmounted(() => {
             </span>
           </button>
           <a
+            v-if="!isLanding"
             class="SNav__cta"
             :href="downloadHref"
             :target="isExternal(downloadHref) ? '_blank' : undefined"
@@ -351,24 +316,6 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-/*
- * 顶端透明 → 滚动后右侧浮出一颗胶囊。
- *
- * 状态只有两档，由 header 上的 .is-scrolled 决定（SiteNav 的 scroll 监听切换）：
- * · 页面在顶端：右侧那一丛完全透明 —— 没有底色、没有投影，
- *   只剩左侧的品牌标与右侧那一丛内容浮在页面上，整条从视口左沿铺到右沿；
- * · 滚动之后：右侧那一丛「显形」—— 实心底 + 全圆角 + 投影。
- *   左侧的品牌标**始终不是胶囊**，只有图形标本身，滚动前后都不给底。
- *
- * 关键取舍：**胶囊的几何在两档之间完全不变**，动的只有底色与投影。
- * 一开始写的是「滚动时把通栏收窄成胶囊」，但宽度一变，里面的按钮
- * 会跟着平移十几像素，滚到临界点时会看到内容横向一跳。
- * 现在尺寸只有一套（48px 高、圆角常驻），顶端透明时看不出圆角，
- * 滚动时只是把它「显影」出来 —— 零位移，过渡也不用管布局属性。
- *
- * 通栏（不再限宽）：品牌标贴视口左沿、右侧胶囊贴右沿，
- * 所以图形标落在 28px 上，不再被「居中限宽」推到一百多像素处。
- */
 .SNav {
   position: fixed;
   top: 0;
@@ -376,43 +323,40 @@ onUnmounted(() => {
   left: 0;
   z-index: 30;
   height: var(--vp-nav-height);
-  /* 整条不吃指针事件：真正接收点击的是品牌标与右侧那颗胶囊，中间的空档留给页面内容 */
-  pointer-events: none;
 }
 
 .SNav__bar {
   display: flex;
   align-items: center;
-  /* 两端撑开：品牌贴左、胶囊贴右 */
-  justify-content: space-between;
   gap: 12px;
   box-sizing: border-box;
   height: 100%;
   padding: 0 16px;
-  pointer-events: none;
-}
-
-/* ── 右侧一丛（导航 + 工具 + 语言 + 下载）：顶端透明，滚动后显形成一颗胶囊 ── */
-.SNav__actions {
-  display: flex;
-  align-items: center;
-  height: 48px;
-  /* 圆角常驻：透明时看不出来，滚动后不用现改几何 */
-  border-radius: 999px;
-  background: transparent;
-  box-shadow: 0 0 0 0 transparent;
   pointer-events: auto;
-  transition:
-    background-color var(--sn-capsule-dur) var(--sn-capsule-ease),
-    box-shadow var(--sn-capsule-dur) var(--sn-capsule-ease);
-}
-
-.SNav.is-scrolled .SNav__actions {
   background: var(--sn-bar-bg);
-  box-shadow: var(--sn-capsule-shadow);
 }
 
-/* ── 左：品牌。不是胶囊 —— 只给图形标本身，没有任何底与投影 ── */
+.SNav:not(.SNav--doc):not(.is-scrolled) .SNav__bar {
+  background: transparent;
+}
+.SNav:not(.SNav--doc) .SNav__bar {
+  --content-width: min(var(--journey-width), var(--hero-max-width));
+  --bar-pad: max(0px, (100% - var(--content-width)) / 2 - 12px);
+  padding-inline: var(--bar-pad);
+  padding-inline: round(nearest, var(--bar-pad), 4px);
+}
+
+.SNav:not(.SNav--doc) .SNav__links { gap: 4px; }
+.SNav:not(.SNav--doc) .SNav__actions { gap: 8px; }
+.SNav:not(.SNav--doc) .SNav__burger span { border-radius: var(--lp-radius-pill); }
+.SNav:not(.SNav--doc) .SNav__sheet { top: calc(var(--vp-nav-height) + 8px); }
+.SNav:not(.SNav--doc) .SNav__sheet-link { padding-inline: 12px; }
+.SNav:not(.SNav--doc) .SNav__sheet-foot { gap: 8px; padding-bottom: 8px; }
+
+.SNav.is-scrolled .SNav__bar {
+  box-shadow: 0 1px 0 var(--vp-c-divider);
+}
+
 .SNav__brand {
   display: flex;
   align-items: center;
@@ -442,7 +386,6 @@ onUnmounted(() => {
   color: var(--sn-text);
 }
 
-/* ── 右胶囊里的导航：最靠左的一项，不再是顶栏中轴 ── */
 .SNav__links {
   display: none;
   align-items: center;
@@ -452,7 +395,6 @@ onUnmounted(() => {
 .SNav__link {
   display: inline-flex;
   align-items: center;
-  /* 与同一颗胶囊里的图标按钮、语言开关一样高，一行才对得齐 */
   height: 32px;
   padding: 0 12px;
   border-radius: var(--sn-radius-ctl);
@@ -478,13 +420,17 @@ onUnmounted(() => {
   font-weight: 600;
 }
 
-/* ── 右侧一丛：导航 + 工具 + 语言 + 下载，自己就是右胶囊 ── */
 .SNav__actions {
-  flex: 0 0 auto;
-  gap: 6px;
-  /* 与左胶囊同宽内边距：两端对称（16 + 12 = 28px） */
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1;
+  gap: 10px;
   padding: 0 12px;
 }
+
+.SNav:not(.SNav--doc) .SNav__links { margin-right: auto; }
+.SNav:not(.SNav--doc) .SNav__name { font-size: 18px; }
 
 .SNav__desktop {
   display: none;
@@ -606,8 +552,8 @@ onUnmounted(() => {
   left: 12px;
   z-index: 29;
   box-sizing: border-box;
-  max-height: calc(100vh - var(--vp-nav-height) - 24px);
-  padding: 8px;
+  max-height: calc(100dvh - var(--vp-nav-height) - 24px);
+  padding: var(--lp-menu-pad, 8px);
   border-radius: var(--sn-radius-panel);
   /* 与顶栏同一张实心面 + 描边 + 投影；不用 backdrop 模糊（已经不是玻璃的语言了） */
   background: var(--sn-menu-bg);
@@ -644,6 +590,8 @@ onUnmounted(() => {
 
 .SNav__sheet-foot {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
   gap: 10px;
   margin-top: 6px;
@@ -692,27 +640,20 @@ onUnmounted(() => {
   }
 }
 
-/* 移动端：整条内边距收窄，两颗胶囊离视口边更近一点（左 12 + 12 = 24px） */
+/* 移动端收窄通栏内边距。 */
+@media (max-width: 259px) {
+  .SNav .SNav__name { display: none; }
+  .SNav .SNav__actions { padding-inline: 0; }
+}
 @media (max-width: 859px) {
+  .SNav:not(.SNav--doc) .SNav__actions { padding-right: 0; }
   .SNav__bar {
     padding: 0 12px;
   }
 }
 
-/* PC：展开主导航与下载按钮，收起汉堡 */
-/* 窄屏滚过交互区时，给品牌和菜单共同的底色，避免图形或讲义文字透出来。 */
-@media (max-width: 859px) {
-  .SNav.is-scrolled:not(.SNav--doc) .SNav__bar {
-    background: var(--sn-bar-bg);
-    box-shadow: 0 1px 0 var(--vp-c-divider);
-  }
-
-  .SNav.is-scrolled:not(.SNav--doc) .SNav__actions { box-shadow: none; }
-}
-
 @media (min-width: 860px) {
-  /* 胶囊里空间有限，图形标足够认品牌，PC 端不再出字标 */
-  .SNav__name {
+  .SNav--doc .SNav__name {
     display: none;
   }
 
@@ -731,5 +672,10 @@ onUnmounted(() => {
   .SNav__burger {
     display: none;
   }
+}
+@media (min-width: 860px) and (max-width: 1050px) {
+  .SNav__link { padding-inline: 6px; font-size: 14px; }
+  .SNav:not(.SNav--doc) .SNav__bar { padding-inline: 12px; }
+  .SNav:not(.SNav--doc) .SNav__name { display: none; }
 }
 </style>

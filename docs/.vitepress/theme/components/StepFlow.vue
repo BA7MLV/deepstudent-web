@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from '../i18n/index.js'
+import { catalog } from '../i18n/messages/index.js'
 import FeatureShot from './FeatureShot.vue'
 
 /**
@@ -27,7 +28,7 @@ import FeatureShot from './FeatureShot.vue'
  * 3. **画面是真实界面截图**（FeatureShot，和功能区同一套）：
  *    scripts/gen-features-live.mjs 在演示里打开对应界面截下取景框，深浅色各一张，跟着主题换。
  */
-const { t, tm } = useI18n()
+const { t, tm } = useI18n(catalog)
 
 const steps = computed(() => tm('home.flow.steps'))
 

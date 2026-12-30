@@ -6,6 +6,12 @@ export const featureShot = (name, dark, locale) => {
   return `${prefix}/${name}-${dark ? 'dark' : 'light'}.webp`
 }
 
+// 预览只用有完整设备 / 主题图的章节。测试与两份指南清单核对，首页不打包清单。
+export const previewShot = (app, device, dark, locale) => {
+  const prefix = locale === 'en-US' ? '/img/user-guide/en' : '/img/user-guide'
+  return `${prefix}/${app}-${device}-${dark ? 'dark' : 'light'}.webp`
+}
+
 /**
  * 每张截图取景框的 CSS 尺寸，截出来是它的 2 倍图。功能区六扇窗都是 592 × 416；
  * 「使用流程」两张卡按卡片另定：窄卡按手机宽度截，宽卡的高度按标题下面剩的地方定。
@@ -23,13 +29,4 @@ export const shotSize = (name) => SIZES[name] || { width: 592, height: 416 }
 export const guideShotSizes = {
   desktop: { width: 1440, height: 900 },
   mobile: { width: 780, height: 1688 }
-}
-
-/** 轮播切到别的场景前先把截图拉进缓存，切过去时不用等网络；只取当前主题与语言那一套 */
-export const warmFeatureShots = (names, dark, locale) => {
-  for (const name of names) {
-    const image = new Image()
-    image.decoding = 'async'
-    image.src = featureShot(name, dark, locale)
-  }
 }

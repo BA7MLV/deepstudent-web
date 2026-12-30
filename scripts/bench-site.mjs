@@ -120,7 +120,7 @@ export function installTelemetry() {
   function tick() {
     const now = performance.now()
     const title = document.querySelector('.lp-hero__title')
-    const primary = document.querySelector('.lp-hero__actions .home-btn-primary a.home-download__link')
+    const primary = document.querySelector('.lp-hero__actions :is(a.get-app, a.home-download__link)')
     const secondary = document.querySelector('.lp-hero__actions a.lp-hero__more')
     const navigation = document.querySelector('.SNav__brand')
     if (data.titleVisibleAt === null && visible(title) && title.textContent.trim()) data.titleVisibleAt = now
@@ -251,7 +251,7 @@ async function oneRun(browser, server, options, device, variant, round) {
           return element === hit || element.contains(hit)
         }
         return {
-          primary: actionable('.lp-hero__actions .home-btn-primary a.home-download__link'),
+          primary: actionable('.lp-hero__actions :is(a.get-app, a.home-download__link)'),
           secondary: actionable('.lp-hero__actions a.lp-hero__more'),
         }
       })
@@ -267,7 +267,7 @@ async function oneRun(browser, server, options, device, variant, round) {
     // natural loading separately, then perform the same explicit demo intent in A/B.
     const interactionAt = await page.evaluate(() => performance.now())
     await page.locator('.lp-hero__demo').scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {})
-    const startButton = page.locator('.sh__caption-actions button').first()
+    const startButton = page.locator('.sh__touch button:visible, .sh__caption-actions button:visible').first()
     const startVisible = await startButton.isVisible().catch(() => false)
     if (startVisible) await startButton.click({ timeout: 5000 })
     const demoInteraction = await page.evaluate(() => ({

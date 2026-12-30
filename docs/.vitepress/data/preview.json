@@ -1,0 +1,47 @@
+{
+  "preview": {
+    "version": "v0.20.8",
+    "publishedAt": "2026-11-22T14:03:51Z",
+    "releaseUrl": "https://github.com/helixnow/deep-student/releases/tag/v0.20.8",
+    "generatedAt": "2026-12-29T12:35:21.997Z",
+    "platforms": {
+      "macArm64": {
+        "name": "Deep.Student_0.20.8_aarch64.dmg",
+        "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.8/Deep.Student_0.20.8_aarch64.dmg",
+        "mirrorUrl": null,
+        "sizeBytes": 232163471
+      },
+      "macX64": {
+        "name": "Deep.Student_0.20.8_x86_64.dmg",
+        "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.8/Deep.Student_0.20.8_x86_64.dmg",
+        "mirrorUrl": null,
+        "sizeBytes": 246260333
+      },
+      "windowsX64": {
+        "name": "Deep.Student_0.20.8_x64-setup.exe",
+        "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.8/Deep.Student_0.20.8_x64-setup.exe",
+        "mirrorUrl": null,
+        "sizeBytes": 206040053
+      },
+      "linuxAppImage": {
+        "name": "Deep.Student_0.20.8_x86_64.AppImage",
+        "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.8/Deep.Student_0.20.8_x86_64.AppImage",
+        "mirrorUrl": null,
+        "sizeBytes": 251917410
+      },
+      "linuxDeb": {
+        "name": "Deep.Student_0.20.8_amd64.deb",
+        "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.8/Deep.Student_0.20.8_amd64.deb",
+        "mirrorUrl": null,
+        "sizeBytes": 193285052
+      },
+      "linuxRpm": null,
+      "androidArm64": {
+        "name": "Deep.Student_0.20.8_arm64.apk",
+        "url": "https://github.com/helixnow/deep-student/releases/download/v0.20.8/Deep.Student_0.20.8_arm64.apk",
+        "mirrorUrl": null,
+        "sizeBytes": 37192215
+      }
+    }
+  }
+}

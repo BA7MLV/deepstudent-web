@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 
-import messages from '../docs/.vitepress/theme/i18n/messages/index.js'
+import { catalog } from '../docs/.vitepress/theme/i18n/messages/index.js'
 
 /**
  * 首页「全部应用」（HomeApps.vue）：每个应用的图标要在 docs/public/apps/ 里、链接要落到真实的用户指南页，
@@ -10,7 +10,7 @@ import messages from '../docs/.vitepress/theme/i18n/messages/index.js'
  */
 const pages = JSON.parse(readFileSync(new URL('../docs/.vitepress/data/user-guide.json', import.meta.url), 'utf8')).pages
 const routes = new Set(pages.map((page) => page.path))
-const apps = (lang) => messages[lang].home.apps
+const apps = (lang) => catalog[lang].home.apps
 
 test('every app has its own icon and a guide page that exists', () => {
   const { items, extras } = apps('zh-CN')

@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "dev": "npm run dev -w docs",
+    "sync:changelog": "node scripts/sync-changelog.mjs --strict",
     "build": "npm run build -w docs",
     "preview": "npm run preview -w docs",
     "test": "node --test",

@@ -12,9 +12,6 @@ const lookup = (source, path) =>
 const interpolate = (text, params) =>
   text.replace(/\{(\w+)\}/g, (raw, name) => (params?.[name] == null ? raw : String(params[name])))
 
-const resolve = (locale, path) =>
-  lookup(messages[locale], path) ?? lookup(messages[FALLBACK_LOCALE], path)
-
 /**
  * 主题内的取词入口。
  *
@@ -25,20 +22,21 @@ const resolve = (locale, path) =>
  *
  * 用法（script setup 里）：
  *   const { t, tm } = useI18n()
- *   const steps = computed(() => tm('home.flow.steps'))
+ *   const chapters = computed(() => tm('home.features.scenes'))
  */
-export const useI18n = () => {
+export const useI18n = (table = messages) => {
   const { lang } = useData()
 
-  const locale = computed(() => (messages[lang.value] ? lang.value : FALLBACK_LOCALE))
+  const locale = computed(() => (table[lang.value] ? lang.value : FALLBACK_LOCALE))
+  const resolve = path => lookup(table[locale.value], path) ?? lookup(table[FALLBACK_LOCALE], path)
 
   const t = (path, params) => {
-    const raw = resolve(locale.value, path)
+    const raw = resolve(path)
     if (typeof raw !== 'string') return path
     return interpolate(raw, params)
   }
 
-  const tm = (path) => resolve(locale.value, path) ?? []
+  const tm = (path) => resolve(path) ?? []
 
   return { locale, t, tm }
 }

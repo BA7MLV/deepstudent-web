@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
-import messages from '../docs/.vitepress/theme/i18n/messages/index.js'
-import { guideShotSizes, shotSize } from '../docs/.vitepress/theme/utils/feature-shot.js'
+import messages, { catalog } from '../docs/.vitepress/theme/i18n/messages/index.js'
+import { guideShotSizes, previewShot, shotSize } from '../docs/.vitepress/theme/utils/feature-shot.js'
 
 const FEATURES = new URL('../docs/public/features/', import.meta.url)
 
@@ -11,11 +11,10 @@ const FEATURES = new URL('../docs/public/features/', import.meta.url)
  * 首页的真实界面截图都是 scripts/gen-features-live.mjs 从演示里截的：同一取景框深浅各一张。
  * 文案里点到的场景缺一张，那扇窗就是空白，或者切到深色主题时空白。
  */
-/** 学习桌面那一整屏 + 功能区六扇窗 + 「使用流程」带画面的那几步（steps[].art） */
 const allShots = (words) => [
   words.home.desktop.art,
   ...words.home.features.scenes.map((scene) => scene.art),
-  ...words.home.flow.steps.filter((step) => 'art' in step).map((step) => step.art)
+  ...Object.values(catalog).flatMap(({ home }) => home.flow.steps.map(step => step.art))
 ]
 
 /** WebP 的画布尺寸：有损（VP8）、无损（VP8L）、扩展（VP8X）三种文件头 */
@@ -85,6 +84,38 @@ test('features directory holds only screenshots in use', () => {
   assert.deepEqual(orphans, [], `features/ 里有没人用的文件：${orphans.join('、')}`)
   const enOrphans = readdirSync(new URL('en/', FEATURES)).filter((file) => !used.has(file))
   assert.deepEqual(enOrphans, [], `features/en/ 里有没人用的文件：${enOrphans.join('、')}`)
+})
+
+test('首页预览逐项匹配单应用演示和中英、深浅、两种设备的真实截图', () => {
+  const data = name => JSON.parse(readFileSync(
+    new URL(`../docs/.vitepress/data/${name}.json`, import.meta.url), 'utf8'
+  ))
+  const apps = data('demo-mirror').apps.filter(item => !item.entry).map(item => item.id)
+  for (const [locale, { home }] of Object.entries(messages)) {
+    const english = locale === 'en-US'
+    const { chapters } = data(english ? 'guide-shots-en' : 'guide-shots')
+    const items = [...home.features.scenes, ...home.desktop.tasks]
+    for (const { hint, steps } of [home.desktop.live, ...items]) {
+      assert.ok(hint.trim())
+      assert.ok(steps.length >= 2 && steps.length <= 3)
+      assert.ok(steps.every(step => step.title.trim() && step.body.trim()))
+    }
+    assert.deepEqual(items.map(item => item.app), [
+      'chat', 'mindmap', 'question-bank', 'anki', 'flashcards', 'reading-translation',
+      'reading-translation', 'media', 'question-bank'
+    ])
+    for (const { app, icon } of items) {
+      assert.ok(apps.includes(app), app)
+      assert.ok(existsSync(new URL(`../docs/public/apps/${icon ?? app}.svg`, import.meta.url)))
+      for (const device of Object.keys(guideShotSizes)) {
+        for (const theme of ['light', 'dark']) {
+          const file = chapters[app][device][theme]
+          assert.equal(previewShot(app, device, theme === 'dark', locale),
+            `/img/user-guide/${english ? 'en/' : ''}${file}`)
+        }
+      }
+    }
+  }
 })
 
 test('guide screenshots match the reserved desktop and mobile dimensions in both languages', () => {
